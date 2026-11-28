@@ -18,6 +18,7 @@ Consumers: E15 (this release): kgwctl `proxy routes`, kgwctl Phase 6 via E7, Sne
 - #26 (P2) kube source: cancellation through an API-server proxy, not a requirement (owner, 2026-11-05).
 - #30: the remaining kgateway policy fields.
 - Phase 7 deferred (D-011): resumes only on a named convergence question from the program.
+- (P4 correctness, from kgwctl's Codex, 2026-11-28) `Compose` accepts a `RouteSource` whose `IndexCertainty` is outside the enum (e.g. `Certainty(-1)`); `Resolve` passes it through, so JSON shows `"Certainty(-1)"`. Rule 3 could reject it like other invalid claims. Not urgent.
 
 ## Notes
 - 2026-11-28: kgwctl reported the index-certainty tie (unset beat an explicit marker). Owner said go: fixed (`9d9fb1d`), Codex round 5 clean, patch `v0.7.2`; notice kgwctl#18.
