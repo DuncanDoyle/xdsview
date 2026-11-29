@@ -115,11 +115,13 @@ func TestCompose_Rule3(t *testing.T) {
 	overCap.Certainty = model.Exact
 	wrongLevel := record("w", route0, provenance.LevelVirtualHost, policyA)
 	negative := source(route0, routeA, model.Certainty(-1))
+	tooHigh := link("r", route0, slot0) // over the cap too, so this pins the check order
+	tooHigh.Certainty = model.Certainty(9)
 	badIndex := source(route0, routeA, model.Inferred)
 	r := badIndex.Assertion.(provenance.RouteSource)
 	r.IndexCertainty = model.Certainty(7)
 	badIndex.Assertion = r
-	ix := compose(t, twoListeners(), fixed{"m", []provenance.Claim{good, unknown, wrongKind, noEvidence, unnamed, rec, overCap, wrongLevel, negative, badIndex}})
+	ix := compose(t, twoListeners(), fixed{"m", []provenance.Claim{good, unknown, wrongKind, noEvidence, unnamed, rec, overCap, wrongLevel, negative, tooHigh, badIndex}})
 
 	if got, want := ids(ix.Claims()), []string{"m/0", "m/5"}; !slices.Equal(got, want) {
 		t.Errorf("kept %v, want %v", got, want)
@@ -136,6 +138,7 @@ func TestCompose_Rule3(t *testing.T) {
 		"claim-dropped certainty exact exceeds the cap inferred",
 		`claim-dropped level "virtualHost" does not match the subject`,
 		"claim-dropped certainty Certainty(-1) is not a known certainty",
+		"claim-dropped certainty Certainty(9) is not a known certainty",
 		"claim-dropped index certainty Certainty(7) is not a known certainty",
 	}
 	if !slices.Equal(codes, want) {

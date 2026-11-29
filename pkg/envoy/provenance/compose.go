@@ -18,7 +18,8 @@ import (
 // wrapper must keep that record, and the link must still pass rule 4 of
 // [Compose]. Its own Refs must not repeat a wrapped one, even of a claim it
 // drops. Pass the wrapper to [Compose] instead of the module it wraps, never
-// both: Compose doesn't reject that, and every wrapped claim would appear twice.
+// both: Compose doesn't reject that, and each claim the wrapper keeps would
+// appear twice.
 type Module interface {
 	Name() string
 	Claims(snap *model.Snapshot) []Claim

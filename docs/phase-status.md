@@ -20,7 +20,7 @@ Consumers: E15 (this release): kgwctl `proxy routes`, kgwctl Phase 6 via E7, Sne
 - Phase 7 deferred (D-011): resumes only on a named convergence question from the program.
 
 ## Notes
-- 2026-11-29: owner said go on patch `v0.7.3` (branch `duncandoyle/certEnum`): rule 3 drops a claim whose certainty or `IndexCertainty` is outside the enum (P4 from kgwctl's Codex); `Module` and `ModuleName` docs say a wrapper replaces `kgateway.New()`, never beside it (program session, E15 `a5aa0ba`). Codex review pending; merge and tag wait on the owner.
+- 2026-11-29: owner said go on patch `v0.7.3` (branch `duncandoyle/certEnum`): rule 3 drops a claim whose certainty or `IndexCertainty` is outside the enum (P4 from kgwctl's Codex); `Module` and `ModuleName` docs say a wrapper replaces `kgateway.New()`, never beside it (program session, E15 `a5aa0ba`). Codex review (`reviews/cert-enum-codex.md`): safe for a patch, three findings fixed. Merge and tag wait on the owner.
 - 2026-11-28: kgwctl reported the index-certainty tie (unset beat an explicit marker). Owner said go: fixed (`9d9fb1d`), Codex round 5 clean, patch `v0.7.2`; notice kgwctl#18.
 - 2026-11-28: owner said fix both kgwctl notes. Four Codex rounds (`reviews/kgwctl-notes-codex.md`). Released as patch `v0.7.1`; notice kgwctl#17.
 - 2026-11-27: D-023 (wrapping module) merged to `main` and pushed (`7094201`), no tag; Snellius told. Two kgwctl notes added to the carry-over, waiting on the owner. Program E15 commit waits in the program session.
