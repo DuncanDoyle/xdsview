@@ -21,7 +21,8 @@ import (
 
 // ModuleName is the name of the module [New] returns. It labels claims; don't
 // select claims by it, because a downstream module may wrap this one under
-// its own name (see [provenance.Claim]).
+// its own name (see [provenance.Claim]). Such a wrapper replaces [New] in the
+// modules passed to [provenance.Compose]; it never runs beside it.
 const ModuleName = "kgateway"
 
 // New returns the kgateway module. It takes no caller context: a consumer

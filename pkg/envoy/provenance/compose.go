@@ -17,7 +17,8 @@ import (
 // record's Ref, found by what the record asserts, not by the Ref's text. The
 // wrapper must keep that record, and the link must still pass rule 4 of
 // [Compose]. Its own Refs must not repeat a wrapped one, even of a claim it
-// drops.
+// drops. Pass the wrapper to [Compose] instead of the module it wraps, never
+// both: Compose doesn't reject that, and every wrapped claim would appear twice.
 type Module interface {
 	Name() string
 	Claims(snap *model.Snapshot) []Claim
@@ -35,7 +36,9 @@ type Module interface {
 //     package's kinds, its subject is not in snap or is the wrong kind
 //     of occurrence for its assertion, it has no evidence, an object its
 //     assertion names is not the Object of any of its evidence, its certainty
-//     exceeds its kind's cap, or its Ref repeats one of its module's.
+//     or a [RouteSource]'s IndexCertainty is not a [model.Certainty] value,
+//     its certainty exceeds its kind's cap, or its Ref repeats one of its
+//     module's.
 //  4. A [FilterLink] must name a [PolicyRecord] of the same module that
 //     survived rule 3, on the route, one of its ancestors, or the route config
 //     source its use resolves to. Its slot must be an HTTP filter of the HCM
@@ -257,11 +260,19 @@ func (st *structure) check(c Claim) string {
 			return fmt.Sprintf("no evidence names %s", o)
 		}
 	}
+	if !knownCertainty(c.Certainty) {
+		return fmt.Sprintf("certainty %s is not a known certainty", c.Certainty)
+	}
+	if r, ok := c.Assertion.(RouteSource); ok && !knownCertainty(r.IndexCertainty) {
+		return fmt.Sprintf("index certainty %s is not a known certainty", r.IndexCertainty)
+	}
 	if c.Certainty > spec.cap {
 		return fmt.Sprintf("certainty %s exceeds the cap %s", c.Certainty, spec.cap)
 	}
 	return ""
 }
+
+func knownCertainty(c model.Certainty) bool { return c >= model.Unknown && c <= model.Exact }
 
 // checkLink applies Compose rule 4 to one link and returns why it fails, or "".
 func (st *structure) checkLink(c Claim, l FilterLink, refs map[string]Claim) string {

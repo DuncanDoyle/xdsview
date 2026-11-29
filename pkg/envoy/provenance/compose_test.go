@@ -99,8 +99,9 @@ func ids(claims []provenance.Claim) []string {
 }
 
 // TestCompose_Rule3 drops a claim with an unknown subject, the wrong subject
-// kind, no evidence, an object no evidence names, or a certainty over its
-// kind's cap, each with a warning; the rest are kept.
+// kind, no evidence, an object no evidence names, a certainty over its kind's
+// cap, or a certainty or index certainty outside the enum, each with a
+// warning; the rest are kept.
 func TestCompose_Rule3(t *testing.T) {
 	good := source(route0, routeA, model.Inferred)
 	unknown := source("L9/C0/N0/RC/V0/R0", routeA, model.Inferred)
@@ -113,7 +114,12 @@ func TestCompose_Rule3(t *testing.T) {
 	overCap := link("r", route0, slot0)
 	overCap.Certainty = model.Exact
 	wrongLevel := record("w", route0, provenance.LevelVirtualHost, policyA)
-	ix := compose(t, twoListeners(), fixed{"m", []provenance.Claim{good, unknown, wrongKind, noEvidence, unnamed, rec, overCap, wrongLevel}})
+	negative := source(route0, routeA, model.Certainty(-1))
+	badIndex := source(route0, routeA, model.Inferred)
+	r := badIndex.Assertion.(provenance.RouteSource)
+	r.IndexCertainty = model.Certainty(7)
+	badIndex.Assertion = r
+	ix := compose(t, twoListeners(), fixed{"m", []provenance.Claim{good, unknown, wrongKind, noEvidence, unnamed, rec, overCap, wrongLevel, negative, badIndex}})
 
 	if got, want := ids(ix.Claims()), []string{"m/0", "m/5"}; !slices.Equal(got, want) {
 		t.Errorf("kept %v, want %v", got, want)
@@ -129,6 +135,8 @@ func TestCompose_Rule3(t *testing.T) {
 		"claim-dropped no evidence names HTTPRoute ns/b",
 		"claim-dropped certainty exact exceeds the cap inferred",
 		`claim-dropped level "virtualHost" does not match the subject`,
+		"claim-dropped certainty Certainty(-1) is not a known certainty",
+		"claim-dropped index certainty Certainty(7) is not a known certainty",
 	}
 	if !slices.Equal(codes, want) {
 		t.Errorf("warnings:\n%s\nwant\n%s", strings.Join(codes, "\n"), strings.Join(want, "\n"))
