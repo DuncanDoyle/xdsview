@@ -202,3 +202,17 @@ Append-only. Newest at the bottom. Supersede, don't edit.
 - In a downstream build every claim's `module` and ID prefix change, so its goldens differ from the OSS ones.
 - Consumers need a way to pass their own module set to `Compose`: kgwctl in its E15 migration, Snellius in Phase 12.
 - Snellius secure mode needs a test that a change to a policy the viewer can't read leaves the response unchanged, including whether a block appears. That holds for any module set.
+
+## D-024 — Listeners-only parse and per-entry listener decode (2026-11-30, phase 10)
+**Context:** kgwctl's offline bundle analysis (E16, #33) shows listener state only, from dumps up to 64 MiB. The parser decoded each listener list as one array, so one bad entry lost every listener in it, and always parsed HCMs, routes and ECDS.
+**Decision:** (owner approved design r2, 2026-11-30)
+1. Each listener entry decodes on its own, in both modes. A skipped entry keeps the other IDs at their dump position and gives a dump-wide `listener-skipped` warning naming its would-be ID.
+2. The last listener section is used; an earlier one is `ignored`. `Coverage.Listeners` is its position. Entry warnings carry no section index (agreed on #33).
+3. `Options.ListenersOnly` reads listeners and filter chains only, and sets `Snapshot.ListenersOnly`.
+4. A lost listener entry or list makes the ECDS section map unknown. A partial listener section gives route config source blocks a `listenersSkipped` gap.
+
+**Alternatives:**
+- Keep a partly readable entry's name and state: rejected, it shows an empty listener to every consumer.
+- A section index on each warning: rejected, only the used section's entries are decoded.
+
+**Consequences:** additive API, minor `v0.8.0`. krp JSON goldens gain `coverage.listeners`. Full-mode output changes only for dumps with a bad or null listener entry, or more than one listener section.

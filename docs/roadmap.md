@@ -1,6 +1,6 @@
 # xdsview — Roadmap
 
-**Last updated:** 2026-11-26
+**Last updated:** 2026-11-30
 Program: [kgateway-tooling `program.md`](https://github.com/DuncanDoyle/kgateway-tooling/blob/main/program.md)
 
 ## Goal
@@ -123,6 +123,17 @@ One contract break, then core correctness (D-020).
 - The kgateway knowledge from `origin` and `filter` is now the kgateway module. Listener, route config and vhost `merge.*` records sit beside route records.
 - Core correctness: static listeners and route configs, non-HCM chains, ECDS and wrapper state, route matchers and actions, default filter chains, missing RDS, coverage.
 - krp JSON `v1alpha2`.
+
+### Phase 10 — Listeners-Only Parse (program E16)
+**Status:** Implementing (design approved 2026-11-30)
+**Docs:** `docs/phases/phase-10/`
+**Unblocks:** program edge E16 (kgwctl Phase 4c.3 `bundle analyze`)
+**Issue:** #33
+
+- One listener entry that doesn't decode costs only itself, in both modes; IDs keep their dump position.
+- `Options.ListenersOnly`: listeners and filter chains only, no HCM, route or ECDS parsing; the snapshot says so.
+- `Coverage.Listeners`: the listener section used.
+- Minor `v0.8.0`.
 
 ### Standing — Support a new kgateway minor or Envoy release
 **Starts:** when the program or a consumer moves to a new kgateway minor or Envoy release (program P-012).

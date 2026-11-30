@@ -1,15 +1,35 @@
 # Phase status
 
 ## Phase
-Phase: none active. Phase 9 closed 2026-11-26 (`v0.7.0`); record in `phases/phase-9/phase-9-complete.md`. The next phase waits on the owner.
+Phase: 10 — Listeners-only parse (#33, E16)
+Base: 1b88377e4bee5e86e2e7f6c022dbeac7057ac2af
+Author: anthropic (claude-opus-5-5)
+Advisory: none
+Docs: docs/phases/phase-10/
+Status: implemented; Codex phase review next.
+
+### Queue
+- [x] Q1 Design + plan Codex review, triage — reviews/design-codex.md: 1 P1, 5 P2, 1 P3, all accepted; design r2
+- [x] Q2 Owner approves design (2026-11-30)
+- [x] Q3 Implement (plan steps 1–5): tests first; goldens gain only `coverage.listeners`; benchmark 170 KB dump: full 0.82 ms, 2440 allocs; listeners-only 0.51 ms, 126 allocs
+- [ ] Q4 Codex phase review, triage ← CURRENT
+- [ ] Q5 Owner: merge, tag `v0.8.0`; notices
+
+### Exit gates
+- [x] tests/vet pass (observed, 2026-11-30)
+- [ ] all queue items done or deferred
+- [x] design+plan cross-model review + triage: reviews/design-codex.md
+- [ ] phase cross-model review + triage: reviews/phase-codex.md
+- [ ] decisions.md / design / plan in sync with code
+- [ ] phase-10-complete.md written, roadmap updated, #33 closed
 
 ## Sub-phase
-n/a
+none
 
 ## Program
 Program file: https://github.com/DuncanDoyle/kgateway-tooling/blob/main/program.md
 Waiting on: nothing.
-Consumers: E15 (this release): kgwctl `proxy routes`, kgwctl Phase 6 via E7, Snellius Phase 12. E6, E11, E13 available.
+Consumers: E16 (this phase): kgwctl Phase 4c.3. E15 (`v0.7.3`): kgwctl `proxy routes`, kgwctl Phase 6 via E7, Snellius Phase 12. E6, E11, E13 available.
 
 ## Carry-over (for later phases)
 - A4 (cross-module filter links) and E4 (sealed assertion kinds): owner decides, tracked in the program.
@@ -20,6 +40,8 @@ Consumers: E15 (this release): kgwctl `proxy routes`, kgwctl Phase 6 via E7, Sne
 - Phase 7 deferred (D-011): resumes only on a named convergence question from the program.
 
 ## Notes
+- 2026-11-30: owner approved design r2. Implemented; the provenance gap keys on a partial listener section, so a skipped HCM also counts (design §3.3, as built).
+- 2026-11-30: owner said start Phase 10 (#33, E16), branch `duncandoyle/listenersOnly`. Owner agreed: entry warnings carry no section index; `Coverage.Listeners` scopes them (comment on #33).
 - 2026-11-29: owner said go on patch `v0.7.3` (branch `duncandoyle/certEnum`): rule 3 drops a claim whose certainty or `IndexCertainty` is outside the enum (P4 from kgwctl's Codex); `Module` and `ModuleName` docs say a wrapper replaces `kgateway.New()`, never beside it (program session, E15 `a5aa0ba`). Codex review (`reviews/cert-enum-codex.md`): safe for a patch, three findings fixed. Owner said go: merged, tagged `v0.7.3`; notices kgwctl#19 and the downstream CLI repo #1.
 - 2026-11-28: kgwctl reported the index-certainty tie (unset beat an explicit marker). Owner said go: fixed (`9d9fb1d`), Codex round 5 clean, patch `v0.7.2`; notice kgwctl#18.
 - 2026-11-28: owner said fix both kgwctl notes. Four Codex rounds (`reviews/kgwctl-notes-codex.md`). Released as patch `v0.7.1`; notice kgwctl#17.
