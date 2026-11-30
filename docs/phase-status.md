@@ -6,22 +6,22 @@ Base: 1b88377e4bee5e86e2e7f6c022dbeac7057ac2af
 Author: anthropic (claude-opus-5-5)
 Advisory: none
 Docs: docs/phases/phase-10/
-Status: Codex phase review r1 fixed; r2 on the fixes running.
+Status: reviews done (r3 clean of P1/P2); waiting on the owner for merge and `v0.8.0`.
 
 ### Queue
 - [x] Q1 Design + plan Codex review, triage — reviews/design-codex.md: 1 P1, 5 P2, 1 P3, all accepted; design r2
 - [x] Q2 Owner approves design (2026-11-30)
 - [x] Q3 Implement (plan steps 1–5): tests first; goldens gain only `coverage.listeners`; benchmark 170 KB dump: full 0.82 ms, 2440 allocs; listeners-only 0.51 ms, 126 allocs
-- [ ] Q4 Codex phase review, triage — r1 `reviews/phase-codex.md`: 1 P1, 5 P2, 2 P3, all accepted and fixed (`a5a14fe`); r2 `reviews/phase-r2-codex.md`: 1 P1, 3 P2, all accepted and fixed; r3 on those fixes ← CURRENT
-- [ ] Q5 Owner: merge, tag `v0.8.0`; notices
+- [x] Q4 Codex phase review, triage — r1 `reviews/phase-codex.md`: 1 P1, 5 P2, 2 P3, all accepted and fixed (`a5a14fe`); r2 `reviews/phase-r2-codex.md`: 1 P1, 3 P2, all accepted and fixed; r3 `reviews/phase-r3-codex.md`: 2 P3, both accepted; no P1 or P2
+- [ ] Q5 Owner: merge, tag `v0.8.0`; notices ← CURRENT
 
 ### Exit gates
 - [x] tests/vet pass (observed, 2026-11-30)
-- [ ] all queue items done or deferred
+- [ ] all queue items done or deferred (Q5 owner)
 - [x] design+plan cross-model review + triage: reviews/design-codex.md
-- [ ] phase cross-model review + triage: reviews/phase-codex.md
-- [ ] decisions.md / design / plan in sync with code
-- [ ] phase-10-complete.md written, roadmap updated, #33 closed
+- [x] phase cross-model review + triage: reviews/phase-codex.md, phase-r2-codex.md, phase-r3-codex.md
+- [x] decisions.md / design / plan in sync with code (D-024; design §3.3 as built)
+- [ ] phase-10-complete.md written (done), roadmap updated, #33 closed (after the merge)
 
 ## Sub-phase
 none

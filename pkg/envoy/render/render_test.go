@@ -477,3 +477,18 @@ func TestText_ListenersOnly_Mixed(t *testing.T) {
 		t.Errorf("output:\n%s\nwant \"HTTP connection manager not read\"", out)
 	}
 }
+
+// TestText_ListenersOnly_NameOnly: an inline HCM known only by its filter name
+// was not read either.
+func TestText_ListenersOnly_NameOnly(t *testing.T) {
+	dump := `{"configs": [{"@type": "type.googleapis.com/envoy.admin.v3.ListenersConfigDump", "dynamic_listeners": [
+ {"name": "a", "active_state": {"listener": {"name": "a", "filter_chains": [{"filters": [
+  {"name": "envoy.filters.network.http_connection_manager", "typed_config": {"http_filters": []}}]}]}}}]}]}`
+	snap, err := parser.Parse(strings.NewReader(dump), parser.Options{ListenersOnly: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out := text(t, snap, render.Options{}); !strings.Contains(out, "HTTP connection manager not read") {
+		t.Errorf("output:\n%s\nwant \"HTTP connection manager not read\"", out)
+	}
+}

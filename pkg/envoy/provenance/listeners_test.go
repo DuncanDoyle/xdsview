@@ -108,3 +108,21 @@ func TestListenersSkipped_Superseded(t *testing.T) {
 		}
 	}
 }
+
+// TestListenersSkipped_LastPartial: with several listener sections, a partial
+// last one still gaps every route config source.
+func TestListenersSkipped_LastPartial(t *testing.T) {
+	const lt = "type.googleapis.com/envoy.admin.v3.ListenersConfigDump"
+	snap := twoListeners()
+	snap.Coverage = model.Coverage{Listeners: 1, Sections: []model.SectionCoverage{
+		{Type: lt, Status: model.CoverageIgnored}, {Type: lt, Status: model.CoveragePartial}}}
+	ix, err := provenance.Compose(snap)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range snap.RouteConfigs {
+		if !gapped(ix, s.ID) {
+			t.Errorf("%s: no listenersSkipped gap", s.ID)
+		}
+	}
+}
