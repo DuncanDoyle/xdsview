@@ -23,7 +23,7 @@ kgwctl Phase 4c.3 (`bundle analyze`) reads each proxy replica's config dump from
 | R6 | `Coverage.Listeners` is the dump position of the section the listeners came from, or -1 for none. |
 | R7 | Listener fields except `FilterChains[].HCM`, `Coverage.Listeners` and listener-entry warnings are identical in both modes. |
 | R8 | Full mode never reads more certainty into a dump with skipped listener entries than into the same dump without them: ECDS mapping, serving and missing-RDS verdicts, and provenance gaps fail closed. |
-| R9 | Additive only: existing callers compile, and the full-mode output is unchanged for dumps whose listener entries all decode. |
+| R9 | Additive only: existing callers that use keyed struct literals compile, and the full-mode output is unchanged for dumps whose listener section reads in full (D-024 lists what changes otherwise). |
 
 ## 3. Design
 

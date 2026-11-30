@@ -446,3 +446,18 @@ func TestText_ListenersOnly(t *testing.T) {
 		t.Errorf("output:\n%s\nwant \"HTTP connection manager not read\" and no \"no HTTP connection manager\"", out)
 	}
 }
+
+// TestText_ListenersOnly_Discovery: an HCM-named network filter from ECDS
+// stays unknown in listeners-only mode; its name is only a label.
+func TestText_ListenersOnly_Discovery(t *testing.T) {
+	dump := `{"configs": [{"@type": "type.googleapis.com/envoy.admin.v3.ListenersConfigDump", "dynamic_listeners": [
+ {"name": "a", "active_state": {"listener": {"name": "a", "filter_chains": [{"filters": [
+  {"name": "envoy.filters.network.http_connection_manager", "config_discovery": {"config_source": {"ads": {}}, "type_urls": ["x"]}}]}]}}}]}]}`
+	snap, err := parser.Parse(strings.NewReader(dump), parser.Options{ListenersOnly: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out := text(t, snap, render.Options{}); !strings.Contains(out, "HTTP filters unknown") || strings.Contains(out, "not read") {
+		t.Errorf("output:\n%s\nwant the unknown verdict", out)
+	}
+}

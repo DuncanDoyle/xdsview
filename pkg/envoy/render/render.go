@@ -309,10 +309,10 @@ func (p *printer) chainBody(fc model.NetworkFilterChain, indent string) {
 	if hcm == nil {
 		prefix, body := node(indent, true)
 		text := "no HTTP connection manager"
-		if p.listenersOnly && slices.ContainsFunc(fc.NetworkFilters, isHCM) {
-			text = "HTTP connection manager not read"
-		} else if slices.ContainsFunc(fc.NetworkFilters, unresolvedNetwork) {
+		if slices.ContainsFunc(fc.NetworkFilters, unresolvedNetwork) {
 			text = "HTTP filters unknown: a network filter's ECDS config isn't resolved"
+		} else if p.listenersOnly && slices.ContainsFunc(fc.NetworkFilters, isHCM) {
+			text = "HTTP connection manager not read"
 		}
 		row := Row{Subject: fc.ID}
 		line := p.style(ClassWarning, row, text)

@@ -215,4 +215,7 @@ Append-only. Newest at the bottom. Supersede, don't edit.
 - Keep a partly readable entry's name and state: rejected, it shows an empty listener to every consumer.
 - A section index on each warning: rejected, only the used section's entries are decoded.
 
-**Consequences:** additive API, minor `v0.8.0`. krp JSON goldens gain `coverage.listeners`. Full-mode output changes only for dumps with a bad or null listener entry, or more than one listener section.
+**Consequences:**
+- Additive API, minor `v0.8.0`. Source-compatible for keyed struct literals only: an unkeyed `parser.Options`, `model.Snapshot` or `model.Coverage` literal no longer compiles. A test that lists every model field needs the two new ones.
+- krp JSON goldens gain `coverage.listeners`.
+- Full-mode output changes only for dumps with a bad or null listener entry, a dropped listener list, more than one listener section, or a skipped HCM or inline route config. For those: listener warnings now follow the route and ECDS warnings of later sections, a dropped list makes the ECDS map unknown, and a partial listener section gives source blocks a `listenersSkipped` gap.

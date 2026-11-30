@@ -582,7 +582,8 @@ func (ix *Index) inputs(block model.ID) (map[model.ID]bool, []input) {
 	}
 	if ix.st.kinds[block] == subjectSource {
 		// A skipped listener entry, list or HCM may have used this source.
-		if c := ix.snap.Coverage; c.Listeners >= 0 && c.Listeners < len(c.Sections) && c.Sections[c.Listeners].Status == model.CoveragePartial {
+		if c := ix.snap.Coverage; c.Listeners >= 0 && c.Listeners < len(c.Sections) &&
+			c.Sections[c.Listeners].Type == listenersType && c.Sections[c.Listeners].Status == model.CoveragePartial {
 			out = append(out, input{Input: Input{Gap: Gap{Subject: block}, Status: InputGap, Reason: ReasonListenersSkipped}})
 		}
 		used := false
@@ -669,7 +670,8 @@ func merge(d *depIndex, ins []input) []input {
 	var out []input
 	at := map[Gap]int{}
 	for _, in := range ins {
-		if d.bootstrap(in.Subject) {
+		// A skipped listener may have used a bootstrap source too: that gap stays.
+		if d.bootstrap(in.Subject) && in.Reason != ReasonListenersSkipped {
 			in.Status, in.Reason, in.covers = InputBootstrap, "", nil
 		}
 		i, ok := at[in.Gap]
@@ -829,3 +831,6 @@ type Narrowing struct {
 	Kept    []Claim
 	Dropped []Claim
 }
+
+// listenersType is the config dump section the parser reads listeners from.
+const listenersType = "type.googleapis.com/envoy.admin.v3.ListenersConfigDump"

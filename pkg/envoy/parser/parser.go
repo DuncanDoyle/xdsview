@@ -328,7 +328,7 @@ func (p *parse) listenerEntries(raw json.RawMessage) (dynamic []listenerEntry[ra
 	for i, e := range p.listenerList("ListenersConfigDump static_listeners", ld.StaticListeners) {
 		var sl rawStaticListener
 		err := json.Unmarshal(e, &sl)
-		if err == nil && sl.Listener.raw == nil && sl.LastUpdated == "" {
+		if err == nil && !present(sl.Listener.raw) && sl.LastUpdated == "" {
 			err = errors.New("empty entry")
 		}
 		if err != nil {

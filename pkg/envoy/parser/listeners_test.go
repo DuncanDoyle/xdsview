@@ -81,8 +81,8 @@ func TestListenerEntries(t *testing.T) {
 			`[null, ` + dynListener("a") + `, {}]`, `[]`,
 			[]string{"L1 a"}, []string{"L0", "L2"}},
 		{"null and empty static entries",
-			`[` + dynListener("a") + `]`, `[null, ` + staticListener("s") + `, {}]`,
-			[]string{"L0 a", "L2 s"}, []string{"L1", "L3"}},
+			`[` + dynListener("a") + `]`, `[null, ` + staticListener("s") + `, {}, {"listener": null}]`,
+			[]string{"L0 a", "L2 s"}, []string{"L1", "L3", "L4"}},
 		{"static IDs follow dynamic entries",
 			`[{"name": "x", "active_state": 7}, ` + dynListener("a") + `]`, `[` + staticListener("s") + `]`,
 			[]string{"L1 a", "L2 s"}, []string{`L0 "x"`}},
@@ -104,6 +104,11 @@ func TestListenerEntries(t *testing.T) {
 				for i, w := range ws {
 					if w.Subject != "" || !strings.Contains(w.Message, c.warnings[i]) {
 						t.Errorf("warning %d = %+v, want no subject and %q in the message", i, w, c.warnings[i])
+					}
+				}
+				for _, l := range snap.Listeners {
+					if l.State.Status != model.ListenerActive || l.State.LastUpdated == "" {
+						t.Errorf("%s: state = %+v, want active with last_updated", l.ID, l.State)
 					}
 				}
 				if got := snap.Coverage.Sections[0].Status; got != model.CoveragePartial {
@@ -155,12 +160,14 @@ func TestListenerSection(t *testing.T) {
 			}
 
 			// A list that isn't an array is dropped; the section is still used.
-			snap = parseDump(t, dumpOf(listenerSection(`5`, `[`+staticListener("s")+`]`)), m.opts)
+			// An earlier valid section doesn't take its place.
+			snap = parseDump(t, dumpOf(listenerSection(`[`+dynListener("old")+`]`, `[]`), listenerSection(`5`, `[`+staticListener("s")+`]`)), m.opts)
 			if got := listenerIDs(snap); !reflect.DeepEqual(got, []string{"L0 s"}) {
 				t.Errorf("listeners = %v, want [L0 s]", got)
 			}
-			if ws := warningsOf(snap, model.WarnSectionSkipped); len(ws) != 1 || snap.Coverage.Sections[0].Status != model.CoveragePartial {
-				t.Errorf("warnings = %+v, section = %s; want one section-skipped, partial", snap.Warnings, snap.Coverage.Sections[0].Status)
+			if ws := warningsOf(snap, model.WarnSectionSkipped); len(ws) != 1 || snap.Coverage.Sections[1].Status != model.CoveragePartial ||
+				snap.Coverage.Sections[0].Status != model.CoverageIgnored || snap.Coverage.Listeners != 1 {
+				t.Errorf("warnings = %+v, coverage = %+v; want one section-skipped, section 1 partial and used, section 0 ignored", snap.Warnings, snap.Coverage)
 			}
 
 			snap = parseDump(t, dumpOf(`{"@type": "type.googleapis.com/envoy.admin.v3.ClustersConfigDump"}`), m.opts)
@@ -193,6 +200,14 @@ func TestListenerSkip_ECDSMap(t *testing.T) {
 			}
 		})
 	}
+
+	// With every ECDS entry read and none for the filter, its default still runs.
+	withDefault := `{"name": "x", "config_discovery": {"config_source": ` + ads + `, "default_config": {"@type": "` + luaType + `"}, "type_urls": ["` + luaType + `"]}},`
+	snap := parseDump(t, dumpOf(listenerSection(`[`+ecdsListener("a", "", withDefault, "")+`, {"name": "b", "active_state": 1}]`, `[]`), ecdsSection()),
+		parser.Options{Capture: model.CaptureComplete})
+	if f := snap.Listeners[0].FilterChains[0].HCM.HTTPFilters[0]; f.Discovery == nil || f.Discovery.Source != model.ConfigECDSDefault {
+		t.Errorf("filter x discovery = %+v, want its default", f.Discovery)
+	}
 }
 
 // TestListenerSkip_Verdicts: a skip doesn't prove static listeners serve, and
@@ -223,6 +238,12 @@ func TestListenerSkip_Verdicts(t *testing.T) {
 	}
 	if ws := warningsOf(snap, model.WarnRDSMissing); len(ws) != 1 {
 		t.Errorf("rds-missing = %+v, want one", ws)
+	}
+
+	// A surviving active dynamic entry still proves static listeners serve.
+	snap = parseDump(t, dumpOf(listenerSection(`[{"name": "d", "active_state": 1}, `+dyn("a", "known")+`]`, `[`+static+`]`), routes), opts)
+	if got := snap.Listeners[1].FilterChains[0].HCM.RouteConfigUse.State; got != model.RouteConfigMissing {
+		t.Errorf("static HCM = %s, want missing", got)
 	}
 }
 

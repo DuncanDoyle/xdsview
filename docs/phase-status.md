@@ -6,13 +6,13 @@ Base: 1b88377e4bee5e86e2e7f6c022dbeac7057ac2af
 Author: anthropic (claude-opus-5-5)
 Advisory: none
 Docs: docs/phases/phase-10/
-Status: implemented; Codex phase review next.
+Status: Codex phase review r1 fixed; r2 on the fixes running.
 
 ### Queue
 - [x] Q1 Design + plan Codex review, triage — reviews/design-codex.md: 1 P1, 5 P2, 1 P3, all accepted; design r2
 - [x] Q2 Owner approves design (2026-11-30)
 - [x] Q3 Implement (plan steps 1–5): tests first; goldens gain only `coverage.listeners`; benchmark 170 KB dump: full 0.82 ms, 2440 allocs; listeners-only 0.51 ms, 126 allocs
-- [ ] Q4 Codex phase review, triage ← CURRENT
+- [ ] Q4 Codex phase review, triage — r1 `reviews/phase-codex.md`: 1 P1, 5 P2, 2 P3, all accepted and fixed; r2 on the fixes ← CURRENT
 - [ ] Q5 Owner: merge, tag `v0.8.0`; notices
 
 ### Exit gates
