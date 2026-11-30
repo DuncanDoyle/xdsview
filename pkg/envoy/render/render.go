@@ -70,7 +70,7 @@ const (
 // order everywhere. A warning with a subject prints under that subject's row
 // as "warning: …" (ClassWarning); dump-wide warnings are the caller's.
 func Text(w io.Writer, snap *model.Snapshot, chains map[model.ID]model.EffectiveChain, opts Options) error {
-	p := printer{opts: opts, chains: chains, warnings: map[model.ID][]string{}}
+	p := printer{opts: opts, chains: chains, warnings: map[model.ID][]string{}, listenersOnly: snap.ListenersOnly}
 	for _, w := range snap.Warnings {
 		if w.Subject != "" {
 			p.warnings[w.Subject] = append(p.warnings[w.Subject], w.Message)
@@ -108,6 +108,8 @@ type printer struct {
 	chains   map[model.ID]model.EffectiveChain
 	warnings map[model.ID][]string // subject warnings' messages by subject
 	warned   map[model.ID]bool     // slots whose warnings the current chain printed
+
+	listenersOnly bool // the snapshot read no HCM
 }
 
 // warnSlots is warn for filter slots under route, each with its own row:
@@ -307,7 +309,9 @@ func (p *printer) chainBody(fc model.NetworkFilterChain, indent string) {
 	if hcm == nil {
 		prefix, body := node(indent, true)
 		text := "no HTTP connection manager"
-		if slices.ContainsFunc(fc.NetworkFilters, unresolvedNetwork) {
+		if p.listenersOnly && slices.ContainsFunc(fc.NetworkFilters, isHCM) {
+			text = "HTTP connection manager not read"
+		} else if slices.ContainsFunc(fc.NetworkFilters, unresolvedNetwork) {
 			text = "HTTP filters unknown: a network filter's ECDS config isn't resolved"
 		}
 		row := Row{Subject: fc.ID}
@@ -722,4 +726,11 @@ func condition(name, value string, kind model.MatchKind, regex bool, mods []stri
 		s += ", " + strings.Join(mods, ", ")
 	}
 	return s
+}
+
+// isHCM reports whether nf is an HTTP connection manager, by name or type as
+// the parser decides.
+func isHCM(nf model.NetworkFilter) bool {
+	return nf.Name == "envoy.filters.network.http_connection_manager" ||
+		nf.Type == "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager"
 }

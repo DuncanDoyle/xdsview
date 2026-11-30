@@ -113,7 +113,8 @@
           "type": "type.googleapis.com/envoy.admin.v3.ListenersConfigDump",
           "status": "parsed"
         }
-      ]
+      ],
+      "listeners": 0
     }
   },
   "chains": {

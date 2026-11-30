@@ -350,7 +350,8 @@
           "type": "type.googleapis.com/envoy.admin.v3.SecretsConfigDump",
           "status": "ignored"
         }
-      ]
+      ],
+      "listeners": 2
     }
   },
   "chains": {

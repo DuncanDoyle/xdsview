@@ -251,7 +251,8 @@
           "type": "type.googleapis.com/envoy.admin.v3.EcdsConfigDump",
           "status": "parsed"
         }
-      ]
+      ],
+      "listeners": 0
     }
   },
   "chains": {

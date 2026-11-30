@@ -64,7 +64,7 @@ func occurrences(snap *model.Snapshot) []occurrence {
 	return out
 }
 
-func corpusDumps(t *testing.T) []string {
+func corpusDumps(t testing.TB) []string {
 	t.Helper()
 	var dumps []string
 	err := filepath.WalkDir("../../../testdata", func(path string, d os.DirEntry, err error) error {

@@ -10,6 +10,14 @@
 // the best-effort snapshot so the caller can surface them to the user rather than
 // silently dropping data.
 //
+// # Listeners
+//
+// The last ListenersConfigDump section is used; an earlier one is ignored.
+// [model.Coverage.Listeners] is its position. Each listener entry decodes on
+// its own: one that doesn't, or a null or empty one, is skipped with a
+// dump-wide [model.WarnListenerSkipped] warning naming its would-be ID.
+// [Options.ListenersOnly] reads listeners and filter chains only.
+//
 // # Occurrence IDs
 //
 // Parse assigns every occurrence a [model.ID] as a structural path: L0 (listener;
@@ -47,6 +55,9 @@ type Options struct {
 	// Capture says whether the dump is known to be complete. The zero value
 	// means [model.CaptureUnverified].
 	Capture model.Capture
+	// ListenersOnly reads listeners and their filter chains only: no HCM,
+	// route config or ECDS parsing. See [model.Snapshot.ListenersOnly].
+	ListenersOnly bool
 }
 
 // Parse reads a complete Envoy /config_dump JSON document from r and returns
@@ -69,10 +80,9 @@ func Parse(r io.Reader, opts Options) (*model.Snapshot, error) {
 	}
 
 	// Parse each config section by @type, collecting warnings for any that fail.
-	p := &parse{dynamic: map[string][]*routeEntry{}, subs: map[string]map[string]map[string]bool{}}
-	var listeners []rawListener
-	var statics []rawStaticListener
+	p := &parse{dynamic: map[string][]*routeEntry{}, subs: map[string]map[string]map[string]bool{}, listenersOnly: opts.ListenersOnly}
 	listenersAt := -1 // section index of the listeners, where inline sources go
+	var listenersRaw json.RawMessage
 
 	// Only @type is read from a section the parser ignores, so secrets are never decoded.
 	for pos, raw := range dump.Configs {
@@ -87,30 +97,20 @@ func Parse(r io.Reader, opts Options) (*model.Snapshot, error) {
 		}
 		p.sections = append(p.sections, model.SectionCoverage{Type: typed.Type, Status: model.CoverageIgnored})
 
+		if opts.ListenersOnly && typed.Type != listenersType {
+			continue
+		}
 		switch typed.Type {
 		case listenersType, routesType, ecdsType:
 			p.sections[pos].Status = model.CoverageParsed
 		}
 		switch typed.Type {
 		case listenersType:
-			var ld listenersConfigDump
-			if err := json.Unmarshal(raw, &ld); err != nil {
-				p.warn("", model.WarnSectionSkipped, "skipped ListenersConfigDump: %v", err)
-				continue
+			// The last listener section is used; an earlier one is only read for its @type.
+			if listenersAt >= 0 {
+				p.sections[listenersAt].Status = model.CoverageIgnored
 			}
-			listeners, statics, listenersAt = nil, nil, pos
-			if len(ld.DynamicListeners) > 0 {
-				if err := json.Unmarshal(ld.DynamicListeners, &listeners); err != nil {
-					listeners = nil
-					p.warn("", model.WarnSectionSkipped, "skipped ListenersConfigDump: %v", err)
-				}
-			}
-			if len(ld.StaticListeners) > 0 {
-				if err := json.Unmarshal(ld.StaticListeners, &statics); err != nil {
-					statics = nil
-					p.warn("", model.WarnSectionSkipped, "skipped ListenersConfigDump static_listeners: %v", err)
-				}
-			}
+			listenersAt, listenersRaw = pos, raw
 
 		case routesType:
 			var rd routesConfigDump
@@ -126,23 +126,26 @@ func Parse(r io.Reader, opts Options) (*model.Snapshot, error) {
 		}
 	}
 	p.at = listenersAt // later skips are in the listeners section
-	// Envoy dumps dynamic listeners as active only once its workers have started.
-	p.workersStarted = slices.ContainsFunc(listeners, func(rl rawListener) bool { return rl.ActiveState != nil })
-	// Missing RDS needs every dynamic route config: a complete capture, read in full.
-	p.rdsComplete = capture == model.CaptureComplete && p.routesRead && !p.routesSkipped
-	// An ECDS default runs only if no entry the filter may own is missing from the dump.
-	p.ecdsComplete = capture == model.CaptureComplete && !p.ecdsSkipped
-	p.ecdsSubscriptions(listeners, statics)
+	listeners, statics, nDynamic := p.listenerEntries(listenersRaw)
+	if !opts.ListenersOnly {
+		// Envoy dumps dynamic listeners as active only once its workers have started.
+		p.workersStarted = slices.ContainsFunc(listeners, func(e listenerEntry[rawListener]) bool { return e.v.ActiveState != nil })
+		// Missing RDS needs every dynamic route config: a complete capture, read in full.
+		p.rdsComplete = capture == model.CaptureComplete && p.routesRead && !p.routesSkipped
+		// An ECDS default runs only if no entry the filter may own is missing from the dump.
+		p.ecdsComplete = capture == model.CaptureComplete && !p.ecdsSkipped
+		p.ecdsSubscriptions(listeners, statics)
+	}
 
 	// Build the Snapshot by joining listeners with route configs.
-	snapshot := &model.Snapshot{Capture: capture}
-	for i, rl := range listeners {
-		snapshot.Listeners = append(snapshot.Listeners, p.listener(i, rl))
+	snapshot := &model.Snapshot{Capture: capture, ListenersOnly: opts.ListenersOnly}
+	for _, e := range listeners {
+		snapshot.Listeners = append(snapshot.Listeners, p.listener(e.pos, e.v))
 	}
-	// Static listeners follow the dynamic ones, so dynamic listener IDs don't
+	// Static listeners follow the dynamic entries, so dynamic listener IDs don't
 	// depend on the bootstrap.
-	for i, sl := range statics {
-		snapshot.Listeners = append(snapshot.Listeners, p.staticListener(len(listeners)+i, sl))
+	for _, e := range statics {
+		snapshot.Listeners = append(snapshot.Listeners, p.staticListener(nDynamic+e.pos, e.v))
 	}
 	if listenersAt >= 0 {
 		p.batches = append(p.batches, batch{pos: listenersAt, entries: p.inline})
@@ -154,6 +157,7 @@ func Parse(r io.Reader, opts Options) (*model.Snapshot, error) {
 		}
 	}
 	snapshot.Coverage.Sections = p.sections
+	snapshot.Coverage.Listeners = listenersAt
 	snapshot.Warnings = p.warnings
 	return snapshot, nil
 }
@@ -179,6 +183,8 @@ type parse struct {
 	routesSkipped bool // a route config, or a section that may hold one, was skipped
 	rdsComplete   bool // an unmatched RDS name is missing, not unknown
 
+	listenersOnly  bool // Options.ListenersOnly: no HCM is read
+	listenersLost  bool // a listener entry or list was skipped
 	workersStarted bool // a dynamic listener is active, so static listeners serve
 	ecdsSkipped    bool // an ECDS entry, or a section that may hold one, was skipped
 	ecdsLost       bool // a section that may be an EcdsConfigDump was skipped
@@ -212,7 +218,7 @@ type batch struct {
 func (p *parse) warn(subject model.ID, code, format string, args ...any) {
 	p.warnings = append(p.warnings, model.Warning{Subject: subject, Code: code, Message: fmt.Sprintf(format, args...)})
 	switch code {
-	case model.WarnSectionSkipped, model.WarnRouteConfigSkipped, model.WarnHCMSkipped, model.WarnECDSSkipped:
+	case model.WarnSectionSkipped, model.WarnListenerSkipped, model.WarnRouteConfigSkipped, model.WarnHCMSkipped, model.WarnECDSSkipped:
 		if p.at >= 0 && p.at < len(p.sections) && p.sections[p.at].Status == model.CoverageParsed {
 			p.sections[p.at].Status = model.CoveragePartial
 		}
@@ -288,21 +294,103 @@ const (
 	ecdsUpstreamHTTP = "ecds_filter_upstream_http"
 )
 
+// listenerEntry is one decoded listener entry and its position in its list.
+type listenerEntry[T any] struct {
+	pos int
+	v   T
+}
+
+// listenerEntries decodes the used listener section entry by entry. nDynamic
+// counts dynamic entries, skipped ones included, so IDs keep dump positions.
+func (p *parse) listenerEntries(raw json.RawMessage) (dynamic []listenerEntry[rawListener], static []listenerEntry[rawStaticListener], nDynamic int) {
+	if raw == nil {
+		return nil, nil, 0
+	}
+	var ld listenersConfigDump
+	if err := json.Unmarshal(raw, &ld); err != nil {
+		p.warn("", model.WarnSectionSkipped, "skipped ListenersConfigDump: %v", err)
+		p.listenersLost = true
+		return nil, nil, 0
+	}
+	dyn := p.listenerList("ListenersConfigDump", ld.DynamicListeners)
+	for i, e := range dyn {
+		var rl rawListener
+		err := json.Unmarshal(e, &rl)
+		if err == nil && rl.Name == "" && rl.ActiveState == nil && rl.WarmingState == nil && rl.DrainingState == nil && rl.ErrorState == nil {
+			err = errors.New("empty entry")
+		}
+		if err != nil {
+			p.skipListener("dynamic", i, e, err)
+			continue
+		}
+		dynamic = append(dynamic, listenerEntry[rawListener]{i, rl})
+	}
+	for i, e := range p.listenerList("ListenersConfigDump static_listeners", ld.StaticListeners) {
+		var sl rawStaticListener
+		err := json.Unmarshal(e, &sl)
+		if err == nil && sl.Listener.raw == nil && sl.LastUpdated == "" {
+			err = errors.New("empty entry")
+		}
+		if err != nil {
+			p.skipListener("static", len(dyn)+i, e, err)
+			continue
+		}
+		static = append(static, listenerEntry[rawStaticListener]{i, sl})
+	}
+	return dynamic, static, len(dyn)
+}
+
+// listenerList splits a listener list into its entries, or warns (as label) and returns none.
+func (p *parse) listenerList(label string, raw json.RawMessage) []json.RawMessage {
+	if len(raw) == 0 || string(raw) == "null" {
+		return nil
+	}
+	var entries []json.RawMessage
+	if err := json.Unmarshal(raw, &entries); err != nil {
+		p.warn("", model.WarnSectionSkipped, "skipped %s: %v", label, err)
+		p.listenersLost = true
+		return nil
+	}
+	return entries
+}
+
+// skipListener warns for a listener entry that is skipped. The warning has no
+// subject: the would-be ID is in no snapshot, so it goes in the message.
+func (p *parse) skipListener(kind string, i int, raw json.RawMessage, err error) {
+	p.listenersLost = true
+	var named struct {
+		Name     string `json:"name"`
+		Listener struct {
+			Name string `json:"name"`
+		} `json:"listener"`
+	}
+	_ = json.Unmarshal(raw, &named) // best effort, for the warning
+	name := named.Name
+	if kind == "static" {
+		name = named.Listener.Name
+	}
+	label := fmt.Sprintf("L%d", i)
+	if name != "" {
+		label += fmt.Sprintf(" %q", name)
+	}
+	p.warn("", model.WarnListenerSkipped, "skipped %s listener %s: %v", kind, label, err)
+}
+
 // ecdsSubscriptions records every listener version's HTTP and upstream HTTP
 // ECDS subscriptions, then maps ECDS sections to categories. The map needs one
 // section per category seen and no subscription elsewhere (listener, network
 // or nested filters, clusters), since a section doesn't name its category.
-func (p *parse) ecdsSubscriptions(listeners []rawListener, statics []rawStaticListener) {
+func (p *parse) ecdsSubscriptions(listeners []listenerEntry[rawListener], statics []listenerEntry[rawStaticListener]) {
 	var bodies []rawListenerBody
 	for _, rl := range listeners {
-		for _, s := range []*rawListenerState{rl.ActiveState, rl.WarmingState, rl.DrainingState} {
+		for _, s := range []*rawListenerState{rl.v.ActiveState, rl.v.WarmingState, rl.v.DrainingState} {
 			if s != nil {
 				bodies = append(bodies, s.Listener)
 			}
 		}
 	}
 	for _, sl := range statics {
-		bodies = append(bodies, sl.Listener)
+		bodies = append(bodies, sl.v.Listener)
 	}
 	known := true
 	for _, b := range bodies {
@@ -311,7 +399,8 @@ func (p *parse) ecdsSubscriptions(listeners []rawListener, statics []rawStaticLi
 		}
 	}
 	cats := slices.Sorted(maps.Keys(p.subs))
-	if !known || p.ecdsLost || len(cats) != len(p.ecdsSections) {
+	// A lost listener entry or list may hold subscriptions, so the map would be a guess.
+	if !known || p.ecdsLost || p.listenersLost || len(cats) != len(p.ecdsSections) {
 		return
 	}
 	p.ecdsAt = map[string]int{}
@@ -541,7 +630,7 @@ func (p *parse) filterChain(l *model.Listener, id model.ID, chain string, rfc ra
 			netf.Discovery = &model.Discovery{TypeURLs: d.TypeURLs, DefaultConfig: present(d.DefaultConfig), ApplyDefaultWithoutWarming: d.ApplyDefaultConfigWithoutWarming}
 		}
 		nfc.NetworkFilters = append(nfc.NetworkFilters, netf)
-		if !isHCM(nf) {
+		if p.listenersOnly || !isHCM(nf) {
 			continue
 		}
 		label := fmt.Sprintf("listener %q filter chain %s", l.Name, chain)

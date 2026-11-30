@@ -15,11 +15,17 @@ type Snapshot struct {
 	RouteConfigs []RouteConfigSource `json:"routeConfigs,omitempty"` // every route config source, in section order; static before dynamic in a section
 	Coverage     Coverage            `json:"coverage"`
 	Warnings     []Warning           `json:"warnings,omitempty"`
+	// ListenersOnly says HCMs, route configs and ECDS were not read, so a nil
+	// HCM means "not read", not "no HCM", and route-level results are empty.
+	ListenersOnly bool `json:"listenersOnly,omitempty"`
 }
 
 // Coverage says what the parser did with each config dump section.
 type Coverage struct {
 	Sections []SectionCoverage `json:"sections,omitempty"` // in dump order
+	// Listeners is the position in Sections of the listener section the
+	// listeners came from (the last one), or -1 when there is none.
+	Listeners int `json:"listeners"`
 }
 
 // SectionCoverage is one config dump section and what the parser did with it.

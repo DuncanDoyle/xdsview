@@ -8,6 +8,7 @@ import (
 	"github.com/DuncanDoyle/xdsview/internal/snaptest"
 	"github.com/DuncanDoyle/xdsview/pkg/envoy/chain"
 	"github.com/DuncanDoyle/xdsview/pkg/envoy/model"
+	"github.com/DuncanDoyle/xdsview/pkg/envoy/parser"
 	"github.com/DuncanDoyle/xdsview/pkg/envoy/render"
 )
 
@@ -426,5 +427,22 @@ func TestText_Trailer(t *testing.T) {
 	}
 	if len(styled) != 1 || styled[0].Route != route.ID {
 		t.Errorf("styled rows = %+v", styled)
+	}
+}
+
+// TestText_ListenersOnly: a chain whose HCM was not read says so, rather than
+// claiming it has none.
+func TestText_ListenersOnly(t *testing.T) {
+	dump := `{"configs": [{"@type": "type.googleapis.com/envoy.admin.v3.ListenersConfigDump", "dynamic_listeners": [
+ {"name": "a", "active_state": {"listener": {"name": "a", "filter_chains": [{"filters": [
+  {"name": "envoy.filters.network.http_connection_manager", "typed_config": {"@type": "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager",
+   "route_config": {"name": "inline", "virtual_hosts": [{"name": "v", "domains": ["*"], "routes": [{"match": {"prefix": "/"}, "route": {"cluster": "c"}}]}]}, "http_filters": []}}]}]}}}]}]}`
+	snap, err := parser.Parse(strings.NewReader(dump), parser.Options{ListenersOnly: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := text(t, snap, render.Options{})
+	if !strings.Contains(out, "HTTP connection manager not read") || strings.Contains(out, "no HTTP connection manager") {
+		t.Errorf("output:\n%s\nwant \"HTTP connection manager not read\" and no \"no HTTP connection manager\"", out)
 	}
 }

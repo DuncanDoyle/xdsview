@@ -90,7 +90,8 @@
           "type": "type.googleapis.com/example.UnknownConfigDump",
           "status": "ignored"
         }
-      ]
+      ],
+      "listeners": 3
     }
   },
   "chains": {

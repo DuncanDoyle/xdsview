@@ -292,7 +292,8 @@
           "type": "type.googleapis.com/envoy.admin.v3.RoutesConfigDump",
           "status": "parsed"
         }
-      ]
+      ],
+      "listeners": 0
     }
   },
   "chains": {

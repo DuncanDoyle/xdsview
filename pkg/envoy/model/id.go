@@ -36,6 +36,7 @@ type Warning struct {
 // Warning codes.
 const (
 	WarnSectionSkipped     = "section-skipped"      // a config dump section could not be read
+	WarnListenerSkipped    = "listener-skipped"     // a listener entry could not be read; dump-wide, the message names its would-be ID
 	WarnRouteConfigSkipped = "route-config-skipped" // a route config entry could not be read
 	WarnHCMSkipped         = "hcm-skipped"          // an HTTP connection manager could not be read
 	WarnRDSAmbiguous       = "rds-ambiguous"        // several dynamic route configs share the RDS name

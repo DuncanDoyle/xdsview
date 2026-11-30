@@ -212,12 +212,13 @@ type GapReason string
 
 // Gap reasons.
 const (
-	ReasonAmbiguous    GapReason = "ambiguous"    // several candidates at the highest certainty
-	ReasonNoEvidence   GapReason = "noEvidence"   // no claim at inferred or better
-	ReasonDropped      GapReason = "dropped"      // Compose dropped a claim of this kind on the subject
-	ReasonIncomplete   GapReason = "incomplete"   // the route's readings may miss its source
-	ReasonNotCoverable GapReason = "notCoverable" // no claim kind can cover it, e.g. a network filter
-	ReasonUnresolved   GapReason = "unresolved"   // a route config use joined no source: its routes are unknown
+	ReasonAmbiguous        GapReason = "ambiguous"        // several candidates at the highest certainty
+	ReasonNoEvidence       GapReason = "noEvidence"       // no claim at inferred or better
+	ReasonDropped          GapReason = "dropped"          // Compose dropped a claim of this kind on the subject
+	ReasonIncomplete       GapReason = "incomplete"       // the route's readings may miss its source
+	ReasonNotCoverable     GapReason = "notCoverable"     // no claim kind can cover it, e.g. a network filter
+	ReasonUnresolved       GapReason = "unresolved"       // a route config use joined no source: its routes are unknown
+	ReasonListenersSkipped GapReason = "listenersSkipped" // the listener section is partial: a source's users may be incomplete
 )
 
 // Candidate is one reading of a route: the HTTPRoute it names and the claim,
@@ -259,6 +260,8 @@ func (ix *Index) Inputs(block model.ID) []Input {
 //   - each route config use in or above the block that joined no source;
 //   - for a route config source block, the inputs of every use's block. A
 //     static source that an inline source reports counts as that source.
+//     When the snapshot's listener section is partial, the block itself is a
+//     gap ([ReasonListenersSkipped]): a skipped listener may have used it.
 //
 // An input is covered only by claims at inferred or exact:
 //   - listener: GatewaySource; virtual host: HostSource; route: RouteSource;
@@ -578,6 +581,10 @@ func (ix *Index) inputs(block model.ID) (map[model.ID]bool, []input) {
 		return all
 	}
 	if ix.st.kinds[block] == subjectSource {
+		// A skipped listener entry, list or HCM may have used this source.
+		if c := ix.snap.Coverage; c.Listeners >= 0 && c.Listeners < len(c.Sections) && c.Sections[c.Listeners].Status == model.CoveragePartial {
+			out = append(out, input{Input: Input{Gap: Gap{Subject: block}, Status: InputGap, Reason: ReasonListenersSkipped}})
+		}
 		used := false
 		for _, t := range append([]model.ID{block}, d.reports[block]...) {
 			scope[t] = true
