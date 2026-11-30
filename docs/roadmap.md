@@ -125,7 +125,7 @@ One contract break, then core correctness (D-020).
 - krp JSON `v1alpha2`.
 
 ### Phase 10 — Listeners-Only Parse (program E16)
-**Status:** Reviewed (2026-11-30); merge and `v0.8.0` wait on the owner. Record: `docs/phases/phase-10/phase-10-complete.md`.
+**Status:** Complete (2026-11-30, `v0.8.0`). Record: `docs/phases/phase-10/phase-10-complete.md`.
 **Docs:** `docs/phases/phase-10/`
 **Unblocks:** program edge E16 (kgwctl Phase 4c.3 `bundle analyze`)
 **Issue:** #33

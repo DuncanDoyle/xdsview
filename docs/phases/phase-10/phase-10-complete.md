@@ -1,7 +1,7 @@
 # Phase 10 — Listeners-Only Parse (Complete)
 
-**Completed:** 2026-11-30 (merge and tag `v0.8.0` wait on the owner)
-**Range:** 1b88377..<head at merge>
+**Completed:** 2026-11-30, tagged `v0.8.0`
+**Range:** 1b88377..ca6ad4c
 
 ## Summary
 For kgwctl's offline bundle analysis (E16, #33):

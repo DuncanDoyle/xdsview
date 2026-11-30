@@ -6,14 +6,14 @@ Base: 1b88377e4bee5e86e2e7f6c022dbeac7057ac2af
 Author: anthropic (claude-opus-5-5)
 Advisory: none
 Docs: docs/phases/phase-10/
-Status: reviews done (r3 clean of P1/P2); waiting on the owner for merge and `v0.8.0`.
+Status: released `v0.8.0`; #33 close and the kgwctl notice wait on a working gh login (drafts are local).
 
 ### Queue
 - [x] Q1 Design + plan Codex review, triage — reviews/design-codex.md: 1 P1, 5 P2, 1 P3, all accepted; design r2
 - [x] Q2 Owner approves design (2026-11-30)
 - [x] Q3 Implement (plan steps 1–5): tests first; goldens gain only `coverage.listeners`; benchmark 170 KB dump: full 0.82 ms, 2440 allocs; listeners-only 0.51 ms, 126 allocs
 - [x] Q4 Codex phase review, triage — r1 `reviews/phase-codex.md`: 1 P1, 5 P2, 2 P3, all accepted and fixed (`a5a14fe`); r2 `reviews/phase-r2-codex.md`: 1 P1, 3 P2, all accepted and fixed; r3 `reviews/phase-r3-codex.md`: 2 P3, both accepted; no P1 or P2
-- [ ] Q5 Owner: merge, tag `v0.8.0`; notices ← CURRENT
+- [ ] Q5 Owner said go (2026-11-30): merged and pushed `ca6ad4c`, tagged `v0.8.0`; program session told. Open: close #33, kgwctl notice (gh login invalid) ← CURRENT
 
 ### Exit gates
 - [x] tests/vet pass (observed, 2026-11-30)
@@ -40,6 +40,7 @@ Consumers: E16 (this phase): kgwctl Phase 4c.3. E15 (`v0.7.3`): kgwctl `proxy ro
 - Phase 7 deferred (D-011): resumes only on a named convergence question from the program.
 
 ## Notes
+- 2026-11-30: owner said go: merged to `main` (`ca6ad4c`, fast-forward), pushed, tagged `v0.8.0`. No CI workflows in the repo. Program session asked to update E16. #33 close and the kgwctl notice wait on gh (the session token is invalid).
 - 2026-11-30: owner approved design r2. Implemented; the provenance gap keys on a partial listener section, so a skipped HCM also counts (design §3.3, as built).
 - 2026-11-30: owner said start Phase 10 (#33, E16), branch `duncandoyle/listenersOnly`. Owner agreed: entry warnings carry no section index; `Coverage.Listeners` scopes them (comment on #33).
 - 2026-11-29: owner said go on patch `v0.7.3` (branch `duncandoyle/certEnum`): rule 3 drops a claim whose certainty or `IndexCertainty` is outside the enum (P4 from kgwctl's Codex); `Module` and `ModuleName` docs say a wrapper replaces `kgateway.New()`, never beside it (program session, E15 `a5aa0ba`). Codex review (`reviews/cert-enum-codex.md`): safe for a patch, three findings fixed. Owner said go: merged, tagged `v0.7.3`; notices kgwctl#19 and the downstream CLI repo #1.
