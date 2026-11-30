@@ -309,10 +309,10 @@ func (p *printer) chainBody(fc model.NetworkFilterChain, indent string) {
 	if hcm == nil {
 		prefix, body := node(indent, true)
 		text := "no HTTP connection manager"
-		if slices.ContainsFunc(fc.NetworkFilters, unresolvedNetwork) {
-			text = "HTTP filters unknown: a network filter's ECDS config isn't resolved"
-		} else if p.listenersOnly && slices.ContainsFunc(fc.NetworkFilters, isHCM) {
+		if p.listenersOnly && slices.ContainsFunc(fc.NetworkFilters, inlineHCM) {
 			text = "HTTP connection manager not read"
+		} else if slices.ContainsFunc(fc.NetworkFilters, unresolvedNetwork) {
+			text = "HTTP filters unknown: a network filter's ECDS config isn't resolved"
 		}
 		row := Row{Subject: fc.ID}
 		line := p.style(ClassWarning, row, text)
@@ -728,9 +728,9 @@ func condition(name, value string, kind model.MatchKind, regex bool, mods []stri
 	return s
 }
 
-// isHCM reports whether nf is an HTTP connection manager, by name or type as
-// the parser decides.
-func isHCM(nf model.NetworkFilter) bool {
-	return nf.Name == "envoy.filters.network.http_connection_manager" ||
-		nf.Type == "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager"
+// inlineHCM reports whether nf is an inline HTTP connection manager, by name
+// or type as the parser decides. One from ECDS is unknown: its name is a label.
+func inlineHCM(nf model.NetworkFilter) bool {
+	return nf.Discovery == nil && (nf.Name == "envoy.filters.network.http_connection_manager" ||
+		nf.Type == "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager")
 }

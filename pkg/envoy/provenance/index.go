@@ -289,7 +289,8 @@ func (ix *Index) Inputs(block model.ID) []Input {
 // A bootstrap subject comes from the proxy's startup config: a static listener,
 // anything in it, or a static source only its inline sources report. Route
 // config content a static listener fetches, e.g. over RDS, is not bootstrap.
-// A bootstrap subject is never a gap and adds no objects.
+// A bootstrap subject is never a gap and adds no objects, except for the
+// [ReasonListenersSkipped] gap on a source block.
 func (ix *Index) Dependencies(block model.ID) Dependencies {
 	scope, inputs := ix.inputs(block)
 	d := ix.deps()
@@ -582,8 +583,7 @@ func (ix *Index) inputs(block model.ID) (map[model.ID]bool, []input) {
 	}
 	if ix.st.kinds[block] == subjectSource {
 		// A skipped listener entry, list or HCM may have used this source.
-		if c := ix.snap.Coverage; c.Listeners >= 0 && c.Listeners < len(c.Sections) &&
-			c.Sections[c.Listeners].Type == listenersType && c.Sections[c.Listeners].Status == model.CoveragePartial {
+		if listenersPartial(ix.snap.Coverage) {
 			out = append(out, input{Input: Input{Gap: Gap{Subject: block}, Status: InputGap, Reason: ReasonListenersSkipped}})
 		}
 		used := false
@@ -834,3 +834,15 @@ type Narrowing struct {
 
 // listenersType is the config dump section the parser reads listeners from.
 const listenersType = "type.googleapis.com/envoy.admin.v3.ListenersConfigDump"
+
+// listenersPartial reports whether the listener section in use, the last one
+// as the parser picks it, is partial. It reads Sections, not Coverage.Listeners,
+// so a snapshot from before that field existed gives the same answer.
+func listenersPartial(c model.Coverage) bool {
+	for i := len(c.Sections) - 1; i >= 0; i-- {
+		if c.Sections[i].Type == listenersType {
+			return c.Sections[i].Status == model.CoveragePartial
+		}
+	}
+	return false
+}

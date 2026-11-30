@@ -90,3 +90,21 @@ func gapped(ix *provenance.Index, block model.ID) bool {
 		return in.Reason == provenance.ReasonListenersSkipped && in.Status == provenance.InputGap && in.Subject == block
 	})
 }
+
+// TestListenersSkipped_Superseded: a partial listener section that a later
+// one replaced gives no gap, even with Coverage.Listeners left zero.
+func TestListenersSkipped_Superseded(t *testing.T) {
+	const lt = "type.googleapis.com/envoy.admin.v3.ListenersConfigDump"
+	snap := twoListeners()
+	snap.Coverage = model.Coverage{Sections: []model.SectionCoverage{
+		{Type: lt, Status: model.CoveragePartial}, {Type: lt, Status: model.CoverageParsed}}}
+	ix, err := provenance.Compose(snap)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range snap.RouteConfigs {
+		if gapped(ix, s.ID) {
+			t.Errorf("%s: listenersSkipped gap from a replaced section", s.ID)
+		}
+	}
+}

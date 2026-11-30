@@ -12,7 +12,7 @@ Status: Codex phase review r1 fixed; r2 on the fixes running.
 - [x] Q1 Design + plan Codex review, triage — reviews/design-codex.md: 1 P1, 5 P2, 1 P3, all accepted; design r2
 - [x] Q2 Owner approves design (2026-11-30)
 - [x] Q3 Implement (plan steps 1–5): tests first; goldens gain only `coverage.listeners`; benchmark 170 KB dump: full 0.82 ms, 2440 allocs; listeners-only 0.51 ms, 126 allocs
-- [ ] Q4 Codex phase review, triage — r1 `reviews/phase-codex.md`: 1 P1, 5 P2, 2 P3, all accepted and fixed; r2 on the fixes ← CURRENT
+- [ ] Q4 Codex phase review, triage — r1 `reviews/phase-codex.md`: 1 P1, 5 P2, 2 P3, all accepted and fixed (`a5a14fe`); r2 `reviews/phase-r2-codex.md`: 1 P1, 3 P2, all accepted and fixed; r3 on those fixes ← CURRENT
 - [ ] Q5 Owner: merge, tag `v0.8.0`; notices
 
 ### Exit gates

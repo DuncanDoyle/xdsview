@@ -53,7 +53,7 @@ The parser records `listenersLost`: an entry was skipped or a list was dropped.
 | ECDS section-to-category map | unknown when `listenersLost`: the subscription inventory is incomplete. ECDS entry completeness (`ecdsComplete`) is separate and unchanged. |
 | Workers started (static listeners serve) | proven only by a decoded active dynamic entry, as today. If the only active entry was skipped, static HCM verdicts stay `unknown`. |
 | Missing RDS (`rdsComplete`) | unchanged: depends on capture and route coverage only. A decoded active HCM whose RDS name has no source is still `missing`. |
-| Provenance | when the listener section is `partial` (a skipped listener entry, list, HCM or inline route config), every route config source block gets a gap with the new reason `listenersSkipped`: its users may be incomplete. As built: the section status is the signal, so a skipped HCM, which may also have used the source, is covered too. |
+| Provenance | when the listener section in use (the last one in `Coverage.Sections`) is `partial` (a skipped listener entry, list, HCM or inline route config), every route config source block gets a gap, bootstrap ones included, with the new reason `listenersSkipped`: its users may be incomplete. As built: the section status is the signal, so a skipped HCM, which may also have used the source, is covered too. |
 
 Today, a dropped list can still leave the ECDS map known when the category count happens to match. The new rule closes that too.
 
@@ -129,7 +129,7 @@ The `ListenersOnly` doc comment says that route-level results from such a snapsh
 | Risk | Mitigation |
 |---|---|
 | A consumer treats a nil HCM in a listeners-only snapshot as "no HTTP" | `Snapshot.ListenersOnly`, its doc comment, the HCM network filter that stays listed, and the render text |
-| Full-mode output changes for some dumps | Only for dumps with a broken or null listener entry, or more than one listener section; the corpus has neither, so goldens change only by the new `coverage.listeners` field |
+| Full-mode output changes for some dumps | Only when the listener section does not read in full: a bad or null listener entry, a dropped list, more than one listener section, or a skipped HCM or inline route config (D-024 lists the effects: warning order, ECDS map, provenance gaps). The corpus has none, so goldens change only by the new `coverage.listeners` field |
 | The two modes drift apart | R7 test over every corpus dump and fixture |
 
 ## 6. Release

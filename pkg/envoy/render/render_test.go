@@ -461,3 +461,19 @@ func TestText_ListenersOnly_Discovery(t *testing.T) {
 		t.Errorf("output:\n%s\nwant the unknown verdict", out)
 	}
 }
+
+// TestText_ListenersOnly_Mixed: an inline HCM beside an unresolved ECDS
+// network filter was not read; the ECDS filter doesn't make it unknown.
+func TestText_ListenersOnly_Mixed(t *testing.T) {
+	dump := `{"configs": [{"@type": "type.googleapis.com/envoy.admin.v3.ListenersConfigDump", "dynamic_listeners": [
+ {"name": "a", "active_state": {"listener": {"name": "a", "filter_chains": [{"filters": [
+  {"name": "ext", "config_discovery": {"config_source": {"ads": {}}, "type_urls": ["x"]}},
+  {"name": "hcm", "typed_config": {"@type": "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager"}}]}]}}}]}]}`
+	snap, err := parser.Parse(strings.NewReader(dump), parser.Options{ListenersOnly: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out := text(t, snap, render.Options{}); !strings.Contains(out, "HTTP connection manager not read") {
+		t.Errorf("output:\n%s\nwant \"HTTP connection manager not read\"", out)
+	}
+}
