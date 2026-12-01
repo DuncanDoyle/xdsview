@@ -407,6 +407,11 @@ func TestECDS_SubscriptionKey(t *testing.T) {
 			[]string{ecdsSection("x"), ecdsSection("n")}, map[slot]string{{0, -1}: ""}, 1},
 		// A Composite from ECDS subscribes to its dynamic actions' configs out of
 		// the listener's sight, so a same-named entry may be the action's.
+		// Metadata may use the key config_discovery; only a config source makes a subscription.
+		{"an ECDS entry with a config_discovery metadata key", []string{ecdsListener("a", "", ecdsDiscovery("x", ads)+",", "")},
+			[]string{`{"@type": "type.googleapis.com/envoy.admin.v3.EcdsConfigDump", "ecds_filters": [{"ecds_filter": {"name": "x", "typed_config": {"@type": "` + luaType + `",
+ "filter_metadata": {"config_discovery": {"enabled": true}}}}}]}`},
+			map[slot]string{{0, -1}: model.ConfigECDS}, 0},
 		{"an ECDS entry subscribes itself", []string{ecdsListener("a", "", ecdsDiscovery("x", ads)+","+compositeDiscovery+",", "")},
 			[]string{`{"@type": "type.googleapis.com/envoy.admin.v3.EcdsConfigDump", "ecds_filters": [` + ecdsEntryJSON("x") + `, ` + compositeEntry + `]}`},
 			map[slot]string{{0, -1}: ""}, 2}, // c is unresolved too: the map is unknown
