@@ -36,9 +36,6 @@ func TestStaticListeners(t *testing.T) {
 			{ID: "L0/C0/N0/RCI", Kind: model.SourceInline, Name: "local_route", Reported: "RS0"},
 			{ID: "RS0", Kind: model.SourceStatic, Name: "local_route"},
 		}
-		if strings.HasPrefix(path, fixtures) {
-			want = append(want, model.RouteConfigSource{ID: "RS1", Kind: model.SourceStatic, Name: "spare_route"})
-		}
 		if !reflect.DeepEqual(snap.RouteConfigs, want) {
 			t.Errorf("%s: sources = %+v\nwant %+v", path, snap.RouteConfigs, want)
 		}
@@ -46,7 +43,7 @@ func TestStaticListeners(t *testing.T) {
 
 	// A static entry no parsed HCM uses stays a source. Envoy lists the inline
 	// route config of an HCM from network ECDS, which the parser doesn't read.
-	for _, path := range recordings(t, "ecds-network") {
+	for _, path := range dumps(t, "ecds-network") {
 		snap := parseFile(t, path)
 		reported := map[model.ID]bool{}
 		for _, s := range snap.RouteConfigs {
@@ -297,7 +294,7 @@ func TestECDS(t *testing.T) {
 	}
 	// Envoy keeps the RBAC config that the first subscriber accepted, so the
 	// entry is in the dump: it runs where RBAC is allowed, not where only Lua is.
-	for _, path := range recordings(t, "ecds") {
+	for _, path := range dumps(t, "ecds") {
 		f := listener(t, parsePath(t, path, model.CaptureComplete), "typed").FilterChains[0].HCM.HTTPFilters[0]
 		if f.Name != "ecds.wrong_type" || f.Discovery == nil || f.Discovery.Source != model.ConfigECDS || f.Type != "type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC" {
 			t.Errorf("%s: typed listener's %s = %+v, type %q; want its RBAC entry", path, f.Name, f.Discovery, f.Type)
@@ -429,7 +426,7 @@ func TestECDS_NetworkAndRouter(t *testing.T) {
 // sections can't be mapped and an HTTP filter whose entry is there stays
 // unresolved, with a warning (design phase 11 §5, F1: fail-closed).
 func TestECDS_MixedCategories(t *testing.T) {
-	for _, path := range recordings(t, "ecds-mixed") {
+	for _, path := range dumps(t, "ecds-mixed") {
 		snap := parsePath(t, path, model.CaptureComplete)
 		var ecds int
 		for _, s := range snap.Coverage.Sections {

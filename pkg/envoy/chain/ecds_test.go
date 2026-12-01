@@ -17,13 +17,11 @@ import (
 // TestEffective_ECDS: an ECDS filter runs its ECDS or default config; one
 // with neither stays in position with Runs unknown and State unresolved.
 func TestEffective_ECDS(t *testing.T) {
-	// The hand-built dump, if present, and the recordings of testdata/standalone/ecds.
-	paths, _ := filepath.Glob("../../../testdata/fixtures/ecds/envoy/config_dump.json")
 	recorded, _ := filepath.Glob("../../../testdata/standalone/ecds/envoy/envoy-*/config_dump.json")
 	if len(recorded) != 2 {
 		t.Fatalf("recordings = %v, want one per Envoy version", recorded)
 	}
-	for _, path := range append(paths, recorded...) {
+	for _, path := range recorded {
 		effectiveECDS(t, path)
 	}
 

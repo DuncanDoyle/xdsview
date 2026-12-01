@@ -18,19 +18,15 @@ func fixture(name string) string {
 	return filepath.Join(testdataDir, "fixtures", name, "envoy", "config_dump.json")
 }
 
-// caseDumps returns the dumps of a case: its hand-built fixture, if there is
-// one, then its recording per Envoy version in testdata/standalone.
+// caseDumps returns the recordings of a case in testdata/standalone, one per
+// Envoy version.
 func caseDumps(t *testing.T, name string) []string {
 	t.Helper()
-	var out []string
-	if _, err := os.Stat(fixture(name)); err == nil {
-		out = append(out, fixture(name))
-	}
 	recorded, _ := filepath.Glob(filepath.Join(testdataDir, "standalone", name, "envoy", "envoy-*", "config_dump.json"))
 	if len(recorded) != 2 {
 		t.Fatalf("%s: recordings %v, want one per Envoy version", name, recorded)
 	}
-	return append(out, recorded...)
+	return recorded
 }
 
 // wantOutput runs krp dump on args and checks that text and JSON output hold

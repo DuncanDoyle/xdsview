@@ -14,7 +14,7 @@ Status: plan steps 1–4 done on the branch; Codex phase review done (r7). Waiti
 - [x] Q2 Owner approves design r2 (2026-12-01)
 - [x] Q3 Plan steps 1–3: `hack/record-envoy.sh`; seven cases on 1.38.7 and 1.39.6, each recorded twice and compared; every recordable-case assertion runs on both recordings; new goldens (design §9)
 - [x] Q3b Plan step 4 docs: D-025, roadmap, design §9
-- [ ] Q3c Replace the recordable hand-built dumps: separate last commit, owner decides whether to keep it
+- [x] Q3c Replace the recordable hand-built dumps (six) and their goldens; `testdata/fixtures/README.md`. Separate last commit: the owner decides whether to keep it
 - [x] Q4 Codex phase review, triage — r1 `reviews/phase-codex.md`: 3 P1, 5 P2, 1 P3, all accepted and fixed; r2 `reviews/phase-r2-codex.md`: 2 P1, 3 P2, 1 P3, all accepted and fixed; r3 `reviews/phase-r3-codex.md`: 3 P1, 2 P2; 1 P1 rejected (publish window, git restores), the rest fixed; r4 `reviews/phase-r4-codex.md`: 2 P1, 1 P2, all fixed; r5 `reviews/phase-r5-codex.md`: 2 P1, both fixed; r6 `reviews/phase-r6-codex.md`: 3 P1, 2 fixed, 1 rejected (token collision); r7 `reviews/phase-r7-codex.md`: no P1, 1 P2 fixed, 1 P3 deferred. Loop stopped; two rejected P1s (r3 #1 publish window, r6 #1 token collision) await the owner
 - [ ] Q5 (P3 correctness) F1: HTTP ECDS filters unresolved (fail-closed) when a non-HCM network ECDS subscription exists — src: design §5; sub-phase 11.1 if the owner approves
 - [ ] Q6 (P3 correctness) F2: row text says "no ECDS config in this dump" for an ambiguous one — src: design §5; sub-phase 11.1 if the owner approves

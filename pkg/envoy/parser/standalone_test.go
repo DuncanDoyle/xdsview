@@ -22,14 +22,10 @@ var envoyVersions = []string{"1.38.7", "1.39.6"}
 // standaloneCases are the cases in testdata/standalone.
 var standaloneCases = []string{"default-chain", "ecds", "ecds-mixed", "ecds-network", "static-bootstrap", "tcp-proxy", "upstream-extproc"}
 
-// dumps returns the dump paths of a case: its hand-built fixture, if there is
-// one, then its recording per Envoy version.
+// dumps returns the recordings of a case, one per Envoy version.
 func dumps(t testing.TB, name string) []string {
 	t.Helper()
 	var out []string
-	if p := fixtures + name + "/envoy/config_dump.json"; exists(p) {
-		out = append(out, p)
-	}
 	for _, v := range envoyVersions {
 		p := standalone + name + "/envoy/envoy-" + v + "/config_dump.json"
 		if !exists(p) {
@@ -38,16 +34,6 @@ func dumps(t testing.TB, name string) []string {
 		out = append(out, p)
 	}
 	return out
-}
-
-// recordings returns only the recordings of a case, one per Envoy version.
-func recordings(t testing.TB, name string) []string {
-	t.Helper()
-	out := dumps(t, name)
-	if !strings.HasPrefix(out[0], fixtures) {
-		return out
-	}
-	return out[1:]
 }
 
 func exists(path string) bool {
