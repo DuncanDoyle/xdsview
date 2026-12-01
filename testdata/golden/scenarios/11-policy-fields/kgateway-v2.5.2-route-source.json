@@ -1,0 +1,4964 @@
+{
+  "schemaVersion": "v1alpha2",
+  "snapshot": {
+    "capture": "unverified",
+    "listeners": [
+      {
+        "id": "L0",
+        "name": "listener~8080",
+        "address": ":::8080",
+        "filterChains": [
+          {
+            "id": "L0/C0",
+            "name": "listener~8080",
+            "networkFilters": [
+              {
+                "id": "L0/C0/N0",
+                "name": "envoy.filters.network.http_connection_manager",
+                "type": "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager"
+              }
+            ],
+            "hcm": {
+              "id": "L0/C0/N0",
+              "routeConfigName": "listener~8080",
+              "httpFilters": [
+                {
+                  "id": "L0/C0/N0/F0",
+                  "name": "global_disable/jwt",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.set_metadata.v3.Config",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.filters.http.set_metadata.v3.Config",
+                    "metadata": [
+                      {
+                        "metadata_namespace": "dev.kgateway.disable_jwt",
+                        "value": {
+                          "disable": true
+                        }
+                      }
+                    ]
+                  },
+                  "disabled": true
+                },
+                {
+                  "id": "L0/C0/N0/F1",
+                  "name": "envoy.filters.http.fault",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault"
+                  },
+                  "disabled": true
+                },
+                {
+                  "id": "L0/C0/N0/F2",
+                  "name": "dynamic_modules/http-acl",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.dynamic_modules.v3.DynamicModuleFilter",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.filters.http.dynamic_modules.v3.DynamicModuleFilter",
+                    "dynamic_module_config": {
+                      "name": "rust_module"
+                    },
+                    "filter_config": {
+                      "@type": "type.googleapis.com/google.protobuf.StringValue",
+                      "value": "{\"defaultAction\":\"allow\"}"
+                    },
+                    "filter_name": "http-acl"
+                  },
+                  "disabled": true
+                },
+                {
+                  "id": "L0/C0/N0/F3",
+                  "name": "envoy.filters.http.compressor.brotli",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+                    "compressor_library": {
+                      "name": "envoy.compression.brotli.compressor",
+                      "typed_config": {
+                        "@type": "type.googleapis.com/envoy.extensions.compression.brotli.compressor.v3.Brotli"
+                      }
+                    },
+                    "request_direction_config": {
+                      "common_config": {
+                        "enabled": {
+                          "default_value": false
+                        }
+                      }
+                    }
+                  },
+                  "disabled": true
+                },
+                {
+                  "id": "L0/C0/N0/F4",
+                  "name": "envoy.filters.http.decompressor",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.decompressor.v3.Decompressor",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.filters.http.decompressor.v3.Decompressor",
+                    "decompressor_library": {
+                      "name": "envoy.compression.gzip.decompressor",
+                      "typed_config": {
+                        "@type": "type.googleapis.com/envoy.extensions.compression.gzip.decompressor.v3.Gzip"
+                      }
+                    },
+                    "response_direction_config": {
+                      "common_config": {
+                        "enabled": {
+                          "default_value": false
+                        }
+                      }
+                    }
+                  },
+                  "disabled": true
+                },
+                {
+                  "id": "L0/C0/N0/F5",
+                  "name": "envoy.filters.http.compressor",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+                    "compressor_library": {
+                      "name": "envoy.compression.gzip.compressor",
+                      "typed_config": {
+                        "@type": "type.googleapis.com/envoy.extensions.compression.gzip.compressor.v3.Gzip"
+                      }
+                    },
+                    "request_direction_config": {
+                      "common_config": {
+                        "enabled": {
+                          "default_value": false
+                        }
+                      }
+                    }
+                  },
+                  "disabled": true
+                },
+                {
+                  "id": "L0/C0/N0/F6",
+                  "name": "envoy.filters.http.oauth2/demo/oauth2-test",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.oauth2.v3.OAuth2",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.filters.http.oauth2.v3.OAuth2",
+                    "config": {
+                      "authorization_endpoint": "https://idp.example.com/authorize",
+                      "credentials": {
+                        "client_id": "demo",
+                        "cookie_names": {
+                          "bearer_token": "AccessToken-c200e300f8ec1eab",
+                          "code_verifier": "OauthCodeVerifier-c200e300f8ec1eab",
+                          "id_token": "IdToken-c200e300f8ec1eab",
+                          "oauth_expires": "OauthExpires-c200e300f8ec1eab",
+                          "oauth_hmac": "OauthHMAC-c200e300f8ec1eab",
+                          "oauth_nonce": "OauthNonce-c200e300f8ec1eab",
+                          "refresh_token": "RefreshToken-c200e300f8ec1eab"
+                        },
+                        "hmac_secret": {
+                          "name": "oauth2/hmac_secret/kgateway-system/oauth2-hmac-secret",
+                          "sds_config": {
+                            "ads": {},
+                            "resource_api_version": "V3"
+                          }
+                        },
+                        "token_secret": {
+                          "name": "oauth2/client_secret/demo/oauth2-client",
+                          "sds_config": {
+                            "ads": {},
+                            "resource_api_version": "V3"
+                          }
+                        }
+                      },
+                      "preserve_authorization_header": true,
+                      "redirect_path_matcher": {
+                        "path": {
+                          "exact": "/callback"
+                        }
+                      },
+                      "redirect_uri": "https://oauth2.example.com/callback",
+                      "signout_path": {
+                        "path": {
+                          "exact": "/logout"
+                        }
+                      },
+                      "token_endpoint": {
+                        "cluster": "kube_demo_echo_8080",
+                        "timeout": "15s",
+                        "uri": "https://idp.example.com/token"
+                      }
+                    }
+                  },
+                  "disabled": true
+                },
+                {
+                  "id": "L0/C0/N0/F7",
+                  "name": "envoy.filters.http.api_key_auth",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.api_key_auth.v3.ApiKeyAuth",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.filters.http.api_key_auth.v3.ApiKeyAuth"
+                  },
+                  "disabled": true
+                },
+                {
+                  "id": "L0/C0/N0/F8",
+                  "name": "envoy.filters.http.basic_auth",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.basic_auth.v3.BasicAuth",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.filters.http.basic_auth.v3.BasicAuth",
+                    "users": {
+                      "inline_string": "[redacted]"
+                    }
+                  },
+                  "disabled": true
+                },
+                {
+                  "id": "L0/C0/N0/F9",
+                  "name": "jwt/demo/jwt-test",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.common.matching.v3.ExtensionWithMatcher",
+                    "extension_config": {
+                      "name": "composite_jwt",
+                      "typed_config": {
+                        "@type": "type.googleapis.com/envoy.extensions.filters.http.composite.v3.Composite"
+                      }
+                    },
+                    "xds_matcher": {
+                      "matcher_list": {
+                        "matchers": [
+                          {
+                            "on_match": {
+                              "action": {
+                                "name": "composite-action",
+                                "typed_config": {
+                                  "@type": "type.googleapis.com/envoy.extensions.filters.http.composite.v3.ExecuteFilterAction",
+                                  "typed_config": {
+                                    "name": "envoy.filters.http.jwt_authn",
+                                    "typed_config": {
+                                      "@type": "type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication",
+                                      "providers": {
+                                        "jwt-test_demo_test": {
+                                          "audiences": [
+                                            "demo"
+                                          ],
+                                          "failed_status_in_metadata": "failed_status",
+                                          "issuer": "https://issuer.example.com",
+                                          "local_jwks": {
+                                            "inline_string": "{\"keys\":[{\"use\":\"sig\",\"kty\":\"RSA\",\"kid\":\"test\",\"alg\":\"RS256\",\"n\":\"ob2U5fM5_XU2OJP2z-kf5YKj2YjAwLn1p1VjeHQno95t6VnqqAtL2pwrjq5VbtTnmfvk8AJAUV5SQAW5Rd0AhuBcj_ir6BqX0SPhtV-XaH93GE0b4rxbf6RLzvqwfxSKXcDLVYvuxi3xEdR148ct29DQEuCh4mucB554D_ZD6ayUYWahIgKO7P05kBHNloRXl0L75MbdPzWn9q8eRzMwfMgBegT7zUvfA90KJuJXu4fFaDA5Nrw6HNdE5l5fsXXemr4rgCtnYJ54-8WEAGTWY-wlFvElEX_JyCt8Drl4ZTK52WZdUGm1ajsFbpLjwV1kNHf3VrT7VSjfGE-4ksoAjQ\",\"e\":\"AQAB\"}]}"
+                                          },
+                                          "payload_in_metadata": "payload"
+                                        }
+                                      },
+                                      "requirement_map": {
+                                        "jwt-test_demo_requirements": {
+                                          "provider_name": "jwt-test_demo_test"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "predicate": {
+                              "single_predicate": {
+                                "custom_match": {
+                                  "name": "envoy.matching.matchers.metadata_matcher",
+                                  "typed_config": {
+                                    "@type": "type.googleapis.com/envoy.extensions.matching.input_matchers.metadata.v3.Metadata",
+                                    "invert": true,
+                                    "value": {
+                                      "bool_match": true
+                                    }
+                                  }
+                                },
+                                "input": {
+                                  "name": "disable",
+                                  "typed_config": {
+                                    "@type": "type.googleapis.com/envoy.extensions.matching.common_inputs.network.v3.DynamicMetadataInput",
+                                    "filter": "dev.kgateway.disable_jwt",
+                                    "path": [
+                                      {
+                                        "key": "disable"
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "disabled": true
+                },
+                {
+                  "id": "L0/C0/N0/F10",
+                  "name": "envoy.filters.http.rbac",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC"
+                  }
+                },
+                {
+                  "id": "L0/C0/N0/F11",
+                  "name": "envoy.filters.http.buffer",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.buffer.v3.Buffer",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.filters.http.buffer.v3.Buffer",
+                    "max_request_bytes": 4294967295
+                  },
+                  "disabled": true
+                },
+                {
+                  "id": "L0/C0/N0/F12",
+                  "name": "envoy.filters.http.csrf",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.csrf.v3.CsrfPolicy",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.filters.http.csrf.v3.CsrfPolicy",
+                    "filter_enabled": {
+                      "default_value": {}
+                    }
+                  },
+                  "disabled": true
+                },
+                {
+                  "id": "L0/C0/N0/F13",
+                  "name": "envoy.filters.http.router",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router"
+                  }
+                }
+              ],
+              "routeConfigUse": {
+                "id": "L0/C0/N0/RC",
+                "source": "RD0",
+                "state": "found"
+              },
+              "routeConfig": {
+                "name": "listener~8080",
+                "virtualHosts": [
+                  {
+                    "id": "L0/C0/N0/RC/V0",
+                    "sourcePath": "RD0/V0",
+                    "name": "listener~8080~acl_example_com",
+                    "domains": [
+                      "acl.example.com"
+                    ],
+                    "routes": [
+                      {
+                        "id": "L0/C0/N0/RC/V0/R0",
+                        "sourcePath": "RD0/V0/R0",
+                        "name": "listener~8080~acl_example_com-route-0-httproute-route-acl-demo-0-0-matcher-0",
+                        "match": {
+                          "prefix": "/"
+                        },
+                        "action": {
+                          "kind": "route"
+                        },
+                        "cluster": "kube_demo_echo_8080",
+                        "typedPerFilterConfig": {
+                          "dynamic_modules/http-acl": {
+                            "@type": "type.googleapis.com/envoy.extensions.filters.http.dynamic_modules.v3.DynamicModuleFilterPerRoute",
+                            "dynamic_module_config": {
+                              "name": "rust_module"
+                            },
+                            "filter_config": {
+                              "@type": "type.googleapis.com/google.protobuf.StringValue",
+                              "value": "{\"defaultAction\":\"allow\",\"rules\":[{\"action\":\"deny\",\"cidrs\":[\"10.0.0.0/8\"],\"name\":\"block-internal\"}]}"
+                            },
+                            "filter_name": "http-acl",
+                            "per_route_config_name": "http-acl"
+                          }
+                        },
+                        "metadata": {
+                          "dev.kgateway.route_source": {
+                            "group": "gateway.networking.k8s.io",
+                            "kind": "HTTPRoute",
+                            "match": "_match-0",
+                            "name": "route-acl",
+                            "namespace": "demo",
+                            "rule": "_rule-0"
+                          },
+                          "merge.TrafficPolicy.gateway.kgateway.dev": {
+                            "httpACL": [
+                              "gateway.kgateway.dev/TrafficPolicy/demo/tp-acl"
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "L0/C0/N0/RC/V1",
+                    "sourcePath": "RD0/V1",
+                    "name": "listener~8080~apikey_example_com",
+                    "domains": [
+                      "apikey.example.com"
+                    ],
+                    "routes": [
+                      {
+                        "id": "L0/C0/N0/RC/V1/R0",
+                        "sourcePath": "RD0/V1/R0",
+                        "name": "listener~8080~apikey_example_com-route-0-httproute-route-apikey-demo-0-0-matcher-0",
+                        "match": {
+                          "prefix": "/"
+                        },
+                        "action": {
+                          "kind": "route"
+                        },
+                        "cluster": "kube_demo_echo_8080",
+                        "typedPerFilterConfig": {
+                          "envoy.filters.http.api_key_auth": {
+                            "@type": "type.googleapis.com/envoy.extensions.filters.http.api_key_auth.v3.ApiKeyAuthPerRoute",
+                            "credentials": [
+                              {
+                                "client": "[redacted]",
+                                "key": "[redacted]"
+                              }
+                            ],
+                            "forwarding": {
+                              "hide_credentials": true
+                            },
+                            "key_sources": [
+                              {
+                                "header": "x-api-key"
+                              }
+                            ]
+                          }
+                        },
+                        "metadata": {
+                          "dev.kgateway.route_source": {
+                            "group": "gateway.networking.k8s.io",
+                            "kind": "HTTPRoute",
+                            "match": "_match-0",
+                            "name": "route-apikey",
+                            "namespace": "demo",
+                            "rule": "_rule-0"
+                          },
+                          "merge.TrafficPolicy.gateway.kgateway.dev": {
+                            "apiKeyAuth": [
+                              "gateway.kgateway.dev/TrafficPolicy/demo/tp-apikey"
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "L0/C0/N0/RC/V2",
+                    "sourcePath": "RD0/V2",
+                    "name": "listener~8080~basic_example_com",
+                    "domains": [
+                      "basic.example.com"
+                    ],
+                    "routes": [
+                      {
+                        "id": "L0/C0/N0/RC/V2/R0",
+                        "sourcePath": "RD0/V2/R0",
+                        "name": "listener~8080~basic_example_com-route-0-httproute-route-basic-demo-0-0-matcher-0",
+                        "match": {
+                          "prefix": "/"
+                        },
+                        "action": {
+                          "kind": "route"
+                        },
+                        "cluster": "kube_demo_echo_8080",
+                        "typedPerFilterConfig": {
+                          "envoy.filters.http.basic_auth": {
+                            "@type": "type.googleapis.com/envoy.extensions.filters.http.basic_auth.v3.BasicAuthPerRoute",
+                            "users": {
+                              "inline_string": "[redacted]"
+                            }
+                          }
+                        },
+                        "metadata": {
+                          "dev.kgateway.route_source": {
+                            "group": "gateway.networking.k8s.io",
+                            "kind": "HTTPRoute",
+                            "match": "_match-0",
+                            "name": "route-basic",
+                            "namespace": "demo",
+                            "rule": "_rule-0"
+                          },
+                          "merge.TrafficPolicy.gateway.kgateway.dev": {
+                            "basicAuth": [
+                              "gateway.kgateway.dev/TrafficPolicy/demo/tp-basic"
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "L0/C0/N0/RC/V3",
+                    "sourcePath": "RD0/V3",
+                    "name": "listener~8080~buffer_example_com",
+                    "domains": [
+                      "buffer.example.com"
+                    ],
+                    "routes": [
+                      {
+                        "id": "L0/C0/N0/RC/V3/R0",
+                        "sourcePath": "RD0/V3/R0",
+                        "name": "listener~8080~buffer_example_com-route-0-httproute-route-buffer-demo-0-0-matcher-0",
+                        "match": {
+                          "prefix": "/"
+                        },
+                        "action": {
+                          "kind": "route"
+                        },
+                        "cluster": "kube_demo_echo_8080",
+                        "typedPerFilterConfig": {
+                          "envoy.filters.http.buffer": {
+                            "@type": "type.googleapis.com/envoy.extensions.filters.http.buffer.v3.BufferPerRoute",
+                            "buffer": {
+                              "max_request_bytes": 1048576
+                            }
+                          }
+                        },
+                        "metadata": {
+                          "dev.kgateway.route_source": {
+                            "group": "gateway.networking.k8s.io",
+                            "kind": "HTTPRoute",
+                            "match": "_match-0",
+                            "name": "route-buffer",
+                            "namespace": "demo",
+                            "rule": "_rule-0"
+                          },
+                          "merge.TrafficPolicy.gateway.kgateway.dev": {
+                            "buffer": [
+                              "gateway.kgateway.dev/TrafficPolicy/demo/tp-buffer"
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "L0/C0/N0/RC/V4",
+                    "sourcePath": "RD0/V4",
+                    "name": "listener~8080~compression-multi_example_com",
+                    "domains": [
+                      "compression-multi.example.com"
+                    ],
+                    "routes": [
+                      {
+                        "id": "L0/C0/N0/RC/V4/R0",
+                        "sourcePath": "RD0/V4/R0",
+                        "name": "listener~8080~compression-multi_example_com-route-0-httproute-route-compression-multi-demo-0-0-matcher-0",
+                        "match": {
+                          "prefix": "/"
+                        },
+                        "action": {
+                          "kind": "route"
+                        },
+                        "cluster": "kube_demo_echo_8080",
+                        "typedPerFilterConfig": {
+                          "envoy.filters.http.compressor": {
+                            "@type": "type.googleapis.com/envoy.config.route.v3.FilterConfig",
+                            "config": {}
+                          },
+                          "envoy.filters.http.compressor.brotli": {
+                            "@type": "type.googleapis.com/envoy.config.route.v3.FilterConfig",
+                            "config": {}
+                          }
+                        },
+                        "metadata": {
+                          "dev.kgateway.route_source": {
+                            "group": "gateway.networking.k8s.io",
+                            "kind": "HTTPRoute",
+                            "match": "_match-0",
+                            "name": "route-compression-multi",
+                            "namespace": "demo",
+                            "rule": "_rule-0"
+                          },
+                          "merge.TrafficPolicy.gateway.kgateway.dev": {
+                            "compression": [
+                              "gateway.kgateway.dev/TrafficPolicy/demo/tp-compression-multi"
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "L0/C0/N0/RC/V5",
+                    "sourcePath": "RD0/V5",
+                    "name": "listener~8080~compression_example_com",
+                    "domains": [
+                      "compression.example.com"
+                    ],
+                    "routes": [
+                      {
+                        "id": "L0/C0/N0/RC/V5/R0",
+                        "sourcePath": "RD0/V5/R0",
+                        "name": "listener~8080~compression_example_com-route-0-httproute-route-compression-demo-0-0-matcher-0",
+                        "match": {
+                          "prefix": "/"
+                        },
+                        "action": {
+                          "kind": "route"
+                        },
+                        "cluster": "kube_demo_echo_8080",
+                        "typedPerFilterConfig": {
+                          "envoy.filters.http.compressor": {
+                            "@type": "type.googleapis.com/envoy.config.route.v3.FilterConfig",
+                            "config": {}
+                          },
+                          "envoy.filters.http.decompressor": {
+                            "@type": "type.googleapis.com/envoy.config.route.v3.FilterConfig",
+                            "config": {}
+                          }
+                        },
+                        "metadata": {
+                          "dev.kgateway.route_source": {
+                            "group": "gateway.networking.k8s.io",
+                            "kind": "HTTPRoute",
+                            "match": "_match-0",
+                            "name": "route-compression",
+                            "namespace": "demo",
+                            "rule": "_rule-0"
+                          },
+                          "merge.TrafficPolicy.gateway.kgateway.dev": {
+                            "compression": [
+                              "gateway.kgateway.dev/TrafficPolicy/demo/tp-compression"
+                            ],
+                            "decompression": [
+                              "gateway.kgateway.dev/TrafficPolicy/demo/tp-compression"
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "L0/C0/N0/RC/V6",
+                    "sourcePath": "RD0/V6",
+                    "name": "listener~8080~csrf_example_com",
+                    "domains": [
+                      "csrf.example.com"
+                    ],
+                    "routes": [
+                      {
+                        "id": "L0/C0/N0/RC/V6/R0",
+                        "sourcePath": "RD0/V6/R0",
+                        "name": "listener~8080~csrf_example_com-route-0-httproute-route-csrf-demo-0-0-matcher-0",
+                        "match": {
+                          "prefix": "/"
+                        },
+                        "action": {
+                          "kind": "route"
+                        },
+                        "cluster": "kube_demo_echo_8080",
+                        "typedPerFilterConfig": {
+                          "envoy.filters.http.csrf": {
+                            "@type": "type.googleapis.com/envoy.extensions.filters.http.csrf.v3.CsrfPolicy",
+                            "additional_origins": [
+                              {
+                                "exact": "https://app.example.com"
+                              }
+                            ],
+                            "filter_enabled": {
+                              "default_value": {
+                                "numerator": 100
+                              },
+                              "runtime_key": "envoy.csrf.filter_enabled"
+                            }
+                          }
+                        },
+                        "metadata": {
+                          "dev.kgateway.route_source": {
+                            "group": "gateway.networking.k8s.io",
+                            "kind": "HTTPRoute",
+                            "match": "_match-0",
+                            "name": "route-csrf",
+                            "namespace": "demo",
+                            "rule": "_rule-0"
+                          },
+                          "merge.TrafficPolicy.gateway.kgateway.dev": {
+                            "csrf": [
+                              "gateway.kgateway.dev/TrafficPolicy/demo/tp-csrf"
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "L0/C0/N0/RC/V7",
+                    "sourcePath": "RD0/V7",
+                    "name": "listener~8080~fault_example_com",
+                    "domains": [
+                      "fault.example.com"
+                    ],
+                    "routes": [
+                      {
+                        "id": "L0/C0/N0/RC/V7/R0",
+                        "sourcePath": "RD0/V7/R0",
+                        "name": "listener~8080~fault_example_com-route-0-httproute-route-fault-demo-0-0-matcher-0",
+                        "match": {
+                          "prefix": "/"
+                        },
+                        "action": {
+                          "kind": "route"
+                        },
+                        "cluster": "kube_demo_echo_8080",
+                        "typedPerFilterConfig": {
+                          "envoy.filters.http.fault": {
+                            "@type": "type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault",
+                            "abort": {
+                              "http_status": 503,
+                              "percentage": {
+                                "numerator": 1
+                              }
+                            }
+                          }
+                        },
+                        "metadata": {
+                          "dev.kgateway.route_source": {
+                            "group": "gateway.networking.k8s.io",
+                            "kind": "HTTPRoute",
+                            "match": "_match-0",
+                            "name": "route-fault",
+                            "namespace": "demo",
+                            "rule": "_rule-0"
+                          },
+                          "merge.TrafficPolicy.gateway.kgateway.dev": {
+                            "faultInjection": [
+                              "gateway.kgateway.dev/TrafficPolicy/demo/tp-fault"
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "L0/C0/N0/RC/V8",
+                    "sourcePath": "RD0/V8",
+                    "name": "listener~8080~jwt-off_example_com",
+                    "domains": [
+                      "jwt-off.example.com"
+                    ],
+                    "routes": [
+                      {
+                        "id": "L0/C0/N0/RC/V8/R0",
+                        "sourcePath": "RD0/V8/R0",
+                        "name": "listener~8080~jwt-off_example_com-route-0-httproute-route-jwt-off-demo-0-0-matcher-0",
+                        "match": {
+                          "prefix": "/"
+                        },
+                        "action": {
+                          "kind": "route"
+                        },
+                        "cluster": "kube_demo_echo_8080",
+                        "typedPerFilterConfig": {
+                          "global_disable/jwt": {
+                            "@type": "type.googleapis.com/envoy.config.route.v3.FilterConfig",
+                            "config": {}
+                          }
+                        },
+                        "metadata": {
+                          "dev.kgateway.route_source": {
+                            "group": "gateway.networking.k8s.io",
+                            "kind": "HTTPRoute",
+                            "match": "_match-0",
+                            "name": "route-jwt-off",
+                            "namespace": "demo",
+                            "rule": "_rule-0"
+                          },
+                          "merge.TrafficPolicy.gateway.kgateway.dev": {
+                            "jwt": [
+                              "gateway.kgateway.dev/TrafficPolicy/demo/tp-jwt-off"
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "L0/C0/N0/RC/V9",
+                    "sourcePath": "RD0/V9",
+                    "name": "listener~8080~jwt_example_com",
+                    "domains": [
+                      "jwt.example.com"
+                    ],
+                    "routes": [
+                      {
+                        "id": "L0/C0/N0/RC/V9/R0",
+                        "sourcePath": "RD0/V9/R0",
+                        "name": "listener~8080~jwt_example_com-route-0-httproute-route-jwt-demo-0-0-matcher-0",
+                        "match": {
+                          "prefix": "/"
+                        },
+                        "action": {
+                          "kind": "route"
+                        },
+                        "cluster": "kube_demo_echo_8080",
+                        "typedPerFilterConfig": {
+                          "jwt/demo/jwt-test": {
+                            "@type": "type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.PerRouteConfig",
+                            "requirement_name": "jwt-test_demo_requirements"
+                          }
+                        },
+                        "metadata": {
+                          "dev.kgateway.route_source": {
+                            "group": "gateway.networking.k8s.io",
+                            "kind": "HTTPRoute",
+                            "match": "_match-0",
+                            "name": "route-jwt",
+                            "namespace": "demo",
+                            "rule": "_rule-0"
+                          },
+                          "merge.TrafficPolicy.gateway.kgateway.dev": {
+                            "jwt": [
+                              "gateway.kgateway.dev/TrafficPolicy/demo/tp-jwt"
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "L0/C0/N0/RC/V10",
+                    "sourcePath": "RD0/V10",
+                    "name": "listener~8080~oauth2_example_com",
+                    "domains": [
+                      "oauth2.example.com"
+                    ],
+                    "routes": [
+                      {
+                        "id": "L0/C0/N0/RC/V10/R0",
+                        "sourcePath": "RD0/V10/R0",
+                        "name": "listener~8080~oauth2_example_com-route-0-httproute-route-oauth2-demo-0-0-matcher-0",
+                        "match": {
+                          "prefix": "/"
+                        },
+                        "action": {
+                          "kind": "route"
+                        },
+                        "cluster": "kube_demo_echo_8080",
+                        "typedPerFilterConfig": {
+                          "envoy.filters.http.oauth2/demo/oauth2-test": {
+                            "@type": "type.googleapis.com/envoy.config.route.v3.FilterConfig",
+                            "config": {}
+                          }
+                        },
+                        "metadata": {
+                          "dev.kgateway.route_source": {
+                            "group": "gateway.networking.k8s.io",
+                            "kind": "HTTPRoute",
+                            "match": "_match-0",
+                            "name": "route-oauth2",
+                            "namespace": "demo",
+                            "rule": "_rule-0"
+                          },
+                          "merge.TrafficPolicy.gateway.kgateway.dev": {
+                            "oidc": [
+                              "gateway.kgateway.dev/TrafficPolicy/demo/tp-oauth2"
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "L0/C0/N0/RC/V11",
+                    "sourcePath": "RD0/V11",
+                    "name": "listener~8080~rbac_example_com",
+                    "domains": [
+                      "rbac.example.com"
+                    ],
+                    "routes": [
+                      {
+                        "id": "L0/C0/N0/RC/V11/R0",
+                        "sourcePath": "RD0/V11/R0",
+                        "name": "listener~8080~rbac_example_com-route-0-httproute-route-rbac-demo-0-0-matcher-0",
+                        "match": {
+                          "prefix": "/"
+                        },
+                        "action": {
+                          "kind": "route"
+                        },
+                        "cluster": "kube_demo_echo_8080",
+                        "typedPerFilterConfig": {
+                          "envoy.filters.http.rbac": {
+                            "@type": "type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBACPerRoute",
+                            "rbac": {
+                              "matcher": {
+                                "matcher_list": {
+                                  "matchers": [
+                                    {
+                                      "on_match": {
+                                        "action": {
+                                          "name": "envoy.filters.rbac.action",
+                                          "typed_config": {
+                                            "@type": "type.googleapis.com/envoy.config.rbac.v3.Action",
+                                            "name": "allow-request"
+                                          }
+                                        }
+                                      },
+                                      "predicate": {
+                                        "single_predicate": {
+                                          "custom_match": {
+                                            "name": "envoy.matching.matchers.cel_matcher",
+                                            "typed_config": {
+                                              "@type": "type.googleapis.com/xds.type.matcher.v3.CelMatcher",
+                                              "expr_match": {
+                                                "cel_expr_parsed": {
+                                                  "expr": {
+                                                    "call_expr": {
+                                                      "args": [
+                                                        {
+                                                          "call_expr": {
+                                                            "args": [
+                                                              {
+                                                                "id": "2",
+                                                                "select_expr": {
+                                                                  "field": "headers",
+                                                                  "operand": {
+                                                                    "id": "1",
+                                                                    "ident_expr": {
+                                                                      "name": "request"
+                                                                    }
+                                                                  }
+                                                                }
+                                                              },
+                                                              {
+                                                                "const_expr": {
+                                                                  "string_value": "x-team"
+                                                                },
+                                                                "id": "4"
+                                                              }
+                                                            ],
+                                                            "function": "_[_]"
+                                                          },
+                                                          "id": "3"
+                                                        },
+                                                        {
+                                                          "const_expr": {
+                                                            "string_value": "a"
+                                                          },
+                                                          "id": "6"
+                                                        }
+                                                      ],
+                                                      "function": "_==_"
+                                                    },
+                                                    "id": "5"
+                                                  },
+                                                  "source_info": {
+                                                    "line_offsets": [
+                                                      33
+                                                    ],
+                                                    "location": "\u003cinput\u003e",
+                                                    "positions": {
+                                                      "1": 0,
+                                                      "2": 7,
+                                                      "3": 15,
+                                                      "4": 16,
+                                                      "5": 26,
+                                                      "6": 29
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "input": {
+                                            "name": "envoy.matching.inputs.cel_data_input",
+                                            "typed_config": {
+                                              "@type": "type.googleapis.com/xds.type.matcher.v3.HttpAttributesCelMatchInput"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                "on_no_match": {
+                                  "action": {
+                                    "name": "action",
+                                    "typed_config": {
+                                      "@type": "type.googleapis.com/envoy.config.rbac.v3.Action",
+                                      "action": "DENY",
+                                      "name": "deny-request"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "metadata": {
+                          "dev.kgateway.route_source": {
+                            "group": "gateway.networking.k8s.io",
+                            "kind": "HTTPRoute",
+                            "match": "_match-0",
+                            "name": "route-rbac",
+                            "namespace": "demo",
+                            "rule": "_rule-0"
+                          },
+                          "merge.TrafficPolicy.gateway.kgateway.dev": {
+                            "rbac": [
+                              "gateway.kgateway.dev/TrafficPolicy/demo/tp-rbac"
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "state": {
+          "status": "active",
+          "lastUpdated": "2026-12-01T11:14:24.593Z"
+        }
+      },
+      {
+        "id": "L1",
+        "name": "readiness_listener",
+        "address": ":::8082",
+        "filterChains": [
+          {
+            "id": "L1/C0",
+            "name": "",
+            "networkFilters": [
+              {
+                "id": "L1/C0/N0",
+                "name": "envoy.filters.network.http_connection_manager",
+                "type": "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager"
+              }
+            ],
+            "hcm": {
+              "id": "L1/C0/N0",
+              "routeConfigName": "",
+              "httpFilters": [
+                {
+                  "id": "L1/C0/N0/F0",
+                  "name": "envoy.filters.http.health_check",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.health_check.v3.HealthCheck",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.filters.http.health_check.v3.HealthCheck",
+                    "headers": [
+                      {
+                        "name": ":path",
+                        "string_match": {
+                          "exact": "/envoy-hc"
+                        }
+                      }
+                    ],
+                    "pass_through_mode": false
+                  }
+                },
+                {
+                  "id": "L1/C0/N0/F1",
+                  "name": "envoy.filters.http.router",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router"
+                  }
+                }
+              ],
+              "routeConfigUse": {
+                "id": "L1/C0/N0/RC",
+                "source": "L1/C0/N0/RCI",
+                "state": "found"
+              },
+              "routeConfig": {
+                "name": "main_route",
+                "virtualHosts": [
+                  {
+                    "id": "L1/C0/N0/RC/V0",
+                    "sourcePath": "L1/C0/N0/RCI/V0",
+                    "name": "local_service",
+                    "domains": [
+                      "*"
+                    ],
+                    "routes": [
+                      {
+                        "id": "L1/C0/N0/RC/V0/R0",
+                        "sourcePath": "L1/C0/N0/RCI/V0/R0",
+                        "name": "",
+                        "match": {
+                          "path": "/ready",
+                          "headers": [
+                            {
+                              "name": ":method",
+                              "value": "GET",
+                              "kind": "exact"
+                            }
+                          ]
+                        },
+                        "action": {
+                          "kind": "route"
+                        },
+                        "cluster": "admin_port_cluster"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "state": {
+          "status": "active",
+          "lastUpdated": "2026-12-01T11:12:58.939Z"
+        },
+        "static": true
+      },
+      {
+        "id": "L2",
+        "name": "prometheus_listener",
+        "address": ":::9091",
+        "filterChains": [
+          {
+            "id": "L2/C0",
+            "name": "",
+            "networkFilters": [
+              {
+                "id": "L2/C0/N0",
+                "name": "envoy.filters.network.http_connection_manager",
+                "type": "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager"
+              }
+            ],
+            "hcm": {
+              "id": "L2/C0/N0",
+              "routeConfigName": "",
+              "httpFilters": [
+                {
+                  "id": "L2/C0/N0/F0",
+                  "name": "envoy.filters.http.router",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router"
+                  }
+                }
+              ],
+              "routeConfigUse": {
+                "id": "L2/C0/N0/RC",
+                "source": "L2/C0/N0/RCI",
+                "state": "found"
+              },
+              "routeConfig": {
+                "name": "prometheus_route",
+                "virtualHosts": [
+                  {
+                    "id": "L2/C0/N0/RC/V0",
+                    "sourcePath": "L2/C0/N0/RCI/V0",
+                    "name": "prometheus_host",
+                    "domains": [
+                      "*"
+                    ],
+                    "routes": [
+                      {
+                        "id": "L2/C0/N0/RC/V0/R0",
+                        "sourcePath": "L2/C0/N0/RCI/V0/R0",
+                        "name": "",
+                        "match": {
+                          "path": "/ready",
+                          "headers": [
+                            {
+                              "name": ":method",
+                              "value": "GET",
+                              "kind": "exact"
+                            }
+                          ]
+                        },
+                        "action": {
+                          "kind": "route"
+                        },
+                        "cluster": "admin_port_cluster"
+                      },
+                      {
+                        "id": "L2/C0/N0/RC/V0/R1",
+                        "sourcePath": "L2/C0/N0/RCI/V0/R1",
+                        "name": "",
+                        "match": {
+                          "prefix": "/metrics",
+                          "headers": [
+                            {
+                              "name": ":method",
+                              "value": "GET",
+                              "kind": "exact"
+                            }
+                          ]
+                        },
+                        "action": {
+                          "kind": "route"
+                        },
+                        "cluster": "admin_port_cluster",
+                        "rewrite": {
+                          "regexPattern": "",
+                          "substitution": "",
+                          "prefix": "/stats/prometheus?usedonly"
+                        }
+                      },
+                      {
+                        "id": "L2/C0/N0/RC/V0/R2",
+                        "sourcePath": "L2/C0/N0/RCI/V0/R2",
+                        "name": "",
+                        "match": {
+                          "prefix": "/stats",
+                          "headers": [
+                            {
+                              "name": ":method",
+                              "value": "GET",
+                              "kind": "exact"
+                            }
+                          ]
+                        },
+                        "action": {
+                          "kind": "route"
+                        },
+                        "cluster": "admin_port_cluster",
+                        "rewrite": {
+                          "regexPattern": "",
+                          "substitution": "",
+                          "prefix": "/stats"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "state": {
+          "status": "active",
+          "lastUpdated": "2026-12-01T11:12:58.939Z"
+        },
+        "static": true
+      }
+    ],
+    "routeConfigs": [
+      {
+        "id": "L1/C0/N0/RCI",
+        "kind": "inline",
+        "name": "main_route",
+        "reported": "RS0"
+      },
+      {
+        "id": "L2/C0/N0/RCI",
+        "kind": "inline",
+        "name": "prometheus_route",
+        "reported": "RS1"
+      },
+      {
+        "id": "RS0",
+        "kind": "static",
+        "name": "main_route"
+      },
+      {
+        "id": "RS1",
+        "kind": "static",
+        "name": "prometheus_route"
+      },
+      {
+        "id": "RD0",
+        "kind": "dynamic",
+        "name": "listener~8080"
+      }
+    ],
+    "coverage": {
+      "sections": [
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.BootstrapConfigDump",
+          "status": "ignored"
+        },
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.ClustersConfigDump",
+          "status": "ignored"
+        },
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.ListenersConfigDump",
+          "status": "parsed"
+        },
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.ScopedRoutesConfigDump",
+          "status": "ignored"
+        },
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.RoutesConfigDump",
+          "status": "parsed"
+        },
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.SecretsConfigDump",
+          "status": "ignored"
+        }
+      ],
+      "listeners": 2
+    }
+  },
+  "chains": {
+    "L0/C0/N0/RC/V0/R0": {
+      "filters": [
+        {
+          "slot": "L0/C0/N0/F0",
+          "name": "global_disable/jwt",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.set_metadata.v3.Config",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F1",
+          "name": "envoy.filters.http.fault",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F2",
+          "name": "dynamic_modules/http-acl",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.dynamic_modules.v3.DynamicModuleFilter",
+          "runs": "yes",
+          "state": "enabled",
+          "level": "route",
+          "perFilterType": "type.googleapis.com/envoy.extensions.filters.http.dynamic_modules.v3.DynamicModuleFilterPerRoute",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F3",
+          "name": "envoy.filters.http.compressor.brotli",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F4",
+          "name": "envoy.filters.http.decompressor",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.decompressor.v3.Decompressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F5",
+          "name": "envoy.filters.http.compressor",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F6",
+          "name": "envoy.filters.http.oauth2/demo/oauth2-test",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.oauth2.v3.OAuth2",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F7",
+          "name": "envoy.filters.http.api_key_auth",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.api_key_auth.v3.ApiKeyAuth",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F8",
+          "name": "envoy.filters.http.basic_auth",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.basic_auth.v3.BasicAuth",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F9",
+          "name": "jwt/demo/jwt-test",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "wrapper": "composite",
+          "conditional": true,
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F10",
+          "name": "envoy.filters.http.rbac",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F11",
+          "name": "envoy.filters.http.buffer",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.buffer.v3.Buffer",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F12",
+          "name": "envoy.filters.http.csrf",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.csrf.v3.CsrfPolicy",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F13",
+          "name": "envoy.filters.http.router",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        }
+      ]
+    },
+    "L0/C0/N0/RC/V1/R0": {
+      "filters": [
+        {
+          "slot": "L0/C0/N0/F0",
+          "name": "global_disable/jwt",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.set_metadata.v3.Config",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F1",
+          "name": "envoy.filters.http.fault",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F2",
+          "name": "dynamic_modules/http-acl",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.dynamic_modules.v3.DynamicModuleFilter",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F3",
+          "name": "envoy.filters.http.compressor.brotli",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F4",
+          "name": "envoy.filters.http.decompressor",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.decompressor.v3.Decompressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F5",
+          "name": "envoy.filters.http.compressor",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F6",
+          "name": "envoy.filters.http.oauth2/demo/oauth2-test",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.oauth2.v3.OAuth2",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F7",
+          "name": "envoy.filters.http.api_key_auth",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.api_key_auth.v3.ApiKeyAuth",
+          "runs": "yes",
+          "state": "enabled",
+          "level": "route",
+          "perFilterType": "type.googleapis.com/envoy.extensions.filters.http.api_key_auth.v3.ApiKeyAuthPerRoute",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F8",
+          "name": "envoy.filters.http.basic_auth",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.basic_auth.v3.BasicAuth",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F9",
+          "name": "jwt/demo/jwt-test",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "wrapper": "composite",
+          "conditional": true,
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F10",
+          "name": "envoy.filters.http.rbac",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F11",
+          "name": "envoy.filters.http.buffer",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.buffer.v3.Buffer",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F12",
+          "name": "envoy.filters.http.csrf",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.csrf.v3.CsrfPolicy",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F13",
+          "name": "envoy.filters.http.router",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        }
+      ]
+    },
+    "L0/C0/N0/RC/V10/R0": {
+      "filters": [
+        {
+          "slot": "L0/C0/N0/F0",
+          "name": "global_disable/jwt",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.set_metadata.v3.Config",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F1",
+          "name": "envoy.filters.http.fault",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F2",
+          "name": "dynamic_modules/http-acl",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.dynamic_modules.v3.DynamicModuleFilter",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F3",
+          "name": "envoy.filters.http.compressor.brotli",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F4",
+          "name": "envoy.filters.http.decompressor",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.decompressor.v3.Decompressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F5",
+          "name": "envoy.filters.http.compressor",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F6",
+          "name": "envoy.filters.http.oauth2/demo/oauth2-test",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.oauth2.v3.OAuth2",
+          "runs": "yes",
+          "state": "enabled",
+          "level": "route",
+          "perFilterType": "type.googleapis.com/envoy.config.route.v3.FilterConfig",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F7",
+          "name": "envoy.filters.http.api_key_auth",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.api_key_auth.v3.ApiKeyAuth",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F8",
+          "name": "envoy.filters.http.basic_auth",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.basic_auth.v3.BasicAuth",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F9",
+          "name": "jwt/demo/jwt-test",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "wrapper": "composite",
+          "conditional": true,
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F10",
+          "name": "envoy.filters.http.rbac",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F11",
+          "name": "envoy.filters.http.buffer",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.buffer.v3.Buffer",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F12",
+          "name": "envoy.filters.http.csrf",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.csrf.v3.CsrfPolicy",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F13",
+          "name": "envoy.filters.http.router",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        }
+      ]
+    },
+    "L0/C0/N0/RC/V11/R0": {
+      "filters": [
+        {
+          "slot": "L0/C0/N0/F0",
+          "name": "global_disable/jwt",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.set_metadata.v3.Config",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F1",
+          "name": "envoy.filters.http.fault",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F2",
+          "name": "dynamic_modules/http-acl",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.dynamic_modules.v3.DynamicModuleFilter",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F3",
+          "name": "envoy.filters.http.compressor.brotli",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F4",
+          "name": "envoy.filters.http.decompressor",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.decompressor.v3.Decompressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F5",
+          "name": "envoy.filters.http.compressor",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F6",
+          "name": "envoy.filters.http.oauth2/demo/oauth2-test",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.oauth2.v3.OAuth2",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F7",
+          "name": "envoy.filters.http.api_key_auth",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.api_key_auth.v3.ApiKeyAuth",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F8",
+          "name": "envoy.filters.http.basic_auth",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.basic_auth.v3.BasicAuth",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F9",
+          "name": "jwt/demo/jwt-test",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "wrapper": "composite",
+          "conditional": true,
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F10",
+          "name": "envoy.filters.http.rbac",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC",
+          "runs": "yes",
+          "state": "on",
+          "level": "route",
+          "perFilterType": "type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBACPerRoute",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F11",
+          "name": "envoy.filters.http.buffer",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.buffer.v3.Buffer",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F12",
+          "name": "envoy.filters.http.csrf",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.csrf.v3.CsrfPolicy",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F13",
+          "name": "envoy.filters.http.router",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        }
+      ]
+    },
+    "L0/C0/N0/RC/V2/R0": {
+      "filters": [
+        {
+          "slot": "L0/C0/N0/F0",
+          "name": "global_disable/jwt",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.set_metadata.v3.Config",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F1",
+          "name": "envoy.filters.http.fault",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F2",
+          "name": "dynamic_modules/http-acl",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.dynamic_modules.v3.DynamicModuleFilter",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F3",
+          "name": "envoy.filters.http.compressor.brotli",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F4",
+          "name": "envoy.filters.http.decompressor",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.decompressor.v3.Decompressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F5",
+          "name": "envoy.filters.http.compressor",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F6",
+          "name": "envoy.filters.http.oauth2/demo/oauth2-test",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.oauth2.v3.OAuth2",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F7",
+          "name": "envoy.filters.http.api_key_auth",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.api_key_auth.v3.ApiKeyAuth",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F8",
+          "name": "envoy.filters.http.basic_auth",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.basic_auth.v3.BasicAuth",
+          "runs": "yes",
+          "state": "enabled",
+          "level": "route",
+          "perFilterType": "type.googleapis.com/envoy.extensions.filters.http.basic_auth.v3.BasicAuthPerRoute",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F9",
+          "name": "jwt/demo/jwt-test",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "wrapper": "composite",
+          "conditional": true,
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F10",
+          "name": "envoy.filters.http.rbac",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F11",
+          "name": "envoy.filters.http.buffer",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.buffer.v3.Buffer",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F12",
+          "name": "envoy.filters.http.csrf",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.csrf.v3.CsrfPolicy",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F13",
+          "name": "envoy.filters.http.router",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        }
+      ]
+    },
+    "L0/C0/N0/RC/V3/R0": {
+      "filters": [
+        {
+          "slot": "L0/C0/N0/F0",
+          "name": "global_disable/jwt",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.set_metadata.v3.Config",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F1",
+          "name": "envoy.filters.http.fault",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F2",
+          "name": "dynamic_modules/http-acl",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.dynamic_modules.v3.DynamicModuleFilter",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F3",
+          "name": "envoy.filters.http.compressor.brotli",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F4",
+          "name": "envoy.filters.http.decompressor",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.decompressor.v3.Decompressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F5",
+          "name": "envoy.filters.http.compressor",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F6",
+          "name": "envoy.filters.http.oauth2/demo/oauth2-test",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.oauth2.v3.OAuth2",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F7",
+          "name": "envoy.filters.http.api_key_auth",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.api_key_auth.v3.ApiKeyAuth",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F8",
+          "name": "envoy.filters.http.basic_auth",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.basic_auth.v3.BasicAuth",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F9",
+          "name": "jwt/demo/jwt-test",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "wrapper": "composite",
+          "conditional": true,
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F10",
+          "name": "envoy.filters.http.rbac",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F11",
+          "name": "envoy.filters.http.buffer",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.buffer.v3.Buffer",
+          "runs": "yes",
+          "state": "enabled",
+          "level": "route",
+          "perFilterType": "type.googleapis.com/envoy.extensions.filters.http.buffer.v3.BufferPerRoute",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F12",
+          "name": "envoy.filters.http.csrf",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.csrf.v3.CsrfPolicy",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F13",
+          "name": "envoy.filters.http.router",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        }
+      ]
+    },
+    "L0/C0/N0/RC/V4/R0": {
+      "filters": [
+        {
+          "slot": "L0/C0/N0/F0",
+          "name": "global_disable/jwt",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.set_metadata.v3.Config",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F1",
+          "name": "envoy.filters.http.fault",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F2",
+          "name": "dynamic_modules/http-acl",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.dynamic_modules.v3.DynamicModuleFilter",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F3",
+          "name": "envoy.filters.http.compressor.brotli",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+          "runs": "yes",
+          "state": "enabled",
+          "level": "route",
+          "perFilterType": "type.googleapis.com/envoy.config.route.v3.FilterConfig",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F4",
+          "name": "envoy.filters.http.decompressor",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.decompressor.v3.Decompressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F5",
+          "name": "envoy.filters.http.compressor",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+          "runs": "yes",
+          "state": "enabled",
+          "level": "route",
+          "perFilterType": "type.googleapis.com/envoy.config.route.v3.FilterConfig",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F6",
+          "name": "envoy.filters.http.oauth2/demo/oauth2-test",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.oauth2.v3.OAuth2",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F7",
+          "name": "envoy.filters.http.api_key_auth",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.api_key_auth.v3.ApiKeyAuth",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F8",
+          "name": "envoy.filters.http.basic_auth",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.basic_auth.v3.BasicAuth",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F9",
+          "name": "jwt/demo/jwt-test",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "wrapper": "composite",
+          "conditional": true,
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F10",
+          "name": "envoy.filters.http.rbac",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F11",
+          "name": "envoy.filters.http.buffer",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.buffer.v3.Buffer",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F12",
+          "name": "envoy.filters.http.csrf",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.csrf.v3.CsrfPolicy",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F13",
+          "name": "envoy.filters.http.router",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        }
+      ]
+    },
+    "L0/C0/N0/RC/V5/R0": {
+      "filters": [
+        {
+          "slot": "L0/C0/N0/F0",
+          "name": "global_disable/jwt",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.set_metadata.v3.Config",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F1",
+          "name": "envoy.filters.http.fault",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F2",
+          "name": "dynamic_modules/http-acl",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.dynamic_modules.v3.DynamicModuleFilter",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F3",
+          "name": "envoy.filters.http.compressor.brotli",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F4",
+          "name": "envoy.filters.http.decompressor",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.decompressor.v3.Decompressor",
+          "runs": "yes",
+          "state": "enabled",
+          "level": "route",
+          "perFilterType": "type.googleapis.com/envoy.config.route.v3.FilterConfig",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F5",
+          "name": "envoy.filters.http.compressor",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+          "runs": "yes",
+          "state": "enabled",
+          "level": "route",
+          "perFilterType": "type.googleapis.com/envoy.config.route.v3.FilterConfig",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F6",
+          "name": "envoy.filters.http.oauth2/demo/oauth2-test",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.oauth2.v3.OAuth2",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F7",
+          "name": "envoy.filters.http.api_key_auth",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.api_key_auth.v3.ApiKeyAuth",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F8",
+          "name": "envoy.filters.http.basic_auth",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.basic_auth.v3.BasicAuth",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F9",
+          "name": "jwt/demo/jwt-test",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "wrapper": "composite",
+          "conditional": true,
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F10",
+          "name": "envoy.filters.http.rbac",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F11",
+          "name": "envoy.filters.http.buffer",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.buffer.v3.Buffer",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F12",
+          "name": "envoy.filters.http.csrf",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.csrf.v3.CsrfPolicy",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F13",
+          "name": "envoy.filters.http.router",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        }
+      ]
+    },
+    "L0/C0/N0/RC/V6/R0": {
+      "filters": [
+        {
+          "slot": "L0/C0/N0/F0",
+          "name": "global_disable/jwt",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.set_metadata.v3.Config",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F1",
+          "name": "envoy.filters.http.fault",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F2",
+          "name": "dynamic_modules/http-acl",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.dynamic_modules.v3.DynamicModuleFilter",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F3",
+          "name": "envoy.filters.http.compressor.brotli",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F4",
+          "name": "envoy.filters.http.decompressor",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.decompressor.v3.Decompressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F5",
+          "name": "envoy.filters.http.compressor",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F6",
+          "name": "envoy.filters.http.oauth2/demo/oauth2-test",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.oauth2.v3.OAuth2",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F7",
+          "name": "envoy.filters.http.api_key_auth",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.api_key_auth.v3.ApiKeyAuth",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F8",
+          "name": "envoy.filters.http.basic_auth",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.basic_auth.v3.BasicAuth",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F9",
+          "name": "jwt/demo/jwt-test",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "wrapper": "composite",
+          "conditional": true,
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F10",
+          "name": "envoy.filters.http.rbac",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F11",
+          "name": "envoy.filters.http.buffer",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.buffer.v3.Buffer",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F12",
+          "name": "envoy.filters.http.csrf",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.csrf.v3.CsrfPolicy",
+          "runs": "yes",
+          "state": "enabled",
+          "level": "route",
+          "perFilterType": "type.googleapis.com/envoy.extensions.filters.http.csrf.v3.CsrfPolicy",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F13",
+          "name": "envoy.filters.http.router",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        }
+      ]
+    },
+    "L0/C0/N0/RC/V7/R0": {
+      "filters": [
+        {
+          "slot": "L0/C0/N0/F0",
+          "name": "global_disable/jwt",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.set_metadata.v3.Config",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F1",
+          "name": "envoy.filters.http.fault",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault",
+          "runs": "yes",
+          "state": "enabled",
+          "level": "route",
+          "perFilterType": "type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F2",
+          "name": "dynamic_modules/http-acl",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.dynamic_modules.v3.DynamicModuleFilter",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F3",
+          "name": "envoy.filters.http.compressor.brotli",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F4",
+          "name": "envoy.filters.http.decompressor",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.decompressor.v3.Decompressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F5",
+          "name": "envoy.filters.http.compressor",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F6",
+          "name": "envoy.filters.http.oauth2/demo/oauth2-test",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.oauth2.v3.OAuth2",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F7",
+          "name": "envoy.filters.http.api_key_auth",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.api_key_auth.v3.ApiKeyAuth",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F8",
+          "name": "envoy.filters.http.basic_auth",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.basic_auth.v3.BasicAuth",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F9",
+          "name": "jwt/demo/jwt-test",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "wrapper": "composite",
+          "conditional": true,
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F10",
+          "name": "envoy.filters.http.rbac",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F11",
+          "name": "envoy.filters.http.buffer",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.buffer.v3.Buffer",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F12",
+          "name": "envoy.filters.http.csrf",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.csrf.v3.CsrfPolicy",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F13",
+          "name": "envoy.filters.http.router",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        }
+      ]
+    },
+    "L0/C0/N0/RC/V8/R0": {
+      "filters": [
+        {
+          "slot": "L0/C0/N0/F0",
+          "name": "global_disable/jwt",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.set_metadata.v3.Config",
+          "runs": "yes",
+          "state": "enabled",
+          "level": "route",
+          "perFilterType": "type.googleapis.com/envoy.config.route.v3.FilterConfig",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F1",
+          "name": "envoy.filters.http.fault",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F2",
+          "name": "dynamic_modules/http-acl",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.dynamic_modules.v3.DynamicModuleFilter",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F3",
+          "name": "envoy.filters.http.compressor.brotli",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F4",
+          "name": "envoy.filters.http.decompressor",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.decompressor.v3.Decompressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F5",
+          "name": "envoy.filters.http.compressor",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F6",
+          "name": "envoy.filters.http.oauth2/demo/oauth2-test",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.oauth2.v3.OAuth2",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F7",
+          "name": "envoy.filters.http.api_key_auth",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.api_key_auth.v3.ApiKeyAuth",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F8",
+          "name": "envoy.filters.http.basic_auth",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.basic_auth.v3.BasicAuth",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F9",
+          "name": "jwt/demo/jwt-test",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "wrapper": "composite",
+          "conditional": true,
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F10",
+          "name": "envoy.filters.http.rbac",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F11",
+          "name": "envoy.filters.http.buffer",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.buffer.v3.Buffer",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F12",
+          "name": "envoy.filters.http.csrf",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.csrf.v3.CsrfPolicy",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F13",
+          "name": "envoy.filters.http.router",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        }
+      ]
+    },
+    "L0/C0/N0/RC/V9/R0": {
+      "filters": [
+        {
+          "slot": "L0/C0/N0/F0",
+          "name": "global_disable/jwt",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.set_metadata.v3.Config",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F1",
+          "name": "envoy.filters.http.fault",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F2",
+          "name": "dynamic_modules/http-acl",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.dynamic_modules.v3.DynamicModuleFilter",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F3",
+          "name": "envoy.filters.http.compressor.brotli",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F4",
+          "name": "envoy.filters.http.decompressor",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.decompressor.v3.Decompressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F5",
+          "name": "envoy.filters.http.compressor",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.compressor.v3.Compressor",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F6",
+          "name": "envoy.filters.http.oauth2/demo/oauth2-test",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.oauth2.v3.OAuth2",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F7",
+          "name": "envoy.filters.http.api_key_auth",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.api_key_auth.v3.ApiKeyAuth",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F8",
+          "name": "envoy.filters.http.basic_auth",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.basic_auth.v3.BasicAuth",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F9",
+          "name": "jwt/demo/jwt-test",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication",
+          "runs": "yes",
+          "state": "enabled",
+          "level": "route",
+          "perFilterType": "type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.PerRouteConfig",
+          "request": "yes",
+          "response": "yes",
+          "wrapper": "composite",
+          "conditional": true,
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F10",
+          "name": "envoy.filters.http.rbac",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F11",
+          "name": "envoy.filters.http.buffer",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.buffer.v3.Buffer",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F12",
+          "name": "envoy.filters.http.csrf",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.csrf.v3.CsrfPolicy",
+          "runs": "no",
+          "state": "off",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L0/C0/N0/F13",
+          "name": "envoy.filters.http.router",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        }
+      ]
+    },
+    "L1/C0/N0/RC/V0/R0": {
+      "filters": [
+        {
+          "slot": "L1/C0/N0/F0",
+          "name": "envoy.filters.http.health_check",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.health_check.v3.HealthCheck",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "inline"
+        },
+        {
+          "slot": "L1/C0/N0/F1",
+          "name": "envoy.filters.http.router",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        }
+      ]
+    },
+    "L2/C0/N0/RC/V0/R0": {
+      "filters": [
+        {
+          "slot": "L2/C0/N0/F0",
+          "name": "envoy.filters.http.router",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        }
+      ]
+    },
+    "L2/C0/N0/RC/V0/R1": {
+      "filters": [
+        {
+          "slot": "L2/C0/N0/F0",
+          "name": "envoy.filters.http.router",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        }
+      ]
+    },
+    "L2/C0/N0/RC/V0/R2": {
+      "filters": [
+        {
+          "slot": "L2/C0/N0/F0",
+          "name": "envoy.filters.http.router",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        }
+      ]
+    }
+  },
+  "claims": [
+    {
+      "id": "kgateway/1",
+      "subject": "L0",
+      "assertion": {
+        "kind": "listenerSource",
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/2",
+      "subject": "L0/C0",
+      "assertion": {
+        "kind": "listenerSource",
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/3",
+      "subject": "L0/C0/N0/F0",
+      "assertion": {
+        "kind": "extensionSource",
+        "filterKind": "set_metadata",
+        "helper": true
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "structure",
+          "subject": "L0/C0/N0/F0",
+          "field": "type"
+        },
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/F0",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/4",
+      "subject": "L0/C0/N0/F1",
+      "assertion": {
+        "kind": "extensionSource",
+        "filterKind": "fault"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "structure",
+          "subject": "L0/C0/N0/F1",
+          "field": "type"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/5",
+      "subject": "L0/C0/N0/F2",
+      "assertion": {
+        "kind": "extensionSource",
+        "filterKind": "dynamic_modules"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "structure",
+          "subject": "L0/C0/N0/F2",
+          "field": "type"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/6",
+      "subject": "L0/C0/N0/F3",
+      "assertion": {
+        "kind": "extensionSource",
+        "filterKind": "compressor"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "structure",
+          "subject": "L0/C0/N0/F3",
+          "field": "type"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/7",
+      "subject": "L0/C0/N0/F4",
+      "assertion": {
+        "kind": "extensionSource",
+        "filterKind": "decompressor"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "structure",
+          "subject": "L0/C0/N0/F4",
+          "field": "type"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/8",
+      "subject": "L0/C0/N0/F5",
+      "assertion": {
+        "kind": "extensionSource",
+        "filterKind": "compressor"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "structure",
+          "subject": "L0/C0/N0/F5",
+          "field": "type"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/9",
+      "subject": "L0/C0/N0/F6",
+      "assertion": {
+        "kind": "extensionSource",
+        "filterKind": "oauth2"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "structure",
+          "subject": "L0/C0/N0/F6",
+          "field": "type"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/10",
+      "subject": "L0/C0/N0/F7",
+      "assertion": {
+        "kind": "extensionSource",
+        "filterKind": "api_key_auth"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "structure",
+          "subject": "L0/C0/N0/F7",
+          "field": "type"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/11",
+      "subject": "L0/C0/N0/F8",
+      "assertion": {
+        "kind": "extensionSource",
+        "filterKind": "basic_auth"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "structure",
+          "subject": "L0/C0/N0/F8",
+          "field": "type"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/12",
+      "subject": "L0/C0/N0/F9",
+      "assertion": {
+        "kind": "extensionSource",
+        "extension": {
+          "group": "gateway.kgateway.dev",
+          "kind": "GatewayExtension",
+          "namespace": "demo",
+          "name": "jwt-test"
+        },
+        "filterKind": "jwt_authn"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "structure",
+          "subject": "L0/C0/N0/F9",
+          "field": "type"
+        },
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/F9",
+          "field": "name",
+          "object": {
+            "group": "gateway.kgateway.dev",
+            "kind": "GatewayExtension",
+            "namespace": "demo",
+            "name": "jwt-test"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/13",
+      "subject": "L0/C0/N0/F10",
+      "assertion": {
+        "kind": "extensionSource",
+        "filterKind": "rbac"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "structure",
+          "subject": "L0/C0/N0/F10",
+          "field": "type"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/14",
+      "subject": "L0/C0/N0/F11",
+      "assertion": {
+        "kind": "extensionSource",
+        "filterKind": "buffer"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "structure",
+          "subject": "L0/C0/N0/F11",
+          "field": "type"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/15",
+      "subject": "L0/C0/N0/F12",
+      "assertion": {
+        "kind": "extensionSource",
+        "filterKind": "csrf"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "structure",
+          "subject": "L0/C0/N0/F12",
+          "field": "type"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/16",
+      "subject": "L0/C0/N0/F13",
+      "assertion": {
+        "kind": "extensionSource",
+        "filterKind": "router"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "structure",
+          "subject": "L0/C0/N0/F13",
+          "field": "type"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/17",
+      "subject": "L0/C0/N0/RC/V0",
+      "assertion": {
+        "kind": "listenerSource",
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V0",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/18",
+      "subject": "L0/C0/N0/RC/V0",
+      "assertion": {
+        "kind": "hostSource",
+        "hostname": "acl.example.com"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V0",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/19",
+      "subject": "L0/C0/N0/RC/V0/R0",
+      "assertion": {
+        "kind": "routeSource",
+        "route": {
+          "group": "gateway.networking.k8s.io",
+          "kind": "HTTPRoute",
+          "namespace": "demo",
+          "name": "route-acl"
+        },
+        "ruleIndex": 0,
+        "matchIndex": 0,
+        "exhaustive": true
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V0/R0",
+          "field": "metadata.filter_metadata.dev.kgateway.route_source",
+          "object": {
+            "group": "gateway.networking.k8s.io",
+            "kind": "HTTPRoute",
+            "namespace": "demo",
+            "name": "route-acl"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/20",
+      "subject": "L0/C0/N0/RC/V0/R0",
+      "assertion": {
+        "kind": "backendSource",
+        "backend": {
+          "kind": "Service",
+          "namespace": "demo",
+          "name": "echo"
+        },
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V0/R0",
+          "field": "cluster",
+          "object": {
+            "kind": "Service",
+            "namespace": "demo",
+            "name": "echo"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/21",
+      "ref": "policy/1",
+      "subject": "L0/C0/N0/RC/V0/R0",
+      "assertion": {
+        "kind": "policyRecord",
+        "policy": {
+          "group": "gateway.kgateway.dev",
+          "kind": "TrafficPolicy",
+          "namespace": "demo",
+          "name": "tp-acl"
+        },
+        "field": "httpACL",
+        "level": "route"
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V0/R0",
+          "field": "metadata.filter_metadata.merge.TrafficPolicy.gateway.kgateway.dev",
+          "object": {
+            "group": "gateway.kgateway.dev",
+            "kind": "TrafficPolicy",
+            "namespace": "demo",
+            "name": "tp-acl"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/22",
+      "subject": "L0/C0/N0/RC/V1",
+      "assertion": {
+        "kind": "listenerSource",
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V1",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/23",
+      "subject": "L0/C0/N0/RC/V1",
+      "assertion": {
+        "kind": "hostSource",
+        "hostname": "apikey.example.com"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V1",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/24",
+      "subject": "L0/C0/N0/RC/V1/R0",
+      "assertion": {
+        "kind": "routeSource",
+        "route": {
+          "group": "gateway.networking.k8s.io",
+          "kind": "HTTPRoute",
+          "namespace": "demo",
+          "name": "route-apikey"
+        },
+        "ruleIndex": 0,
+        "matchIndex": 0,
+        "exhaustive": true
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V1/R0",
+          "field": "metadata.filter_metadata.dev.kgateway.route_source",
+          "object": {
+            "group": "gateway.networking.k8s.io",
+            "kind": "HTTPRoute",
+            "namespace": "demo",
+            "name": "route-apikey"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/25",
+      "subject": "L0/C0/N0/RC/V1/R0",
+      "assertion": {
+        "kind": "backendSource",
+        "backend": {
+          "kind": "Service",
+          "namespace": "demo",
+          "name": "echo"
+        },
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V1/R0",
+          "field": "cluster",
+          "object": {
+            "kind": "Service",
+            "namespace": "demo",
+            "name": "echo"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/26",
+      "ref": "policy/2",
+      "subject": "L0/C0/N0/RC/V1/R0",
+      "assertion": {
+        "kind": "policyRecord",
+        "policy": {
+          "group": "gateway.kgateway.dev",
+          "kind": "TrafficPolicy",
+          "namespace": "demo",
+          "name": "tp-apikey"
+        },
+        "field": "apiKeyAuth",
+        "level": "route"
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V1/R0",
+          "field": "metadata.filter_metadata.merge.TrafficPolicy.gateway.kgateway.dev",
+          "object": {
+            "group": "gateway.kgateway.dev",
+            "kind": "TrafficPolicy",
+            "namespace": "demo",
+            "name": "tp-apikey"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/27",
+      "subject": "L0/C0/N0/RC/V2",
+      "assertion": {
+        "kind": "listenerSource",
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V2",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/28",
+      "subject": "L0/C0/N0/RC/V2",
+      "assertion": {
+        "kind": "hostSource",
+        "hostname": "basic.example.com"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V2",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/29",
+      "subject": "L0/C0/N0/RC/V2/R0",
+      "assertion": {
+        "kind": "routeSource",
+        "route": {
+          "group": "gateway.networking.k8s.io",
+          "kind": "HTTPRoute",
+          "namespace": "demo",
+          "name": "route-basic"
+        },
+        "ruleIndex": 0,
+        "matchIndex": 0,
+        "exhaustive": true
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V2/R0",
+          "field": "metadata.filter_metadata.dev.kgateway.route_source",
+          "object": {
+            "group": "gateway.networking.k8s.io",
+            "kind": "HTTPRoute",
+            "namespace": "demo",
+            "name": "route-basic"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/30",
+      "subject": "L0/C0/N0/RC/V2/R0",
+      "assertion": {
+        "kind": "backendSource",
+        "backend": {
+          "kind": "Service",
+          "namespace": "demo",
+          "name": "echo"
+        },
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V2/R0",
+          "field": "cluster",
+          "object": {
+            "kind": "Service",
+            "namespace": "demo",
+            "name": "echo"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/31",
+      "ref": "policy/3",
+      "subject": "L0/C0/N0/RC/V2/R0",
+      "assertion": {
+        "kind": "policyRecord",
+        "policy": {
+          "group": "gateway.kgateway.dev",
+          "kind": "TrafficPolicy",
+          "namespace": "demo",
+          "name": "tp-basic"
+        },
+        "field": "basicAuth",
+        "level": "route"
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V2/R0",
+          "field": "metadata.filter_metadata.merge.TrafficPolicy.gateway.kgateway.dev",
+          "object": {
+            "group": "gateway.kgateway.dev",
+            "kind": "TrafficPolicy",
+            "namespace": "demo",
+            "name": "tp-basic"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/32",
+      "subject": "L0/C0/N0/RC/V3",
+      "assertion": {
+        "kind": "listenerSource",
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V3",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/33",
+      "subject": "L0/C0/N0/RC/V3",
+      "assertion": {
+        "kind": "hostSource",
+        "hostname": "buffer.example.com"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V3",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/34",
+      "subject": "L0/C0/N0/RC/V3/R0",
+      "assertion": {
+        "kind": "routeSource",
+        "route": {
+          "group": "gateway.networking.k8s.io",
+          "kind": "HTTPRoute",
+          "namespace": "demo",
+          "name": "route-buffer"
+        },
+        "ruleIndex": 0,
+        "matchIndex": 0,
+        "exhaustive": true
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V3/R0",
+          "field": "metadata.filter_metadata.dev.kgateway.route_source",
+          "object": {
+            "group": "gateway.networking.k8s.io",
+            "kind": "HTTPRoute",
+            "namespace": "demo",
+            "name": "route-buffer"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/35",
+      "subject": "L0/C0/N0/RC/V3/R0",
+      "assertion": {
+        "kind": "backendSource",
+        "backend": {
+          "kind": "Service",
+          "namespace": "demo",
+          "name": "echo"
+        },
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V3/R0",
+          "field": "cluster",
+          "object": {
+            "kind": "Service",
+            "namespace": "demo",
+            "name": "echo"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/36",
+      "ref": "policy/4",
+      "subject": "L0/C0/N0/RC/V3/R0",
+      "assertion": {
+        "kind": "policyRecord",
+        "policy": {
+          "group": "gateway.kgateway.dev",
+          "kind": "TrafficPolicy",
+          "namespace": "demo",
+          "name": "tp-buffer"
+        },
+        "field": "buffer",
+        "level": "route"
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V3/R0",
+          "field": "metadata.filter_metadata.merge.TrafficPolicy.gateway.kgateway.dev",
+          "object": {
+            "group": "gateway.kgateway.dev",
+            "kind": "TrafficPolicy",
+            "namespace": "demo",
+            "name": "tp-buffer"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/37",
+      "subject": "L0/C0/N0/RC/V4",
+      "assertion": {
+        "kind": "listenerSource",
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V4",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/38",
+      "subject": "L0/C0/N0/RC/V4",
+      "assertion": {
+        "kind": "hostSource",
+        "hostname": "compression-multi.example.com"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V4",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/39",
+      "subject": "L0/C0/N0/RC/V4/R0",
+      "assertion": {
+        "kind": "routeSource",
+        "route": {
+          "group": "gateway.networking.k8s.io",
+          "kind": "HTTPRoute",
+          "namespace": "demo",
+          "name": "route-compression-multi"
+        },
+        "ruleIndex": 0,
+        "matchIndex": 0,
+        "exhaustive": true
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V4/R0",
+          "field": "metadata.filter_metadata.dev.kgateway.route_source",
+          "object": {
+            "group": "gateway.networking.k8s.io",
+            "kind": "HTTPRoute",
+            "namespace": "demo",
+            "name": "route-compression-multi"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/40",
+      "subject": "L0/C0/N0/RC/V4/R0",
+      "assertion": {
+        "kind": "backendSource",
+        "backend": {
+          "kind": "Service",
+          "namespace": "demo",
+          "name": "echo"
+        },
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V4/R0",
+          "field": "cluster",
+          "object": {
+            "kind": "Service",
+            "namespace": "demo",
+            "name": "echo"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/41",
+      "ref": "policy/5",
+      "subject": "L0/C0/N0/RC/V4/R0",
+      "assertion": {
+        "kind": "policyRecord",
+        "policy": {
+          "group": "gateway.kgateway.dev",
+          "kind": "TrafficPolicy",
+          "namespace": "demo",
+          "name": "tp-compression-multi"
+        },
+        "field": "compression",
+        "level": "route"
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V4/R0",
+          "field": "metadata.filter_metadata.merge.TrafficPolicy.gateway.kgateway.dev",
+          "object": {
+            "group": "gateway.kgateway.dev",
+            "kind": "TrafficPolicy",
+            "namespace": "demo",
+            "name": "tp-compression-multi"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/42",
+      "subject": "L0/C0/N0/RC/V5",
+      "assertion": {
+        "kind": "listenerSource",
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V5",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/43",
+      "subject": "L0/C0/N0/RC/V5",
+      "assertion": {
+        "kind": "hostSource",
+        "hostname": "compression.example.com"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V5",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/44",
+      "subject": "L0/C0/N0/RC/V5/R0",
+      "assertion": {
+        "kind": "routeSource",
+        "route": {
+          "group": "gateway.networking.k8s.io",
+          "kind": "HTTPRoute",
+          "namespace": "demo",
+          "name": "route-compression"
+        },
+        "ruleIndex": 0,
+        "matchIndex": 0,
+        "exhaustive": true
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V5/R0",
+          "field": "metadata.filter_metadata.dev.kgateway.route_source",
+          "object": {
+            "group": "gateway.networking.k8s.io",
+            "kind": "HTTPRoute",
+            "namespace": "demo",
+            "name": "route-compression"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/45",
+      "subject": "L0/C0/N0/RC/V5/R0",
+      "assertion": {
+        "kind": "backendSource",
+        "backend": {
+          "kind": "Service",
+          "namespace": "demo",
+          "name": "echo"
+        },
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V5/R0",
+          "field": "cluster",
+          "object": {
+            "kind": "Service",
+            "namespace": "demo",
+            "name": "echo"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/46",
+      "ref": "policy/6",
+      "subject": "L0/C0/N0/RC/V5/R0",
+      "assertion": {
+        "kind": "policyRecord",
+        "policy": {
+          "group": "gateway.kgateway.dev",
+          "kind": "TrafficPolicy",
+          "namespace": "demo",
+          "name": "tp-compression"
+        },
+        "field": "compression",
+        "level": "route"
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V5/R0",
+          "field": "metadata.filter_metadata.merge.TrafficPolicy.gateway.kgateway.dev",
+          "object": {
+            "group": "gateway.kgateway.dev",
+            "kind": "TrafficPolicy",
+            "namespace": "demo",
+            "name": "tp-compression"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/47",
+      "ref": "policy/7",
+      "subject": "L0/C0/N0/RC/V5/R0",
+      "assertion": {
+        "kind": "policyRecord",
+        "policy": {
+          "group": "gateway.kgateway.dev",
+          "kind": "TrafficPolicy",
+          "namespace": "demo",
+          "name": "tp-compression"
+        },
+        "field": "decompression",
+        "level": "route"
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V5/R0",
+          "field": "metadata.filter_metadata.merge.TrafficPolicy.gateway.kgateway.dev",
+          "object": {
+            "group": "gateway.kgateway.dev",
+            "kind": "TrafficPolicy",
+            "namespace": "demo",
+            "name": "tp-compression"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/48",
+      "subject": "L0/C0/N0/RC/V6",
+      "assertion": {
+        "kind": "listenerSource",
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V6",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/49",
+      "subject": "L0/C0/N0/RC/V6",
+      "assertion": {
+        "kind": "hostSource",
+        "hostname": "csrf.example.com"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V6",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/50",
+      "subject": "L0/C0/N0/RC/V6/R0",
+      "assertion": {
+        "kind": "routeSource",
+        "route": {
+          "group": "gateway.networking.k8s.io",
+          "kind": "HTTPRoute",
+          "namespace": "demo",
+          "name": "route-csrf"
+        },
+        "ruleIndex": 0,
+        "matchIndex": 0,
+        "exhaustive": true
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V6/R0",
+          "field": "metadata.filter_metadata.dev.kgateway.route_source",
+          "object": {
+            "group": "gateway.networking.k8s.io",
+            "kind": "HTTPRoute",
+            "namespace": "demo",
+            "name": "route-csrf"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/51",
+      "subject": "L0/C0/N0/RC/V6/R0",
+      "assertion": {
+        "kind": "backendSource",
+        "backend": {
+          "kind": "Service",
+          "namespace": "demo",
+          "name": "echo"
+        },
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V6/R0",
+          "field": "cluster",
+          "object": {
+            "kind": "Service",
+            "namespace": "demo",
+            "name": "echo"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/52",
+      "ref": "policy/8",
+      "subject": "L0/C0/N0/RC/V6/R0",
+      "assertion": {
+        "kind": "policyRecord",
+        "policy": {
+          "group": "gateway.kgateway.dev",
+          "kind": "TrafficPolicy",
+          "namespace": "demo",
+          "name": "tp-csrf"
+        },
+        "field": "csrf",
+        "level": "route"
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V6/R0",
+          "field": "metadata.filter_metadata.merge.TrafficPolicy.gateway.kgateway.dev",
+          "object": {
+            "group": "gateway.kgateway.dev",
+            "kind": "TrafficPolicy",
+            "namespace": "demo",
+            "name": "tp-csrf"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/53",
+      "subject": "L0/C0/N0/RC/V7",
+      "assertion": {
+        "kind": "listenerSource",
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V7",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/54",
+      "subject": "L0/C0/N0/RC/V7",
+      "assertion": {
+        "kind": "hostSource",
+        "hostname": "fault.example.com"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V7",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/55",
+      "subject": "L0/C0/N0/RC/V7/R0",
+      "assertion": {
+        "kind": "routeSource",
+        "route": {
+          "group": "gateway.networking.k8s.io",
+          "kind": "HTTPRoute",
+          "namespace": "demo",
+          "name": "route-fault"
+        },
+        "ruleIndex": 0,
+        "matchIndex": 0,
+        "exhaustive": true
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V7/R0",
+          "field": "metadata.filter_metadata.dev.kgateway.route_source",
+          "object": {
+            "group": "gateway.networking.k8s.io",
+            "kind": "HTTPRoute",
+            "namespace": "demo",
+            "name": "route-fault"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/56",
+      "subject": "L0/C0/N0/RC/V7/R0",
+      "assertion": {
+        "kind": "backendSource",
+        "backend": {
+          "kind": "Service",
+          "namespace": "demo",
+          "name": "echo"
+        },
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V7/R0",
+          "field": "cluster",
+          "object": {
+            "kind": "Service",
+            "namespace": "demo",
+            "name": "echo"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/57",
+      "ref": "policy/9",
+      "subject": "L0/C0/N0/RC/V7/R0",
+      "assertion": {
+        "kind": "policyRecord",
+        "policy": {
+          "group": "gateway.kgateway.dev",
+          "kind": "TrafficPolicy",
+          "namespace": "demo",
+          "name": "tp-fault"
+        },
+        "field": "faultInjection",
+        "level": "route"
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V7/R0",
+          "field": "metadata.filter_metadata.merge.TrafficPolicy.gateway.kgateway.dev",
+          "object": {
+            "group": "gateway.kgateway.dev",
+            "kind": "TrafficPolicy",
+            "namespace": "demo",
+            "name": "tp-fault"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/58",
+      "subject": "L0/C0/N0/RC/V8",
+      "assertion": {
+        "kind": "listenerSource",
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V8",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/59",
+      "subject": "L0/C0/N0/RC/V8",
+      "assertion": {
+        "kind": "hostSource",
+        "hostname": "jwt-off.example.com"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V8",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/60",
+      "subject": "L0/C0/N0/RC/V8/R0",
+      "assertion": {
+        "kind": "routeSource",
+        "route": {
+          "group": "gateway.networking.k8s.io",
+          "kind": "HTTPRoute",
+          "namespace": "demo",
+          "name": "route-jwt-off"
+        },
+        "ruleIndex": 0,
+        "matchIndex": 0,
+        "exhaustive": true
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V8/R0",
+          "field": "metadata.filter_metadata.dev.kgateway.route_source",
+          "object": {
+            "group": "gateway.networking.k8s.io",
+            "kind": "HTTPRoute",
+            "namespace": "demo",
+            "name": "route-jwt-off"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/61",
+      "subject": "L0/C0/N0/RC/V8/R0",
+      "assertion": {
+        "kind": "backendSource",
+        "backend": {
+          "kind": "Service",
+          "namespace": "demo",
+          "name": "echo"
+        },
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V8/R0",
+          "field": "cluster",
+          "object": {
+            "kind": "Service",
+            "namespace": "demo",
+            "name": "echo"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/62",
+      "ref": "policy/10",
+      "subject": "L0/C0/N0/RC/V8/R0",
+      "assertion": {
+        "kind": "policyRecord",
+        "policy": {
+          "group": "gateway.kgateway.dev",
+          "kind": "TrafficPolicy",
+          "namespace": "demo",
+          "name": "tp-jwt-off"
+        },
+        "field": "jwt",
+        "level": "route"
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V8/R0",
+          "field": "metadata.filter_metadata.merge.TrafficPolicy.gateway.kgateway.dev",
+          "object": {
+            "group": "gateway.kgateway.dev",
+            "kind": "TrafficPolicy",
+            "namespace": "demo",
+            "name": "tp-jwt-off"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/63",
+      "subject": "L0/C0/N0/RC/V9",
+      "assertion": {
+        "kind": "listenerSource",
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V9",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/64",
+      "subject": "L0/C0/N0/RC/V9",
+      "assertion": {
+        "kind": "hostSource",
+        "hostname": "jwt.example.com"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V9",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/65",
+      "subject": "L0/C0/N0/RC/V9/R0",
+      "assertion": {
+        "kind": "routeSource",
+        "route": {
+          "group": "gateway.networking.k8s.io",
+          "kind": "HTTPRoute",
+          "namespace": "demo",
+          "name": "route-jwt"
+        },
+        "ruleIndex": 0,
+        "matchIndex": 0,
+        "exhaustive": true
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V9/R0",
+          "field": "metadata.filter_metadata.dev.kgateway.route_source",
+          "object": {
+            "group": "gateway.networking.k8s.io",
+            "kind": "HTTPRoute",
+            "namespace": "demo",
+            "name": "route-jwt"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/66",
+      "subject": "L0/C0/N0/RC/V9/R0",
+      "assertion": {
+        "kind": "backendSource",
+        "backend": {
+          "kind": "Service",
+          "namespace": "demo",
+          "name": "echo"
+        },
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V9/R0",
+          "field": "cluster",
+          "object": {
+            "kind": "Service",
+            "namespace": "demo",
+            "name": "echo"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/67",
+      "ref": "policy/11",
+      "subject": "L0/C0/N0/RC/V9/R0",
+      "assertion": {
+        "kind": "policyRecord",
+        "policy": {
+          "group": "gateway.kgateway.dev",
+          "kind": "TrafficPolicy",
+          "namespace": "demo",
+          "name": "tp-jwt"
+        },
+        "field": "jwt",
+        "level": "route"
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V9/R0",
+          "field": "metadata.filter_metadata.merge.TrafficPolicy.gateway.kgateway.dev",
+          "object": {
+            "group": "gateway.kgateway.dev",
+            "kind": "TrafficPolicy",
+            "namespace": "demo",
+            "name": "tp-jwt"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/68",
+      "subject": "L0/C0/N0/RC/V10",
+      "assertion": {
+        "kind": "listenerSource",
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V10",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/69",
+      "subject": "L0/C0/N0/RC/V10",
+      "assertion": {
+        "kind": "hostSource",
+        "hostname": "oauth2.example.com"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V10",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/70",
+      "subject": "L0/C0/N0/RC/V10/R0",
+      "assertion": {
+        "kind": "routeSource",
+        "route": {
+          "group": "gateway.networking.k8s.io",
+          "kind": "HTTPRoute",
+          "namespace": "demo",
+          "name": "route-oauth2"
+        },
+        "ruleIndex": 0,
+        "matchIndex": 0,
+        "exhaustive": true
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V10/R0",
+          "field": "metadata.filter_metadata.dev.kgateway.route_source",
+          "object": {
+            "group": "gateway.networking.k8s.io",
+            "kind": "HTTPRoute",
+            "namespace": "demo",
+            "name": "route-oauth2"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/71",
+      "subject": "L0/C0/N0/RC/V10/R0",
+      "assertion": {
+        "kind": "backendSource",
+        "backend": {
+          "kind": "Service",
+          "namespace": "demo",
+          "name": "echo"
+        },
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V10/R0",
+          "field": "cluster",
+          "object": {
+            "kind": "Service",
+            "namespace": "demo",
+            "name": "echo"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/72",
+      "ref": "policy/12",
+      "subject": "L0/C0/N0/RC/V10/R0",
+      "assertion": {
+        "kind": "policyRecord",
+        "policy": {
+          "group": "gateway.kgateway.dev",
+          "kind": "TrafficPolicy",
+          "namespace": "demo",
+          "name": "tp-oauth2"
+        },
+        "field": "oidc",
+        "level": "route"
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V10/R0",
+          "field": "metadata.filter_metadata.merge.TrafficPolicy.gateway.kgateway.dev",
+          "object": {
+            "group": "gateway.kgateway.dev",
+            "kind": "TrafficPolicy",
+            "namespace": "demo",
+            "name": "tp-oauth2"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/73",
+      "subject": "L0/C0/N0/RC/V11",
+      "assertion": {
+        "kind": "listenerSource",
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V11",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/74",
+      "subject": "L0/C0/N0/RC/V11",
+      "assertion": {
+        "kind": "hostSource",
+        "hostname": "rbac.example.com"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V11",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/75",
+      "subject": "L0/C0/N0/RC/V11/R0",
+      "assertion": {
+        "kind": "routeSource",
+        "route": {
+          "group": "gateway.networking.k8s.io",
+          "kind": "HTTPRoute",
+          "namespace": "demo",
+          "name": "route-rbac"
+        },
+        "ruleIndex": 0,
+        "matchIndex": 0,
+        "exhaustive": true
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V11/R0",
+          "field": "metadata.filter_metadata.dev.kgateway.route_source",
+          "object": {
+            "group": "gateway.networking.k8s.io",
+            "kind": "HTTPRoute",
+            "namespace": "demo",
+            "name": "route-rbac"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/76",
+      "subject": "L0/C0/N0/RC/V11/R0",
+      "assertion": {
+        "kind": "backendSource",
+        "backend": {
+          "kind": "Service",
+          "namespace": "demo",
+          "name": "echo"
+        },
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/RC/V11/R0",
+          "field": "cluster",
+          "object": {
+            "kind": "Service",
+            "namespace": "demo",
+            "name": "echo"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/77",
+      "ref": "policy/13",
+      "subject": "L0/C0/N0/RC/V11/R0",
+      "assertion": {
+        "kind": "policyRecord",
+        "policy": {
+          "group": "gateway.kgateway.dev",
+          "kind": "TrafficPolicy",
+          "namespace": "demo",
+          "name": "tp-rbac"
+        },
+        "field": "rbac",
+        "level": "route"
+      },
+      "certainty": "exact",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V11/R0",
+          "field": "metadata.filter_metadata.merge.TrafficPolicy.gateway.kgateway.dev",
+          "object": {
+            "group": "gateway.kgateway.dev",
+            "kind": "TrafficPolicy",
+            "namespace": "demo",
+            "name": "tp-rbac"
+          }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/0",
+      "subject": "RD0",
+      "assertion": {
+        "kind": "listenerSource",
+        "port": 8080
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "name",
+          "subject": "RD0",
+          "field": "name"
+        }
+      ],
+      "module": "kgateway"
+    }
+  ],
+  "warnings": []
+}

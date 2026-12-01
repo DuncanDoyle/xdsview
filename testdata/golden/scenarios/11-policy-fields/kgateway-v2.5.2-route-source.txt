@@ -1,0 +1,134 @@
+listener~8080 [::]:8080 · active · port 8080 (inferred)
+├─ vhost listener~8080~acl_example_com [acl.example.com] · port 8080 (inferred)
+│  └─ route / (prefix) · HTTPRoute demo/route-acl · rule 0 · match 0
+│     filters (request order):
+│       1 dynamic_modules/http-acl   enabled by route
+│       2 envoy.filters.http.rbac    on
+│       3 envoy.filters.http.router  on
+│     not run: global_disable/jwt (off), envoy.filters.http.fault (off), envoy.filters.http.compressor.brotli (off), envoy.filters.http.decompressor (off), envoy.filters.http.compressor (off), envoy.filters.http.oauth2/demo/oauth2-test (off), envoy.filters.http.api_key_auth (off), envoy.filters.http.basic_auth (off), jwt/demo/jwt-test (off), envoy.filters.http.buffer (off), envoy.filters.http.csrf (off)
+│     policies: TrafficPolicy demo/tp-acl (httpACL)
+│     backend: kube_demo_echo_8080
+├─ vhost listener~8080~apikey_example_com [apikey.example.com] · port 8080 (inferred)
+│  └─ route / (prefix) · HTTPRoute demo/route-apikey · rule 0 · match 0
+│     filters (request order):
+│       1 envoy.filters.http.api_key_auth  enabled by route
+│       2 envoy.filters.http.rbac          on
+│       3 envoy.filters.http.router        on
+│     not run: global_disable/jwt (off), envoy.filters.http.fault (off), dynamic_modules/http-acl (off), envoy.filters.http.compressor.brotli (off), envoy.filters.http.decompressor (off), envoy.filters.http.compressor (off), envoy.filters.http.oauth2/demo/oauth2-test (off), envoy.filters.http.basic_auth (off), jwt/demo/jwt-test (off), envoy.filters.http.buffer (off), envoy.filters.http.csrf (off)
+│     policies: TrafficPolicy demo/tp-apikey (apiKeyAuth)
+│     backend: kube_demo_echo_8080
+├─ vhost listener~8080~basic_example_com [basic.example.com] · port 8080 (inferred)
+│  └─ route / (prefix) · HTTPRoute demo/route-basic · rule 0 · match 0
+│     filters (request order):
+│       1 envoy.filters.http.basic_auth  enabled by route
+│       2 envoy.filters.http.rbac        on
+│       3 envoy.filters.http.router      on
+│     not run: global_disable/jwt (off), envoy.filters.http.fault (off), dynamic_modules/http-acl (off), envoy.filters.http.compressor.brotli (off), envoy.filters.http.decompressor (off), envoy.filters.http.compressor (off), envoy.filters.http.oauth2/demo/oauth2-test (off), envoy.filters.http.api_key_auth (off), jwt/demo/jwt-test (off), envoy.filters.http.buffer (off), envoy.filters.http.csrf (off)
+│     policies: TrafficPolicy demo/tp-basic (basicAuth)
+│     backend: kube_demo_echo_8080
+├─ vhost listener~8080~buffer_example_com [buffer.example.com] · port 8080 (inferred)
+│  └─ route / (prefix) · HTTPRoute demo/route-buffer · rule 0 · match 0
+│     filters (request order):
+│       1 envoy.filters.http.rbac    on
+│       2 envoy.filters.http.buffer  enabled by route
+│       3 envoy.filters.http.router  on
+│     not run: global_disable/jwt (off), envoy.filters.http.fault (off), dynamic_modules/http-acl (off), envoy.filters.http.compressor.brotli (off), envoy.filters.http.decompressor (off), envoy.filters.http.compressor (off), envoy.filters.http.oauth2/demo/oauth2-test (off), envoy.filters.http.api_key_auth (off), envoy.filters.http.basic_auth (off), jwt/demo/jwt-test (off), envoy.filters.http.csrf (off)
+│     policies: TrafficPolicy demo/tp-buffer (buffer)
+│     backend: kube_demo_echo_8080
+├─ vhost listener~8080~compression-multi_example_com [compression-multi.example.com] · port 8080 (inferred)
+│  └─ route / (prefix) · HTTPRoute demo/route-compression-multi · rule 0 · match 0
+│     filters (request order):
+│       1 envoy.filters.http.compressor.brotli  enabled by route
+│       2 envoy.filters.http.compressor         enabled by route
+│       3 envoy.filters.http.rbac               on
+│       4 envoy.filters.http.router             on
+│     not run: global_disable/jwt (off), envoy.filters.http.fault (off), dynamic_modules/http-acl (off), envoy.filters.http.decompressor (off), envoy.filters.http.oauth2/demo/oauth2-test (off), envoy.filters.http.api_key_auth (off), envoy.filters.http.basic_auth (off), jwt/demo/jwt-test (off), envoy.filters.http.buffer (off), envoy.filters.http.csrf (off)
+│     policies: TrafficPolicy demo/tp-compression-multi (compression)
+│     backend: kube_demo_echo_8080
+├─ vhost listener~8080~compression_example_com [compression.example.com] · port 8080 (inferred)
+│  └─ route / (prefix) · HTTPRoute demo/route-compression · rule 0 · match 0
+│     filters (request order):
+│       1 envoy.filters.http.decompressor  enabled by route
+│       2 envoy.filters.http.compressor    enabled by route
+│       3 envoy.filters.http.rbac          on
+│       4 envoy.filters.http.router        on
+│     not run: global_disable/jwt (off), envoy.filters.http.fault (off), dynamic_modules/http-acl (off), envoy.filters.http.compressor.brotli (off), envoy.filters.http.oauth2/demo/oauth2-test (off), envoy.filters.http.api_key_auth (off), envoy.filters.http.basic_auth (off), jwt/demo/jwt-test (off), envoy.filters.http.buffer (off), envoy.filters.http.csrf (off)
+│     policies: TrafficPolicy demo/tp-compression (compression), TrafficPolicy demo/tp-compression (decompression)
+│     backend: kube_demo_echo_8080
+├─ vhost listener~8080~csrf_example_com [csrf.example.com] · port 8080 (inferred)
+│  └─ route / (prefix) · HTTPRoute demo/route-csrf · rule 0 · match 0
+│     filters (request order):
+│       1 envoy.filters.http.rbac    on
+│       2 envoy.filters.http.csrf    enabled by route
+│       3 envoy.filters.http.router  on
+│     not run: global_disable/jwt (off), envoy.filters.http.fault (off), dynamic_modules/http-acl (off), envoy.filters.http.compressor.brotli (off), envoy.filters.http.decompressor (off), envoy.filters.http.compressor (off), envoy.filters.http.oauth2/demo/oauth2-test (off), envoy.filters.http.api_key_auth (off), envoy.filters.http.basic_auth (off), jwt/demo/jwt-test (off), envoy.filters.http.buffer (off)
+│     policies: TrafficPolicy demo/tp-csrf (csrf)
+│     backend: kube_demo_echo_8080
+├─ vhost listener~8080~fault_example_com [fault.example.com] · port 8080 (inferred)
+│  └─ route / (prefix) · HTTPRoute demo/route-fault · rule 0 · match 0
+│     filters (request order):
+│       1 envoy.filters.http.fault   enabled by route
+│       2 envoy.filters.http.rbac    on
+│       3 envoy.filters.http.router  on
+│     not run: global_disable/jwt (off), dynamic_modules/http-acl (off), envoy.filters.http.compressor.brotli (off), envoy.filters.http.decompressor (off), envoy.filters.http.compressor (off), envoy.filters.http.oauth2/demo/oauth2-test (off), envoy.filters.http.api_key_auth (off), envoy.filters.http.basic_auth (off), jwt/demo/jwt-test (off), envoy.filters.http.buffer (off), envoy.filters.http.csrf (off)
+│     policies: TrafficPolicy demo/tp-fault (faultInjection)
+│     backend: kube_demo_echo_8080
+├─ vhost listener~8080~jwt-off_example_com [jwt-off.example.com] · port 8080 (inferred)
+│  └─ route / (prefix) · HTTPRoute demo/route-jwt-off · rule 0 · match 0
+│     filters (request order):
+│       1 global_disable/jwt         enabled by route
+│       2 envoy.filters.http.rbac    on
+│       3 envoy.filters.http.router  on
+│     not run: envoy.filters.http.fault (off), dynamic_modules/http-acl (off), envoy.filters.http.compressor.brotli (off), envoy.filters.http.decompressor (off), envoy.filters.http.compressor (off), envoy.filters.http.oauth2/demo/oauth2-test (off), envoy.filters.http.api_key_auth (off), envoy.filters.http.basic_auth (off), jwt/demo/jwt-test (off), envoy.filters.http.buffer (off), envoy.filters.http.csrf (off)
+│     policies: TrafficPolicy demo/tp-jwt-off (jwt)
+│     backend: kube_demo_echo_8080
+├─ vhost listener~8080~jwt_example_com [jwt.example.com] · port 8080 (inferred)
+│  └─ route / (prefix) · HTTPRoute demo/route-jwt · rule 0 · match 0
+│     filters (request order):
+│       1 jwt/demo/jwt-test          enabled by route · GatewayExtension demo/jwt-test (inferred)
+│       2 envoy.filters.http.rbac    on
+│       3 envoy.filters.http.router  on
+│     not run: global_disable/jwt (off), envoy.filters.http.fault (off), dynamic_modules/http-acl (off), envoy.filters.http.compressor.brotli (off), envoy.filters.http.decompressor (off), envoy.filters.http.compressor (off), envoy.filters.http.oauth2/demo/oauth2-test (off), envoy.filters.http.api_key_auth (off), envoy.filters.http.basic_auth (off), envoy.filters.http.buffer (off), envoy.filters.http.csrf (off)
+│     policies: TrafficPolicy demo/tp-jwt (jwt)
+│     backend: kube_demo_echo_8080
+├─ vhost listener~8080~oauth2_example_com [oauth2.example.com] · port 8080 (inferred)
+│  └─ route / (prefix) · HTTPRoute demo/route-oauth2 · rule 0 · match 0
+│     filters (request order):
+│       1 envoy.filters.http.oauth2/demo/oauth2-test  enabled by route
+│       2 envoy.filters.http.rbac                     on
+│       3 envoy.filters.http.router                   on
+│     not run: global_disable/jwt (off), envoy.filters.http.fault (off), dynamic_modules/http-acl (off), envoy.filters.http.compressor.brotli (off), envoy.filters.http.decompressor (off), envoy.filters.http.compressor (off), envoy.filters.http.api_key_auth (off), envoy.filters.http.basic_auth (off), jwt/demo/jwt-test (off), envoy.filters.http.buffer (off), envoy.filters.http.csrf (off)
+│     policies: TrafficPolicy demo/tp-oauth2 (oidc)
+│     backend: kube_demo_echo_8080
+└─ vhost listener~8080~rbac_example_com [rbac.example.com] · port 8080 (inferred)
+   └─ route / (prefix) · HTTPRoute demo/route-rbac · rule 0 · match 0
+      filters (request order):
+        1 envoy.filters.http.rbac    on · configured by route
+        2 envoy.filters.http.router  on
+      not run: global_disable/jwt (off), envoy.filters.http.fault (off), dynamic_modules/http-acl (off), envoy.filters.http.compressor.brotli (off), envoy.filters.http.decompressor (off), envoy.filters.http.compressor (off), envoy.filters.http.oauth2/demo/oauth2-test (off), envoy.filters.http.api_key_auth (off), envoy.filters.http.basic_auth (off), jwt/demo/jwt-test (off), envoy.filters.http.buffer (off), envoy.filters.http.csrf (off)
+      policies: TrafficPolicy demo/tp-rbac (rbac)
+      backend: kube_demo_echo_8080
+readiness_listener [::]:8082 · active · static
+└─ vhost local_service [*]
+   └─ route /ready (exact) + header(:method=GET)
+      filters (request order):
+        1 envoy.filters.http.health_check  on
+        2 envoy.filters.http.router        on
+      backend: admin_port_cluster
+prometheus_listener [::]:9091 · active · static
+└─ vhost prometheus_host [*]
+   ├─ route /ready (exact) + header(:method=GET)
+   │  filters (request order):
+   │    1 envoy.filters.http.router  on
+   │  backend: admin_port_cluster
+   ├─ route /metrics (prefix) + header(:method=GET)
+   │  filters (request order):
+   │    1 envoy.filters.http.router  on
+   │  rewrite prefix: /stats/prometheus?usedonly
+   │  backend: admin_port_cluster
+   └─ route /stats (prefix) + header(:method=GET)
+      filters (request order):
+        1 envoy.filters.http.router  on
+      rewrite prefix: /stats
+      backend: admin_port_cluster
+ignored dump sections: BootstrapConfigDump, ClustersConfigDump, ScopedRoutesConfigDump, SecretsConfigDump

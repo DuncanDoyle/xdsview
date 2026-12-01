@@ -266,8 +266,23 @@ func TestNames(t *testing.T) {
 }
 
 // policyFieldExclusions are merge fields the table leaves out on purpose,
-// with the reason. None today.
-var policyFieldExclusions = map[string]string{}
+// with the reason. Scenario 11's fields wait for the Phase 12 mapping (#30);
+// the entries go when the table gains them.
+var policyFieldExclusions = map[string]string{
+	"apiKeyAuth":     phase12,
+	"basicAuth":      phase12,
+	"buffer":         phase12,
+	"compression":    phase12,
+	"csrf":           phase12,
+	"decompression":  phase12,
+	"faultInjection": phase12,
+	"httpACL":        phase12,
+	"jwt":            phase12,
+	"oidc":           phase12,
+	"rbac":           phase12,
+}
+
+const phase12 = "recorded in scenario 11; mapped in Phase 12 (#30)"
 
 // TestPolicyTable_CoversCorpus (R14, #30): every merge field in the corpus
 // and fixtures is in the policy field table or a recorded exclusion, and the

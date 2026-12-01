@@ -1,0 +1,353 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: echo
+  namespace: demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: echo}
+  template:
+    metadata:
+      labels: {app: echo}
+    spec:
+      containers:
+        - name: echo
+          image: hashicorp/http-echo:1.0
+          args: ["-text=hello", "-listen=:8080"]
+          ports: [{containerPort: 8080}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: echo
+  namespace: demo
+spec:
+  selector: {app: echo}
+  ports: [{name: http, port: 8080, targetPort: 8080}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: gw
+  namespace: demo
+spec:
+  gatewayClassName: kgateway
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 8080
+      allowedRoutes: {namespaces: {from: Same}}
+---
+# One HTTPRoute per field, so each route carries one policy.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: route-jwt
+  namespace: demo
+spec:
+  parentRefs: [{name: gw}]
+  hostnames: ["jwt.example.com"]
+  rules:
+    - backendRefs: [{name: echo, port: 8080}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: route-jwt-off
+  namespace: demo
+spec:
+  parentRefs: [{name: gw}]
+  hostnames: ["jwt-off.example.com"]
+  rules:
+    - backendRefs: [{name: echo, port: 8080}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: route-compression
+  namespace: demo
+spec:
+  parentRefs: [{name: gw}]
+  hostnames: ["compression.example.com"]
+  rules:
+    - backendRefs: [{name: echo, port: 8080}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: route-compression-multi
+  namespace: demo
+spec:
+  parentRefs: [{name: gw}]
+  hostnames: ["compression-multi.example.com"]
+  rules:
+    - backendRefs: [{name: echo, port: 8080}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: route-oauth2
+  namespace: demo
+spec:
+  parentRefs: [{name: gw}]
+  hostnames: ["oauth2.example.com"]
+  rules:
+    - backendRefs: [{name: echo, port: 8080}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: route-csrf
+  namespace: demo
+spec:
+  parentRefs: [{name: gw}]
+  hostnames: ["csrf.example.com"]
+  rules:
+    - backendRefs: [{name: echo, port: 8080}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: route-buffer
+  namespace: demo
+spec:
+  parentRefs: [{name: gw}]
+  hostnames: ["buffer.example.com"]
+  rules:
+    - backendRefs: [{name: echo, port: 8080}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: route-rbac
+  namespace: demo
+spec:
+  parentRefs: [{name: gw}]
+  hostnames: ["rbac.example.com"]
+  rules:
+    - backendRefs: [{name: echo, port: 8080}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: route-apikey
+  namespace: demo
+spec:
+  parentRefs: [{name: gw}]
+  hostnames: ["apikey.example.com"]
+  rules:
+    - backendRefs: [{name: echo, port: 8080}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: route-basic
+  namespace: demo
+spec:
+  parentRefs: [{name: gw}]
+  hostnames: ["basic.example.com"]
+  rules:
+    - backendRefs: [{name: echo, port: 8080}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: route-fault
+  namespace: demo
+spec:
+  parentRefs: [{name: gw}]
+  hostnames: ["fault.example.com"]
+  rules:
+    - backendRefs: [{name: echo, port: 8080}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: route-acl
+  namespace: demo
+spec:
+  parentRefs: [{name: gw}]
+  hostnames: ["acl.example.com"]
+  rules:
+    - backendRefs: [{name: echo, port: 8080}]
+---
+# Test-only material: a public JWKS from a throwaway key, a dummy client secret and API key.
+apiVersion: gateway.kgateway.dev/v1alpha1
+kind: GatewayExtension
+metadata:
+  name: jwt-test
+  namespace: demo
+spec:
+  jwt:
+    providers:
+      - name: test
+        issuer: https://issuer.example.com
+        audiences: ["demo"]
+        jwks:
+          local:
+            inline: '{"keys":[{"kty":"RSA","kid":"test","alg":"RS256","use":"sig","e":"AQAB","n":"ob2U5fM5_XU2OJP2z-kf5YKj2YjAwLn1p1VjeHQno95t6VnqqAtL2pwrjq5VbtTnmfvk8AJAUV5SQAW5Rd0AhuBcj_ir6BqX0SPhtV-XaH93GE0b4rxbf6RLzvqwfxSKXcDLVYvuxi3xEdR148ct29DQEuCh4mucB554D_ZD6ayUYWahIgKO7P05kBHNloRXl0L75MbdPzWn9q8eRzMwfMgBegT7zUvfA90KJuJXu4fFaDA5Nrw6HNdE5l5fsXXemr4rgCtnYJ54-8WEAGTWY-wlFvElEX_JyCt8Drl4ZTK52WZdUGm1ajsFbpLjwV1kNHf3VrT7VSjfGE-4ksoAjQ"}]}'
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: oauth2-client
+  namespace: demo
+stringData:
+  client-secret: test-only
+---
+apiVersion: gateway.kgateway.dev/v1alpha1
+kind: GatewayExtension
+metadata:
+  name: oauth2-test
+  namespace: demo
+spec:
+  oauth2:
+    backendRef: {name: echo, port: 8080}
+    authorizationEndpoint: https://idp.example.com/authorize
+    tokenEndpoint: https://idp.example.com/token
+    redirectURI: https://oauth2.example.com/callback
+    credentials:
+      clientID: demo
+      clientSecretRef: {name: oauth2-client}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: api-keys
+  namespace: demo
+stringData:
+  client1: test-only
+---
+apiVersion: gateway.kgateway.dev/v1alpha1
+kind: TrafficPolicy
+metadata:
+  name: tp-jwt
+  namespace: demo
+spec:
+  targetRefs: [{group: gateway.networking.k8s.io, kind: HTTPRoute, name: route-jwt}]
+  jwtAuth:
+    extensionRef: {name: jwt-test}
+---
+apiVersion: gateway.kgateway.dev/v1alpha1
+kind: TrafficPolicy
+metadata:
+  name: tp-jwt-off
+  namespace: demo
+spec:
+  targetRefs: [{group: gateway.networking.k8s.io, kind: HTTPRoute, name: route-jwt-off}]
+  jwtAuth:
+    disable: {}
+---
+apiVersion: gateway.kgateway.dev/v1alpha1
+kind: TrafficPolicy
+metadata:
+  name: tp-compression
+  namespace: demo
+spec:
+  targetRefs: [{group: gateway.networking.k8s.io, kind: HTTPRoute, name: route-compression}]
+  compression:
+    responseCompression: {libraries: [Gzip]}
+    requestDecompression: {libraries: [Gzip]}
+---
+# Two codecs: one compressor filter per codec.
+apiVersion: gateway.kgateway.dev/v1alpha1
+kind: TrafficPolicy
+metadata:
+  name: tp-compression-multi
+  namespace: demo
+spec:
+  targetRefs: [{group: gateway.networking.k8s.io, kind: HTTPRoute, name: route-compression-multi}]
+  compression:
+    responseCompression: {libraries: [Brotli, Gzip]}
+---
+apiVersion: gateway.kgateway.dev/v1alpha1
+kind: TrafficPolicy
+metadata:
+  name: tp-oauth2
+  namespace: demo
+spec:
+  targetRefs: [{group: gateway.networking.k8s.io, kind: HTTPRoute, name: route-oauth2}]
+  oauth2:
+    extensionRef: {name: oauth2-test}
+---
+apiVersion: gateway.kgateway.dev/v1alpha1
+kind: TrafficPolicy
+metadata:
+  name: tp-csrf
+  namespace: demo
+spec:
+  targetRefs: [{group: gateway.networking.k8s.io, kind: HTTPRoute, name: route-csrf}]
+  csrf:
+    percentageEnabled: 100
+    additionalOrigins: [{exact: "https://app.example.com"}]
+---
+apiVersion: gateway.kgateway.dev/v1alpha1
+kind: TrafficPolicy
+metadata:
+  name: tp-buffer
+  namespace: demo
+spec:
+  targetRefs: [{group: gateway.networking.k8s.io, kind: HTTPRoute, name: route-buffer}]
+  buffer:
+    maxRequestSize: 1Mi
+---
+apiVersion: gateway.kgateway.dev/v1alpha1
+kind: TrafficPolicy
+metadata:
+  name: tp-rbac
+  namespace: demo
+spec:
+  targetRefs: [{group: gateway.networking.k8s.io, kind: HTTPRoute, name: route-rbac}]
+  rbac:
+    action: Allow
+    policy:
+      matchExpressions: ["request.headers['x-team'] == 'a'"]
+---
+apiVersion: gateway.kgateway.dev/v1alpha1
+kind: TrafficPolicy
+metadata:
+  name: tp-apikey
+  namespace: demo
+spec:
+  targetRefs: [{group: gateway.networking.k8s.io, kind: HTTPRoute, name: route-apikey}]
+  apiKeyAuth:
+    secretRef: {name: api-keys}
+    keySources: [{header: x-api-key}]
+---
+apiVersion: gateway.kgateway.dev/v1alpha1
+kind: TrafficPolicy
+metadata:
+  name: tp-basic
+  namespace: demo
+spec:
+  targetRefs: [{group: gateway.networking.k8s.io, kind: HTTPRoute, name: route-basic}]
+  basicAuth:
+    users: ["test:{SHA}qUqP5cyxm6YcTAhz05Hph5gvu9M="]
+---
+apiVersion: gateway.kgateway.dev/v1alpha1
+kind: TrafficPolicy
+metadata:
+  name: tp-fault
+  namespace: demo
+spec:
+  targetRefs: [{group: gateway.networking.k8s.io, kind: HTTPRoute, name: route-fault}]
+  faultInjection:
+    abort: {httpStatus: 503, percentage: 1}
+---
+apiVersion: gateway.kgateway.dev/v1alpha1
+kind: TrafficPolicy
+metadata:
+  name: tp-acl
+  namespace: demo
+spec:
+  targetRefs: [{group: gateway.networking.k8s.io, kind: HTTPRoute, name: route-acl}]
+  acl:
+    defaultAction: allow
+    rules:
+      - {name: block-internal, action: deny, cidrs: ["10.0.0.0/8"]}

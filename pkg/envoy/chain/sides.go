@@ -33,6 +33,7 @@ var sides = map[string][2]model.Tri{
 	// The per-route type also selects this factory (envoy/server/filter_config.h:291).
 	"envoy.extensions.filters.http.header_mutation.v3.HeaderMutationPerRoute": both,    // header_mutation/config.cc:21
 	"envoy.extensions.filters.http.compressor.v3.Compressor":                  both,    // compressor/config.cc:39
+	"envoy.extensions.filters.http.decompressor.v3.Decompressor":              both,    // decompressor/config.cc:35
 	"envoy.extensions.filters.http.oauth2.v3.OAuth2":                          both,    // oauth2/config.cc:152
 	"envoy.extensions.filters.http.basic_auth.v3.BasicAuth":                   decoder, // basic_auth/config.cc:80
 	"envoy.extensions.filters.http.api_key_auth.v3.ApiKeyAuth":                decoder, // api_key_auth/config.cc:21
