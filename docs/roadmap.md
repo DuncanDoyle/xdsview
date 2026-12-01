@@ -1,6 +1,6 @@
 # xdsview — Roadmap
 
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-01
 Program: [kgateway-tooling `program.md`](https://github.com/DuncanDoyle/kgateway-tooling/blob/main/program.md)
 
 ## Goal
@@ -134,6 +134,15 @@ One contract break, then core correctness (D-020).
 - `Options.ListenersOnly`: listeners and filter chains only, no HCM, route or ECDS parsing; the snapshot says so.
 - `Coverage.Listeners`: the listener section used.
 - Minor `v0.8.0`.
+
+### Phase 11 — Recorded Standalone-Envoy Dumps (A8)
+**Status:** Design r2 (Codex design review triaged), waiting on the owner.
+**Docs:** `docs/phases/phase-11/`
+**Item:** A8 (Phase 9 advisory): neutral core paths tested only on hand-built dumps
+
+- Record static bootstrap, TCP proxy, default chain, ECDS (HTTP and network) and router upstream filter cases from a stock Envoy, no control plane, on the Envoy versions the kgateway recordings run.
+- Tests run on the recordings; a hand-built dump stays only for input Envoy cannot produce.
+- Defects the recordings show (the spike found two in ECDS handling) go to a stabilization sub-phase the owner approves.
 
 ### Standing — Support a new kgateway minor or Envoy release
 **Starts:** when the program or a consumer moves to a new kgateway minor or Envoy release (program P-012).

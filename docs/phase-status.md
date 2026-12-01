@@ -1,27 +1,29 @@
 # Phase status
 
 ## Phase
-Phase: 10 — Listeners-only parse (#33, E16)
-Base: 1b88377e4bee5e86e2e7f6c022dbeac7057ac2af
+Phase: 11 — Recorded standalone-Envoy dumps (A8)
+Base: ceaba59981acd6a56db6a161e2b4695cbb0f1dd8
 Author: anthropic (claude-opus-5-5)
 Advisory: none
-Docs: docs/phases/phase-10/
-Status: complete, `v0.8.0`.
+Docs: docs/phases/phase-11/
+Status: design r2 after the Codex design review; waiting on the owner.
 
 ### Queue
-- [x] Q1 Design + plan Codex review, triage — reviews/design-codex.md: 1 P1, 5 P2, 1 P3, all accepted; design r2
-- [x] Q2 Owner approves design (2026-11-30)
-- [x] Q3 Implement (plan steps 1–5): tests first; goldens gain only `coverage.listeners`; benchmark 170 KB dump: full 0.82 ms, 2440 allocs; listeners-only 0.51 ms, 126 allocs
-- [x] Q4 Codex phase review, triage — r1 `reviews/phase-codex.md`: 1 P1, 5 P2, 2 P3, all accepted and fixed (`a5a14fe`); r2 `reviews/phase-r2-codex.md`: 1 P1, 3 P2, all accepted and fixed; r3 `reviews/phase-r3-codex.md`: 2 P3, both accepted; no P1 or P2
-- [x] Q5 Owner said go (2026-11-30): merged and pushed `ca6ad4c`, tagged `v0.8.0`; program session told; #33 closed; notice kgwctl#20
+- [x] Q0 Feasibility spike: stock Envoy 1.38.7 and 1.39.6 with file-based LDS and ECDS; findings F1–F5 in design §5
+- [x] Q1 Design + plan Codex review, triage — reviews/design-codex.md: 1 P1, 4 P2, 1 P3, all accepted; design r2
+- [ ] Q2 Owner approves design ← CURRENT
+- [ ] Q3 Plan steps 1–4: script, six cases on both versions, tests on recordings, hand-built dumps trimmed
+- [ ] Q4 Codex phase review, triage
+- [ ] Q5 (P3 correctness) F1: HTTP ECDS filters unresolved (fail-closed) when a non-HCM network ECDS subscription exists — src: design §5; sub-phase 11.1 if the owner approves
+- [ ] Q6 (P3 correctness) F2: row text says "no ECDS config in this dump" for an ambiguous one — src: design §5; sub-phase 11.1 if the owner approves
 
 ### Exit gates
-- [x] tests/vet pass (observed, 2026-11-30)
-- [x] all queue items done or deferred
+- [ ] tests/vet pass (observed)
+- [ ] all queue items done or deferred
 - [x] design+plan cross-model review + triage: reviews/design-codex.md
-- [x] phase cross-model review + triage: reviews/phase-codex.md, phase-r2-codex.md, phase-r3-codex.md
-- [x] decisions.md / design / plan in sync with code (D-024; design §3.3 as built)
-- [x] phase-10-complete.md written, roadmap updated, #33 closed
+- [ ] phase cross-model review + triage: reviews/phase-codex.md
+- [ ] decisions.md / design / plan in sync with code
+- [ ] phase-11-complete.md written, roadmap updated, tracked items closed
 
 ## Sub-phase
 none
@@ -29,17 +31,16 @@ none
 ## Program
 Program file: https://github.com/DuncanDoyle/kgateway-tooling/blob/main/program.md
 Waiting on: nothing.
-Consumers: E16 (this phase): kgwctl Phase 4c.3. E15 (`v0.7.3`): kgwctl `proxy routes`, kgwctl Phase 6 via E7, Snellius Phase 12. E6, E11, E13 available.
+Consumers: none for this phase (test data; a fix in 11.1 would be a patch). E16 (`v0.8.0`): kgwctl Phase 4c.3. E15 (`v0.7.3`): kgwctl `proxy routes`, kgwctl Phase 6 via E7, Snellius Phase 12. E6, E11, E13 available.
 
 ## Carry-over (for later phases)
 - A4 (cross-module filter links) and E4 (sealed assertion kinds): owner decides, tracked in the program.
-- A8: record the neutral fixtures a standalone Envoy can produce; owner decides.
-- kgateway#15067 comment (metadata cost, stale-collision case): owner decides.
 - #26 (P2) kube source: cancellation through an API-server proxy, not a requirement (owner, 2026-11-05).
 - #30: the remaining kgateway policy fields.
 - Phase 7 deferred (D-011): resumes only on a named convergence question from the program.
 
 ## Notes
+- 2026-12-01: owner asked for A8 as its own work ("in whatever shape or form you think is needed"). Phase 11, branch `duncandoyle/plainEnvoy`. The kgateway#15067 carry-over line is removed: the comment with the cost and stale-collision data was posted on 2026-11-26.
 - 2026-11-30: owner said go: merged to `main` (`ca6ad4c`, fast-forward), pushed, tagged `v0.8.0`. No CI workflows in the repo. Program session asked to update E16. After the owner reloaded the gh token: #33 closed, notice kgwctl#20.
 - 2026-11-30: owner approved design r2. Implemented; the provenance gap keys on a partial listener section, so a skipped HCM also counts (design §3.3, as built).
 - 2026-11-30: owner said start Phase 10 (#33, E16), branch `duncandoyle/listenersOnly`. Owner agreed: entry warnings carry no section index; `Coverage.Listeners` scopes them (comment on #33).
