@@ -43,7 +43,7 @@ new features, architecture changes, new dependencies
 ### Queue
 - [x] S1 Tests first: `TestECDS_MixedCategories` (both recordings), four `TestECDS_SubscriptionKey` network cases, `TestText_ECDSAmbiguous`; the F1 and F2 tests failed before the fix
 - [x] S2 F1: `bodySubscriptions` counts network filters from ECDS as `ecds_filter_network`, and one that allows an HCM (bare or wrapped) keeps the map unknown. F2: a row with an `ecds-ambiguous` warning says its config is in the dump but not known to be its. Goldens: only `ecds-mixed` changes
-- [ ] S3 Codex sub-phase review, triage ← CURRENT
+- [ ] S3 Codex sub-phase review, triage — r1 `reviews/11.1-codex.md`: 2 P1, 1 P3; #1 and #2a fixed, #2b deferred to the owner, #3 partly ← CURRENT
 - [ ] S4 Close: phase-11.1-complete.md, then Phase 11 close
 
 ## Program
@@ -52,6 +52,7 @@ Waiting on: nothing.
 Consumers: none for this phase (test data; a fix in 11.1 would be a patch). E16 (`v0.8.0`): kgwctl Phase 4c.3. E15 (`v0.7.3`): kgwctl `proxy routes`, kgwctl Phase 6 via E7, Snellius Phase 12. E6, E11, E13 available.
 
 ## Carry-over (for later phases)
+- ECDS join during a filter-chain drain (11.1 review #2b): a filter chain draining after an in-place update isn't in the dump, so its ECDS subscription can own the only entry the section map attaches. Pre-existing since Phase 9; one drain window. Owner decides: accept as a documented limit, or stop resolving section-mapped ECDS configs.
 - A4 (cross-module filter links) and E4 (sealed assertion kinds): owner decides, tracked in the program.
 - #26 (P2) kube source: cancellation through an API-server proxy, not a requirement (owner, 2026-11-05).
 - #30: the remaining kgateway policy fields.

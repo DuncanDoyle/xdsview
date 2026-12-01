@@ -323,6 +323,21 @@ func ecdsSection(names ...string) string {
 	return `{"@type": "type.googleapis.com/envoy.admin.v3.EcdsConfigDump", "ecds_filters": [` + strings.Join(entries, ",") + `]}`
 }
 
+// ecdsEntryJSON is one Lua EcdsConfigDump entry named name.
+func ecdsEntryJSON(name string) string {
+	return `{"ecds_filter": {"name": "` + name + `", "typed_config": {"@type": "` + luaType + `"}}}`
+}
+
+// compositeDiscovery is filter "c" from ECDS, and compositeEntry its entry: a
+// matcher-wrapped Composite whose action takes config "x" from another source.
+const (
+	compositeDiscovery = `{"name": "c", "config_discovery": {"config_source": {"ads": {}}, "type_urls": ["type.googleapis.com/envoy.extensions.common.matching.v3.ExtensionWithMatcher"]}}`
+	compositeEntry     = `{"ecds_filter": {"name": "c", "typed_config": {"@type": "type.googleapis.com/envoy.extensions.common.matching.v3.ExtensionWithMatcher",
+ "extension_config": {"name": "composite", "typed_config": {"@type": "type.googleapis.com/envoy.extensions.filters.http.composite.v3.Composite"}},
+ "xds_matcher": {"on_no_match": {"action": {"name": "a", "typed_config": {"@type": "type.googleapis.com/envoy.extensions.filters.http.composite.v3.ExecuteFilterAction",
+  "dynamic_config": {"name": "x", "config_discovery": {"config_source": {"api_config_source": {"api_type": "GRPC", "grpc_services": [{"envoy_grpc": {"cluster_name": "other"}}]}}, "type_urls": ["` + luaType + `"]}}}}}}}}}`
+)
+
 const (
 	rbacNetworkType = "type.googleapis.com/envoy.extensions.filters.network.rbac.v3.RBAC"
 	hcmType         = "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager"
@@ -388,6 +403,13 @@ func TestECDS_SubscriptionKey(t *testing.T) {
 			[]string{ecdsSection("x"), ecdsSection("n")}, map[slot]string{{0, -1}: ""}, 1},
 		{"a network filter may be a wrapped HCM", []string{networkECDSListener("a", "type.googleapis.com/envoy.extensions.common.matching.v3.ExtensionWithMatcher")},
 			[]string{ecdsSection("x"), ecdsSection("n")}, map[slot]string{{0, -1}: ""}, 1},
+		{"a network filter may be a drain-aware HCM", []string{networkECDSListener("a", "type.googleapis.com/envoy.extensions.filters.network.reverse_tunnel.v3.DrainAwareHttpConnectionManager")},
+			[]string{ecdsSection("x"), ecdsSection("n")}, map[slot]string{{0, -1}: ""}, 1},
+		// A Composite from ECDS subscribes to its dynamic actions' configs out of
+		// the listener's sight, so a same-named entry may be the action's.
+		{"an ECDS entry subscribes itself", []string{ecdsListener("a", "", ecdsDiscovery("x", ads)+","+compositeDiscovery+",", "")},
+			[]string{`{"@type": "type.googleapis.com/envoy.admin.v3.EcdsConfigDump", "ecds_filters": [` + ecdsEntryJSON("x") + `, ` + compositeEntry + `]}`},
+			map[slot]string{{0, -1}: ""}, 2}, // c is unresolved too: the map is unknown
 		{"a network filter, its entry in the http section", []string{networkECDSListener("a", rbacNetworkType)},
 			[]string{ecdsSection("n"), ecdsSection("x")}, map[slot]string{{0, -1}: ""}, 0},
 	}

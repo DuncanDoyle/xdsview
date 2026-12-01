@@ -399,6 +399,15 @@ func (p *parse) ecdsSubscriptions(listeners []listenerEntry[rawListener], static
 			known = false
 		}
 	}
+	// An ECDS config that subscribes itself (a Composite's dynamic action) does so
+	// out of the listeners' sight.
+	for _, s := range p.ecdsSections {
+		for _, e := range s {
+			if countDiscovery(e.config) > 0 {
+				known = false
+			}
+		}
+	}
 	cats := slices.Sorted(maps.Keys(p.subs))
 	// A lost listener entry or list may hold subscriptions, so the map would be a guess.
 	if !known || p.ecdsLost || p.listenersLost || len(cats) != len(p.ecdsSections) {
@@ -425,9 +434,9 @@ func (p *parse) bodySubscriptions(b rawListenerBody) (seen int, ok bool) {
 			if d := nf.ConfigDiscovery; d != nil {
 				seen++
 				p.subscribe(ecdsNetwork, nf.Name, d.ConfigSource)
-				// An HCM, bare or in a matcher wrapper, may come from it.
+				// An HCM may come from it: any HCM type (plain, drain-aware, …) or a matcher wrapper.
 				ok = ok && !slices.ContainsFunc(d.TypeURLs, func(u string) bool {
-					return typeName(u) == typeName(hcmType) || typeName(u) == typeName(matcherType)
+					return strings.Contains(typeName(u), "HttpConnectionManager") || typeName(u) == typeName(matcherType)
 				})
 				continue
 			}
