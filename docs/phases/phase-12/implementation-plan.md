@@ -1,7 +1,7 @@
 # Phase 12 — Remaining kgateway Policy Fields: implementation plan
 
 **Design:** [design.md](design.md) (r2)
-**Base:** `ceaba59`
+**Base:** `ceaba59`; rebased onto `066266e` (`v0.8.1`), so Phase 12's commits are `066266e..HEAD`
 **Branch:** `duncandoyle/policyFields`
 
 Already on the branch before the design gate (`e0db1fd`): scenario 11 (manifest, README, dump, server info), its goldens as the current code renders them, the sides entry for the decompressor, and temporary `policyFieldExclusions` for the eleven fields, so the corpus test stays green.

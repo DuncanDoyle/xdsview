@@ -138,4 +138,4 @@ The version is part of each link's evidence text (`module.go:290`), so 17 JSON g
 
 ## 7. Release
 
-Additive: more `FilterLink` claims, no API or contract change; the evidence text names `v2.5.2`. Patch or minor at the owner's choice; proposed minor `v0.9.0`, because the kgateway module's output changes for these fields. Notice to kgwctl and Snellius after release, per the program protocol.
+Additive: more `FilterLink` claims, no API or contract change; the evidence text names `v2.5.2`. Minor `v0.9.0`, because the kgateway module's output changes for these fields: owner said go (2026-12-01); the coordinating session merges and tags. Notice to kgwctl and Snellius after release, per the program protocol.

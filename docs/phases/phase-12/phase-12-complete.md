@@ -24,7 +24,7 @@ For #30:
 - `reviews/phase-r2-codex.md` — round 2, 4 findings (1 P1, 1 P2, 2 P3): 4 accepted and fixed
 - `reviews/phase-r3-codex.md` — round 3, 2 findings (1 P1, 1 P2): 2 accepted and fixed
 - `reviews/phase-r4-codex.md` — round 4 (the round 3 fix and the rebase): 2 P2 on record consistency, both fixed; no code regression; rebase kept Phase 11 intact
-- `reviews/phase-r5-codex.md` — round 5 (the round 4 doc fixes)
+- `reviews/phase-r5-codex.md` — round 5 (the round 4 doc fixes): 1 P2, 2 P3 on wording, all fixed; no P1; loop stopped
 
 ## Waivers
 none
@@ -45,7 +45,7 @@ none
 - R2 and R3 were amended in the fix rounds. A disable helper must have kgateway's shape: `set_metadata` with one entry writing `{"disable": true}` to `dev.kgateway.disable_<name>`. A module file decides over the module name, for `transformation` too.
 
 ## Notes for later phases
-- Rounds 2 and 3 found only hand-built helper shapes that kgateway never emits. The round 3 fix makes the matcher require kgateway's exact helper shape; round 4 confirmed it.
+- The code findings of rounds 2 and 3 were hand-built helper shapes that kgateway never emits; the rest were a transformation test gap and doc mismatches. The round 3 fix makes the matcher require kgateway's exact helper shape; round 4 confirmed it.
 - Rebased onto `066266e` (`v0.8.1`). The only conflict was `decisions.md`: D-025 stays Phase 11's, this phase's is D-026. No golden changed in the rebase.
 - The owner accepted the ECDS filter-chain drain gap (11.1 review #2b) as a documented limit (D-025); it left the carry-over.
 
