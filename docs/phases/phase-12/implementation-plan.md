@@ -1,30 +1,29 @@
 # Phase 12 — Remaining kgateway Policy Fields: implementation plan
 
-**Design:** [design.md](design.md) (r1)
+**Design:** [design.md](design.md) (r2)
 **Base:** `ceaba59`
 **Branch:** `duncandoyle/policyFields`
 
-Already on the branch, before the design gate: scenario 11 (manifest, README, dump, server info), its goldens as the current code renders them, the sides entry for the decompressor, and temporary `policyFieldExclusions` for the eleven fields so the corpus test stays green. Step 1 removes the exclusions.
+Already on the branch before the design gate (`e0db1fd`): scenario 11 (manifest, README, dump, server info), its goldens as the current code renders them, the sides entry for the decompressor, and temporary `policyFieldExclusions` for the eleven fields, so the corpus test stays green.
 
 ## Steps
 
-Tests first in each step; each new test fails before its code change.
+Tests first in each step; each new test fails before its code change. Each step removes the exclusions of the fields it maps.
 
-1. **Table and links (R1, R2, R7, R8).** Add the nine kind entries and `globalDisable["jwt"]` to `tables.go`; set `PolicyTableVersion` to `v2.5.2`; re-cite every entry at v2.5.2, including the two rate-limit file names. Remove the scenario-11 exclusions. Test: the scenario-11 link table (design §4.5), minus the two multi-slot and the name-checked cases.
-2. **Name-checked fields (R3, R4).** Generalise `runsRustformation` to a dynamic-module check taking instance name and `filter_name`; add the `httpACL` and `jwt` cases to `configures`. Tests: scenario-11 links for `route-acl` and `route-jwt`; the hand-built negatives.
-3. **Multi-slot fields (R6).** `multiSlot` set; `link` emits one claim per match for those fields. Tests: `route-compression-multi` gives two links; two ext_authz slots still give none.
+1. **Kind-only fields (R1, R7).** Add the nine kind entries to `tables.go`; set `PolicyTableVersion` to `v2.5.2`; re-cite every entry at v2.5.2, including the two rate-limit file names. Remove the exclusions for `compression`, `decompression`, `oidc`, `csrf`, `buffer`, `rbac`, `apiKeyAuth`, `basicAuth`, `faultInjection`. Test: the scenario-11 link table for those routes, `route-compression-multi` with no link and no warning (R6), `route-rbac`'s listener gap kept.
+2. **JWT (R2, R4).** `globalDisable["jwt"]`; the outer-slot name check in `configures`. Remove the `jwt` exclusion. Tests: `route-jwt`, `route-jwt-off`; the oauth2-JWT negative; the mixed-scope fail-closed case.
+3. **ACL (R3).** Generalise `runsRustformation` to take the `filter_name`; `httpACL` case requiring the installed slot name. Remove the `httpACL` exclusion. Tests: `route-acl`; the four R3 negatives; the local `librust_module.so` positive; `transformation` tests unchanged.
 4. **Extension claim (R5).** Add `envoy.filters.http.oauth2` to `extensionFilters`. Test: the oauth2 slot claims `GatewayExtension demo/oauth2-test`.
-5. **Goldens and docs (R9).** `go test ./cmd/krp -update`; check the diff touches only `testdata/golden/scenarios/11-policy-fields/`. `decisions.md` entry (D-025) for R6 and the name checks. `phase-status.md`, `roadmap.md` merged with Phase 11's state.
+5. **Goldens and docs (R8, R9).** Remove the exclusion map and its check. `go test ./cmd/krp -update`; diff outside scenario 11 with `v2.5.1` → `v2.5.2` normalised must be empty. `decisions.md` entry (D-025) for the name checks and the R6 deferral. `phase-status.md` and `roadmap.md` merged with Phase 11's state.
 6. **Gates.** `go test ./...`, `go vet ./...`, hygiene test. Codex phase review of `ceaba59..HEAD`, triage, fixes.
 
 ## Files
 
 | File | Change |
 |---|---|
-| `pkg/adapter/kgateway/tables.go` | table entries, `multiSlot`, name checks, version, citations |
-| `pkg/adapter/kgateway/module.go` | `link` multi-slot branch; `extensionFilters` (in `tables.go`) |
+| `pkg/adapter/kgateway/tables.go` | table entries, name checks, `extensionFilters`, version, citations |
 | `pkg/adapter/kgateway/kgateway_test.go` | exclusions removed; scenario-11 link table; negatives |
-| `testdata/golden/scenarios/11-policy-fields/*` | regenerated |
+| `testdata/golden/scenarios/*` | scenario 11 regenerated; 17 JSON goldens change in the evidence version only |
 | `docs/decisions.md`, `docs/phase-status.md`, `docs/roadmap.md`, `docs/phases/phase-12/*` | records |
 
-About 120 lines of code and 150 of tests across three Go files.
+About 80 lines of code and 180 of tests in two Go files. `module.go` does not change.
