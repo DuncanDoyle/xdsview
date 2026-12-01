@@ -211,6 +211,7 @@ internal/
 docs/             Roadmap, phase status, decisions, per-phase docs (docs/phases/)
 testdata/
   scenarios/      Real K8S + Envoy config dump pairs for testing
+  standalone/     Config dumps from a stock Envoy with no control plane
   fixtures/       Hand-built config dumps
   golden/         Expected CLI output
 ```
@@ -274,7 +275,7 @@ Each chain entry carries its slot ID; `Runs`, `Request` and `Response` are `yes`
 
 ## Testdata Scenarios
 
-`testdata/scenarios/` holds Kubernetes manifests and Envoy config dumps recorded on OSS kgateway v2.4.7 and v2.5.0 (`envoy/kgateway-<version>/`). `testdata/fixtures/` holds hand-built dumps for config no recording has (router upstream filters). `testdata/golden/` holds the expected CLI output for both. See the Test Scenarios table in [docs/roadmap.md](docs/roadmap.md).
+`testdata/scenarios/` holds Kubernetes manifests and Envoy config dumps recorded on OSS kgateway v2.4.7 and v2.5.0 (`envoy/kgateway-<version>/`). `testdata/standalone/` holds dumps recorded from a stock Envoy with no control plane (`hack/record-envoy.sh`), for config no kgateway recording has, such as router upstream filters and ECDS. `testdata/fixtures/` holds hand-built dumps. `testdata/golden/` holds the expected CLI output for all of them. See the Test Scenarios table in [docs/roadmap.md](docs/roadmap.md).
 
 Re-record the OSS corpus on a throwaway kind cluster (needs Docker, kind, Helm, kubectl, jq):
 
