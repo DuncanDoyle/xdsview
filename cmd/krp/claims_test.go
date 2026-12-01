@@ -394,7 +394,8 @@ func TestCertainty_OneCandidate(t *testing.T) {
 	} {
 		for _, level := range []string{"routeConfig", "virtualHost"} {
 			snap := oneHCM([]model.HTTPFilter{
-				{Name: c.helper, Type: setMetaType, Disabled: true},
+				{Name: c.helper, Type: setMetaType, Disabled: true, TypedConfig: map[string]any{"@type": setMetaType, "metadata": []any{
+					map[string]any{"metadata_namespace": "dev.kgateway.disable_" + strings.TrimPrefix(c.helper, "global_disable/")}}}},
 				{Name: c.provider, Type: c.typ, Disabled: true},
 			}, nil, model.Route{
 				TypedPerFilterConfig: map[string]any{c.helper: enable},

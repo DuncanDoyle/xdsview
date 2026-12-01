@@ -239,8 +239,8 @@ Append-only. Newest at the bottom. Supersede, don't edit.
 ## D-026 — Remaining kgateway policy fields: name checks, one slot per record (2026-12-01, phase 12)
 **Context:** #30. Scenario 11 records the eleven unmapped TrafficPolicy merge fields on kgateway v2.5.2. Nine map by filter kind. `jwt` and `httpACL` don't: oauth2 adds its own `jwt_authn` slot, and the ACL filter's type only says `dynamic_modules`. A two-codec `compression` policy configures two compressor slots, and E15 Compose rule 4 drops both links when one record links two slots on one route.
 **Decision:** (owner approved design r2, 2026-12-01)
-1. `jwt` links to a `jwt_authn` filter only when the outer slot is `jwt` or `jwt/<...>`, or to the `global_disable/jwt` helper.
-2. `httpACL` links only to the installed slot `dynamic_modules/http-acl` running `http-acl` from kgateway's `rust_module`. Unlike `transformation`, a Composite delegate doesn't count.
+1. `jwt` links to a `jwt_authn` filter only when the outer slot is `jwt` or `jwt/<...>`, or to the `global_disable/jwt` helper. A `global_disable/*` helper counts only as kgateway installs it: `set_metadata` writing `dev.kgateway.disable_<name>`.
+2. `httpACL` links only to the installed slot `dynamic_modules/http-acl` running `http-acl` from kgateway's module (`librust_module.so` when a module file is set, else the name `rust_module`). Unlike `transformation`, a Composite delegate doesn't count.
 3. A record that matches several slots on one route stays unplaced. Linking it is #34: the consumer passes the policy spec in, and the kgateway module compares it with the filter config.
 4. The policy table names kgateway v2.5.2, which link evidence carries.
 
@@ -249,5 +249,6 @@ Append-only. Newest at the bottom. Supersede, don't edit.
 - Kind-only matching for `jwt`: rejected, it would link a JWT policy to oauth2's JWT slot.
 
 **Consequences:**
-- More `FilterLink` claims; no API or contract change. JSON goldens with links change only in the table version string.
+- More `FilterLink` claims; no API or contract change. Outside scenario 11, JSON goldens with links change only in the table version string; scenario 11's goldens gain the new links and the oauth2 extension claim.
+- Numbered D-026 because Phase 11's branch adds D-025.
 - Not recorded, so not mapped: oauth2's JWT slot, the `*_enabled` auth-metadata helpers, `basicAuth`/`apiKeyAuth` disable entries.

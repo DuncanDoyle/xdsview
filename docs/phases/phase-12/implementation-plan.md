@@ -14,7 +14,7 @@ Tests first in each step; each new test fails before its code change. Each step 
 2. **JWT (R2, R4).** `globalDisable["jwt"]`; the outer-slot name check in `configures`. Remove the `jwt` exclusion. Tests: `route-jwt`, `route-jwt-off`; the oauth2-JWT negative; the mixed-scope fail-closed case.
 3. **ACL (R3).** Generalise `runsRustformation` to take the `filter_name`; `httpACL` case requiring the installed slot name. Remove the `httpACL` exclusion. Tests: `route-acl`; the four R3 negatives; the local `librust_module.so` positive; `transformation` tests unchanged.
 4. **Extension claim (R5).** Add `envoy.filters.http.oauth2` to `extensionFilters`. Test: the oauth2 slot claims `GatewayExtension demo/oauth2-test`.
-5. **Goldens and docs (R8, R9).** Remove the exclusion map and its check. `go test ./cmd/krp -update`; diff outside scenario 11 with `v2.5.1` → `v2.5.2` normalised must be empty. `decisions.md` entry (D-025) for the name checks and the R6 deferral. `phase-status.md` and `roadmap.md` merged with Phase 11's state.
+5. **Goldens and docs (R8, R9).** Remove the exclusion map and its check. `go test ./cmd/krp -update`; diff outside scenario 11 with `v2.5.1` → `v2.5.2` normalised must be empty. `decisions.md` entry (D-026; Phase 11's branch takes D-025) for the name checks and the R6 deferral. `phase-status.md` and `roadmap.md` are merged with Phase 11's state when both branches land, not on this branch.
 6. **Gates.** `go test ./...`, `go vet ./...`, hygiene test. Codex phase review of `ceaba59..HEAD`, triage, fixes.
 
 ## Files

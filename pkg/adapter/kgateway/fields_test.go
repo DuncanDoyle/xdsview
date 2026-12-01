@@ -70,14 +70,25 @@ func TestFieldLinks(t *testing.T) {
 	}
 	got, ix, snap := fieldLinks(t)
 	for host, w := range want {
-		if !maps.Equal(got[host], w) {
-			t.Errorf("%s links %v, want %v", host, got[host], w)
+		if g, ok := got[host]; !ok || !maps.Equal(g, w) {
+			t.Errorf("%s links %v (found %t), want %v", host, g, ok, w)
 		}
+	}
+	hcm := snap.Listeners[0].FilterChains[0].HCM
+
+	// The unplaced two-codec record is still there.
+	var multi []provenance.PolicyRecord
+	for _, vh := range hcm.RouteConfig.VirtualHosts {
+		if strings.HasSuffix(vh.Name, "~compression-multi_example_com") {
+			multi = provenance.Resolve[provenance.PolicyRecord](ix, vh.Routes[0].ID).Candidates
+		}
+	}
+	if len(multi) != 1 || multi[0].Field != "compression" || multi[0].Policy.Name != "tp-compression-multi" {
+		t.Errorf("compression-multi records %+v, want tp-compression-multi (compression)", multi)
 	}
 
 	// The listener's RBAC filter runs on every route with an empty config, so
 	// route-rbac's link covers its route-level input but the listener gap stays.
-	hcm := snap.Listeners[0].FilterChains[0].HCM
 	var rbacSlot, rbacRoute model.ID
 	for _, f := range hcm.HTTPFilters {
 		if f.Name == "envoy.filters.http.rbac" {
@@ -146,6 +157,9 @@ func filter(name, typ string) string {
 // disable helper and a parent's JWT slot both match.
 func TestFieldLinks_JWT(t *testing.T) {
 	const setMD = "type.googleapis.com/envoy.extensions.filters.http.set_metadata.v3.Config"
+	// helper is kgateway's disable helper as recorded in scenario 11.
+	helper := `{"name": "global_disable/jwt", "disabled": true, "typed_config": {"@type": "` + setMD + `",
+  "metadata": [{"metadata_namespace": "dev.kgateway.disable_jwt", "value": {"disable": true}}]}}`
 	cases := []struct {
 		name, filters, vhost, route string
 		want                        []string
@@ -153,8 +167,12 @@ func TestFieldLinks_JWT(t *testing.T) {
 		{"bare jwt slot", filter("jwt", jwtType), ``, `"jwt": {}`, []string{"jwt"}},
 		{"oauth2 jwt slot", filter("envoy.filters.http.oauth2/jwt/ns/o", jwtType), ``, `"envoy.filters.http.oauth2/jwt/ns/o": {}`, nil},
 		{"other jwt_authn name", filter("my-jwt", jwtType), ``, `"my-jwt": {}`, nil},
-		{"disable with parent jwt", filter("global_disable/jwt", setMD) + `, ` + filter("jwt/ns/x", jwtType),
-			`"jwt/ns/x": {}`, `"global_disable/jwt": {}`, nil},
+		{"disable helper", helper, ``, `"global_disable/jwt": {}`, []string{"global_disable/jwt"}},
+		{"helper name, other type", filter("global_disable/jwt", jwtType), ``, `"global_disable/jwt": {}`, nil},
+		{"helper name, other namespace", filter("global_disable/jwt", setMD), ``, `"global_disable/jwt": {}`, nil},
+		// kgateway installs the helper only when the chain has a JWT provider.
+		{"disable, helper not installed", filter("envoy.filters.http.csrf", "type.googleapis.com/envoy.extensions.filters.http.csrf.v3.CsrfPolicy"), ``, `"global_disable/jwt": {}`, nil},
+		{"disable with parent jwt", helper + `, ` + filter("jwt/ns/x", jwtType), `"jwt/ns/x": {}`, `"global_disable/jwt": {}`, nil},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -178,41 +196,56 @@ func TestExtension_OAuth2(t *testing.T) {
 		if !ok {
 			continue
 		}
+		delete(want, f.Name)
 		res := provenance.Resolve[provenance.ExtensionSource](ix, f.ID)
 		ext := model.Ref{Group: "gateway.kgateway.dev", Kind: "GatewayExtension", Namespace: "demo", Name: name}
 		if len(res.Candidates) != 1 || res.Candidates[0].Extension == nil || *res.Candidates[0].Extension != ext {
 			t.Errorf("%s extension %+v, want %v", f.Name, res.Candidates, ext)
 		}
 	}
+	if len(want) > 0 {
+		t.Errorf("slots not found: %v", want)
+	}
 }
 
 // TestFieldLinks_ACL (R3): httpACL links only to the installed slot
 // dynamic_modules/http-acl running kgateway's module with filter_name http-acl.
 func TestFieldLinks_ACL(t *testing.T) {
-	module := func(name, filterName, lib string) string {
-		cfg := `{"@type": "type.googleapis.com/envoy.extensions.filters.http.dynamic_modules.v3.DynamicModuleFilter", "dynamic_module_config": {"name": "rust_module"`
-		if lib != "" {
-			cfg += `, "module": {"local": {"filename": "` + lib + `"}}`
+	// module builds a dynamic module slot; an empty modName omits the name.
+	module := func(name, filterName, modName, lib string) string {
+		var parts []string
+		if modName != "" {
+			parts = append(parts, `"name": "`+modName+`"`)
 		}
-		cfg += `}, "filter_name": "` + filterName + `"}`
+		if lib != "" {
+			parts = append(parts, `"module": {"local": {"filename": "`+lib+`"}}`)
+		}
+		cfg := `{"@type": "type.googleapis.com/envoy.extensions.filters.http.dynamic_modules.v3.DynamicModuleFilter", "dynamic_module_config": {` +
+			strings.Join(parts, ", ") + `}, "filter_name": "` + filterName + `"}`
 		return `{"name": "` + name + `", "disabled": true, "typed_config": ` + cfg + `}`
 	}
-	// The ACL module as a Composite delegate under another slot name.
-	delegate := `{"name": "composite_acl", "disabled": true, "typed_config": {"@type": "type.googleapis.com/envoy.extensions.common.matching.v3.ExtensionWithMatcher",
+	// The ACL module as a Composite delegate under the given slot name.
+	delegate := func(outer string) string {
+		return `{"name": "` + outer + `", "disabled": true, "typed_config": {"@type": "type.googleapis.com/envoy.extensions.common.matching.v3.ExtensionWithMatcher",
   "extension_config": {"name": "c", "typed_config": {"@type": "type.googleapis.com/envoy.extensions.filters.http.composite.v3.Composite"}},
   "xds_matcher": {"on_no_match": {"action": {"name": "a", "typed_config": {"@type": "type.googleapis.com/envoy.extensions.filters.http.composite.v3.ExecuteFilterAction",
    "typed_config": {"name": "dynamic_modules/http-acl", "typed_config": {"@type": "type.googleapis.com/envoy.extensions.filters.http.dynamic_modules.v3.DynamicModuleFilter",
     "dynamic_module_config": {"name": "rust_module"}, "filter_name": "http-acl"}}}}}}}}`
+	}
+	const acl = "dynamic_modules/http-acl"
 	cases := []struct {
 		name, filters, slot string
 		want                []string
 	}{
-		{"recorded shape", module("dynamic_modules/http-acl", "http-acl", ""), "dynamic_modules/http-acl", []string{"dynamic_modules/http-acl"}},
-		{"local module file", module("dynamic_modules/http-acl", "http-acl", "/lib/librust_module.so"), "dynamic_modules/http-acl", []string{"dynamic_modules/http-acl"}},
-		{"other instance name", module("dynamic_modules/other", "http-acl", ""), "dynamic_modules/other", nil},
-		{"other filter_name", module("dynamic_modules/http-acl", "other", ""), "dynamic_modules/http-acl", nil},
-		{"other module file", module("dynamic_modules/http-acl", "http-acl", "/lib/libother.so"), "dynamic_modules/http-acl", nil},
-		{"composite delegate", delegate, "composite_acl", nil},
+		{"recorded shape", module(acl, "http-acl", "rust_module", ""), acl, []string{acl}},
+		{"local module file", module(acl, "http-acl", "rust_module", "/lib/librust_module.so"), acl, []string{acl}},
+		{"module file, no name", module(acl, "http-acl", "", "/lib/librust_module.so"), acl, []string{acl}},
+		{"other instance name", module("dynamic_modules/other", "http-acl", "rust_module", ""), "dynamic_modules/other", nil},
+		{"other filter_name", module(acl, "other", "rust_module", ""), acl, nil},
+		{"other module name", module(acl, "http-acl", "other", ""), acl, nil},
+		{"other module file", module(acl, "http-acl", "rust_module", "/lib/libother.so"), acl, nil},
+		{"composite delegate", delegate("composite_acl"), "composite_acl", nil},
+		{"composite under the ACL name", delegate(acl), acl, nil},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

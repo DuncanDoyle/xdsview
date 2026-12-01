@@ -34,11 +34,30 @@ var policyFilterKinds = map[string]string{
 }
 
 // globalDisable maps a field to the helper filter kgateway enables per route
-// when a policy turns that feature off (extauth_policy.go:189, extproc_policy.go:204).
+// when a policy turns that feature off (extauth_policy.go:189,
+// extproc_policy.go:204, jwt.go:96). kgateway installs it as a set_metadata
+// filter writing "dev.kgateway.disable_<name>" (utils.go:34-65).
 var globalDisable = map[string]string{
-	"extAuth": "global_disable/ext_auth",
-	"extProc": "global_disable/ext_proc",
-	"jwt":     "global_disable/jwt", // jwt.go:96
+	"extAuth": "ext_auth",
+	"extProc": "ext_proc",
+	"jwt":     "jwt",
+}
+
+const setMetadataType = "type.googleapis.com/envoy.extensions.filters.http.set_metadata.v3.Config"
+
+// isDisableHelper reports whether f is kgateway's global_disable/<name> helper.
+func isDisableHelper(f model.HTTPFilter, name string) bool {
+	if f.Name != "global_disable/"+name || f.Type != setMetadataType {
+		return false
+	}
+	md, _ := f.TypedConfig["metadata"].([]any)
+	for _, m := range md {
+		entry, _ := m.(map[string]any)
+		if entry["metadata_namespace"] == "dev.kgateway.disable_"+name {
+			return true
+		}
+	}
+	return false
 }
 
 // jwtField configures a jwt_authn filter, checked by the slot's name too:
@@ -47,7 +66,7 @@ var globalDisable = map[string]string{
 const jwtField = "jwt"
 
 // transformationField configures the rustformation filter instance
-// (traffic_policy_plugin.go).
+// (traffic_policy_plugin.go:45, 533).
 const transformationField = "transformation"
 
 // PolicyFields lists every TrafficPolicy field the table links to a filter.
@@ -61,7 +80,7 @@ func PolicyFields() []string {
 }
 
 // rustformationFilter is OSS kgateway's transformation filter instance
-// (traffic_policy_plugin.go). Its module also backs the ext_auth_enabled
+// (traffic_policy_plugin.go:45). Its module also backs the ext_auth_enabled
 // helper, so the instance name is checked as well as the module.
 const rustformationFilter = "dynamic_modules/simple_mutations"
 
@@ -114,7 +133,7 @@ func configures(p model.Ref, field string, f model.HTTPFilter) bool {
 	if p.Group != kgatewayGroup || p.Kind != "TrafficPolicy" {
 		return false
 	}
-	if name, ok := globalDisable[field]; ok && f.Name == name {
+	if name, ok := globalDisable[field]; ok && isDisableHelper(f, name) {
 		return true
 	}
 	for i, c := range candidates(f) {
@@ -160,24 +179,25 @@ const (
 
 // runsKgatewayModule reports whether tc, or the filter an ExtensionWithMatcher
 // holds, runs filterName from kgateway's rust_module. Envoy loads a module from
-// dynamic_module_config.module when set, else by name (dynamic_modules.cc,
-// newDynamicModuleByConfig); a module that isn't librust_module.so, or a
-// remote one, disagrees with the name and gets no link (Phase 8 #4).
+// dynamic_module_config.module when set, else by name (dynamic_modules.cc:327-358);
+// a module file that isn't librust_module.so, or a remote one, gets no link
+// (Phase 8 #4).
 func runsKgatewayModule(tc map[string]any, filterName string) bool {
 	if inner, ok := tc["extension_config"].(map[string]any); ok {
 		tc, _ = inner["typed_config"].(map[string]any)
 	}
 	lib, _ := tc["dynamic_module_config"].(map[string]any)
-	if tc["filter_name"] != filterName || lib["name"] != "rust_module" {
+	if tc["filter_name"] != filterName {
 		return false
 	}
+	// With a module set, Envoy ignores the name and loads the file.
 	if mod, ok := lib["module"]; ok && mod != nil {
 		m, _ := mod.(map[string]any)
 		local, _ := m["local"].(map[string]any)
 		file, _ := local["filename"].(string)
 		return file != "" && path.Base(file) == "librust_module.so"
 	}
-	return true
+	return lib["name"] == "rust_module"
 }
 
 // extensionFilters are the filter-name prefixes kgateway gives one filter per

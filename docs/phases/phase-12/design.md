@@ -53,8 +53,8 @@ Not recorded, so not mapped (the #30 rule: map once a dump shows it):
 | # | Requirement |
 |---|---|
 | R1 | Each recorded field in §2 links its record to the slot the table names, on the route that carries the record, through the existing `link` path. |
-| R2 | `jwtAuth.disable` links `jwt` to `global_disable/jwt`, as `extAuth`/`extProc` do today. |
-| R3 | `httpACL` links only to the installed slot named `dynamic_modules/http-acl` whose `filter_name` is `http-acl` and whose module is kgateway's `rust_module` (local `librust_module.so` when a module path is set). A Composite delegate does not qualify, unlike `transformation`. Other dynamic modules get no link. |
+| R2 | `jwtAuth.disable` links `jwt` to `global_disable/jwt`, as `extAuth`/`extProc` do today. The slot must be kgateway's helper: a `set_metadata` filter writing `dev.kgateway.disable_jwt` (`utils.go:34-65`); the same holds for the `extAuth`/`extProc` helpers. kgateway installs the helper only when the chain has a JWT provider (`traffic_policy_plugin.go:607-608`); without it the record stays unplaced. |
+| R3 | `httpACL` links only to the installed slot named `dynamic_modules/http-acl` whose `filter_name` is `http-acl` and that loads kgateway's module: `librust_module.so` when a module file is set (Envoy then ignores the name, `dynamic_modules.cc:327-358`), else the name `rust_module`. The same module rule holds for `transformation`. A Composite delegate does not qualify, unlike `transformation`. Other dynamic modules get no link. |
 | R4 | A `jwt` record links to a `jwt_authn` delegate only when the outer slot is named `jwt` or `jwt/<...>` (kgateway's `jwtFilterName`), plus the R2 helper. Never to the oauth2 JWT slot `envoy.filters.http.oauth2/jwt/...`. |
 | R5 | `envoy.filters.http.oauth2/<ns>/<ext>` claims its GatewayExtension, as `jwt/<ns>/<ext>` does today. |
 | R6 | A record that matches several slots on one route stays unplaced (no link, no wrong link), as E15 rule 4 requires. This covers a `compression` record with two codecs. |
