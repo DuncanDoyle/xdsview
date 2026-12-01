@@ -165,6 +165,27 @@ func TestFieldLinks_JWT(t *testing.T) {
 	}
 }
 
+// TestExtension_OAuth2 (R5): kgateway's oauth2 slot names its GatewayExtension,
+// like the JWT slot does.
+func TestExtension_OAuth2(t *testing.T) {
+	_, ix, snap := fieldLinks(t)
+	want := map[string]string{
+		"envoy.filters.http.oauth2/demo/oauth2-test": "oauth2-test",
+		"jwt/demo/jwt-test":                          "jwt-test",
+	}
+	for _, f := range snap.Listeners[0].FilterChains[0].HCM.HTTPFilters {
+		name, ok := want[f.Name]
+		if !ok {
+			continue
+		}
+		res := provenance.Resolve[provenance.ExtensionSource](ix, f.ID)
+		ext := model.Ref{Group: "gateway.kgateway.dev", Kind: "GatewayExtension", Namespace: "demo", Name: name}
+		if len(res.Candidates) != 1 || res.Candidates[0].Extension == nil || *res.Candidates[0].Extension != ext {
+			t.Errorf("%s extension %+v, want %v", f.Name, res.Candidates, ext)
+		}
+	}
+}
+
 // TestFieldLinks_ACL (R3): httpACL links only to the installed slot
 // dynamic_modules/http-acl running kgateway's module with filter_name http-acl.
 func TestFieldLinks_ACL(t *testing.T) {

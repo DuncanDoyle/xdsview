@@ -3287,6 +3287,12 @@
       "subject": "L0/C0/N0/F6",
       "assertion": {
         "kind": "extensionSource",
+        "extension": {
+          "group": "gateway.kgateway.dev",
+          "kind": "GatewayExtension",
+          "namespace": "demo",
+          "name": "oauth2-test"
+        },
         "filterKind": "oauth2"
       },
       "certainty": "inferred",
@@ -3295,6 +3301,17 @@
           "kind": "structure",
           "subject": "L0/C0/N0/F6",
           "field": "type"
+        },
+        {
+          "kind": "name",
+          "subject": "L0/C0/N0/F6",
+          "field": "name",
+          "object": {
+            "group": "gateway.kgateway.dev",
+            "kind": "GatewayExtension",
+            "namespace": "demo",
+            "name": "oauth2-test"
+          }
         }
       ],
       "module": "kgateway"

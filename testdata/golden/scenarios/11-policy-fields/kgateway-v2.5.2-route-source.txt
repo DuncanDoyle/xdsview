@@ -94,7 +94,7 @@ listener~8080 [::]:8080 · active · port 8080 (inferred)
 ├─ vhost listener~8080~oauth2_example_com [oauth2.example.com] · port 8080 (inferred)
 │  └─ route / (prefix) · HTTPRoute demo/route-oauth2 · rule 0 · match 0
 │     filters (request order):
-│       1 envoy.filters.http.oauth2/demo/oauth2-test  enabled by route · TrafficPolicy demo/tp-oauth2 (oidc, inferred)
+│       1 envoy.filters.http.oauth2/demo/oauth2-test  enabled by route · GatewayExtension demo/oauth2-test (inferred) · TrafficPolicy demo/tp-oauth2 (oidc, inferred)
 │       2 envoy.filters.http.rbac                     on
 │       3 envoy.filters.http.router                   on
 │     not run: global_disable/jwt (off), envoy.filters.http.fault (off), dynamic_modules/http-acl (off), envoy.filters.http.compressor.brotli (off), envoy.filters.http.decompressor (off), envoy.filters.http.compressor (off), envoy.filters.http.api_key_auth (off), envoy.filters.http.basic_auth (off), jwt/demo/jwt-test (off), envoy.filters.http.buffer (off), envoy.filters.http.csrf (off)

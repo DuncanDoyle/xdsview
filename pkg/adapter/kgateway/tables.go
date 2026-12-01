@@ -181,5 +181,5 @@ func runsKgatewayModule(tc map[string]any, filterName string) bool {
 }
 
 // extensionFilters are the filter-name prefixes kgateway gives one filter per
-// GatewayExtension, as "<prefix>/<ns>/<name>".
-var extensionFilters = []string{"ext_auth", "ext_proc", "ratelimit", "jwt"}
+// GatewayExtension, as "<prefix>/<ns>/<name>" (oauth2: oauth2.go:529-530).
+var extensionFilters = []string{"ext_auth", "ext_proc", "ratelimit", "jwt", "envoy.filters.http.oauth2"}

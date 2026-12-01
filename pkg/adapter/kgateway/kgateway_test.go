@@ -265,16 +265,9 @@ func TestNames(t *testing.T) {
 	}
 }
 
-// policyFieldExclusions are merge fields the table leaves out on purpose,
-// with the reason. Scenario 11's fields wait for the Phase 12 mapping (#30);
-// the entries go when the table gains them.
-var policyFieldExclusions = map[string]string{}
-
-const phase12 = "recorded in scenario 11; mapped in Phase 12 (#30)"
-
 // TestPolicyTable_CoversCorpus (R14, #30): every merge field in the corpus
-// and fixtures is in the policy field table or a recorded exclusion, and the
-// table names its kgateway version.
+// and fixtures is in the policy field table, and the table names its
+// kgateway version.
 func TestPolicyTable_CoversCorpus(t *testing.T) {
 	if kgateway.PolicyTableVersion == "" {
 		t.Error("the policy table names no kgateway version")
@@ -306,8 +299,8 @@ func TestPolicyTable_CoversCorpus(t *testing.T) {
 		t.Fatal("no policy records in the corpus")
 	}
 	for field := range seen {
-		if !slices.Contains(kgateway.PolicyFields(), field) && policyFieldExclusions[field] == "" {
-			t.Errorf("merge field %q is neither in the table nor a recorded exclusion", field)
+		if !slices.Contains(kgateway.PolicyFields(), field) {
+			t.Errorf("merge field %q is not in the policy field table", field)
 		}
 	}
 	t.Logf("fields in the corpus: %v", slices.Sorted(func(yield func(string) bool) {
