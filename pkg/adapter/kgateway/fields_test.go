@@ -3,6 +3,7 @@ package kgateway_test
 import (
 	"maps"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
@@ -63,6 +64,8 @@ func TestFieldLinks(t *testing.T) {
 		"fault_example_com":             {"faultInjection": "envoy.filters.http.fault"},
 		"oauth2_example_com":            {"oidc": "envoy.filters.http.oauth2/demo/oauth2-test"},
 		"rbac_example_com":              {"rbac": "envoy.filters.http.rbac"},
+		"jwt_example_com":               {"jwt": "jwt/demo/jwt-test"},
+		"jwt-off_example_com":           {"jwt": "global_disable/jwt"},
 	}
 	got, ix, snap := fieldLinks(t)
 	for host, w := range want {
@@ -93,5 +96,70 @@ func TestFieldLinks(t *testing.T) {
 	}
 	if status[provenance.LevelRoute] != provenance.InputCovered || status[provenance.LevelListener] != provenance.InputGap {
 		t.Errorf("route-rbac RBAC inputs %v, want route covered and listener gap", status)
+	}
+}
+
+const jwtType = "type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication"
+
+// oneRoute is a dump with the given HTTP filters (JSON list items before the
+// router), per-filter config on the vhost and route, and one merge field on
+// the route.
+func oneRoute(filters, vhostPFC, routePFC, field string) string {
+	return `{"configs": [
+ {"@type": "type.googleapis.com/envoy.admin.v3.ListenersConfigDump", "dynamic_listeners": [
+  {"name": "listener~80", "active_state": {"listener": {"name": "listener~80", "filter_chains": [{"name": "listener~80", "filters": [
+   {"name": "envoy.filters.network.http_connection_manager", "typed_config": {"rds": {"route_config_name": "listener~80"}, "http_filters": [` + filters + `,
+    {"name": "envoy.filters.http.router", "typed_config": {"@type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router"}}]}}]}]}}}]},
+ {"@type": "type.googleapis.com/envoy.admin.v3.RoutesConfigDump", "dynamic_route_configs": [
+  {"route_config": {"name": "listener~80", "virtual_hosts": [{"name": "listener~80~example_com", "domains": ["example.com"],
+   "typed_per_filter_config": {` + vhostPFC + `}, "routes": [
+   {"name": "listener~80~example_com-route-0-httproute-web-ns-0-0-matcher-0", "match": {"prefix": "/"}, "route": {"cluster": "kube_ns_web_80"},
+    "typed_per_filter_config": {` + routePFC + `}, ` + mergeMD(field, "p") + `}]}]}}]}]}`
+}
+
+// slotNames returns the filter names of the route's links.
+func slotNames(t *testing.T, dump string) []string {
+	t.Helper()
+	snap := parse(t, dump)
+	ix := compose(t, snap)
+	names := map[model.ID]string{}
+	for _, f := range snap.Listeners[0].FilterChains[0].HCM.HTTPFilters {
+		names[f.ID] = f.Name
+	}
+	var out []string
+	for _, c := range ix.About("L0/C0/N0/RC/V0/R0") {
+		if l, ok := c.Assertion.(provenance.FilterLink); ok {
+			out = append(out, names[l.Slot])
+		}
+	}
+	return out
+}
+
+// filter is a disabled HTTP filter with an empty config of type typ.
+func filter(name, typ string) string {
+	return `{"name": "` + name + `", "disabled": true, "typed_config": {"@type": "` + typ + `"}}`
+}
+
+// TestFieldLinks_JWT (R2, R4): a jwt record links to kgateway's JWT slots by
+// their outer name, never to oauth2's JWT slot, and fails closed when the
+// disable helper and a parent's JWT slot both match.
+func TestFieldLinks_JWT(t *testing.T) {
+	const setMD = "type.googleapis.com/envoy.extensions.filters.http.set_metadata.v3.Config"
+	cases := []struct {
+		name, filters, vhost, route string
+		want                        []string
+	}{
+		{"bare jwt slot", filter("jwt", jwtType), ``, `"jwt": {}`, []string{"jwt"}},
+		{"oauth2 jwt slot", filter("envoy.filters.http.oauth2/jwt/ns/o", jwtType), ``, `"envoy.filters.http.oauth2/jwt/ns/o": {}`, nil},
+		{"other jwt_authn name", filter("my-jwt", jwtType), ``, `"my-jwt": {}`, nil},
+		{"disable with parent jwt", filter("global_disable/jwt", setMD) + `, ` + filter("jwt/ns/x", jwtType),
+			`"jwt/ns/x": {}`, `"global_disable/jwt": {}`, nil},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			if got := slotNames(t, oneRoute(c.filters, c.vhost, c.route, "jwt")); !slices.Equal(got, c.want) {
+				t.Errorf("links %v, want %v", got, c.want)
+			}
+		})
 	}
 }

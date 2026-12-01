@@ -38,7 +38,13 @@ var policyFilterKinds = map[string]string{
 var globalDisable = map[string]string{
 	"extAuth": "global_disable/ext_auth",
 	"extProc": "global_disable/ext_proc",
+	"jwt":     "global_disable/jwt", // jwt.go:96
 }
+
+// jwtField configures a jwt_authn filter, checked by the slot's name too:
+// "jwt" or "jwt/<provider>" (jwt.go:106, 574-578). oauth2's own JWT slot,
+// "envoy.filters.http.oauth2/jwt/...", is not this field's.
+const jwtField = "jwt"
 
 // transformationField configures the rustformation filter instance
 // (traffic_policy_plugin.go).
@@ -46,7 +52,7 @@ const transformationField = "transformation"
 
 // PolicyFields lists every TrafficPolicy field the table links to a filter.
 func PolicyFields() []string {
-	out := []string{transformationField}
+	out := []string{transformationField, jwtField}
 	for f := range policyFilterKinds {
 		out = append(out, f)
 	}
@@ -117,6 +123,10 @@ func configures(p model.Ref, field string, f model.HTTPFilter) bool {
 			// A delegate counts when it, or the Composite holding it, is the instance.
 			named := c.name == rustformationFilter || (i > 0 && f.Name == rustformationFilter)
 			if named && c.typ == dynamicModuleType && runsRustformation(c.config) {
+				return true
+			}
+		case field == jwtField:
+			if (f.Name == "jwt" || strings.HasPrefix(f.Name, "jwt/")) && filterKind(c.typ) == "jwt_authn" {
 				return true
 			}
 		case policyFilterKinds[field] != "" && filterKind(c.typ) == policyFilterKinds[field]:

@@ -270,7 +270,6 @@ func TestNames(t *testing.T) {
 // the entries go when the table gains them.
 var policyFieldExclusions = map[string]string{
 	"httpACL": phase12,
-	"jwt":     phase12,
 }
 
 const phase12 = "recorded in scenario 11; mapped in Phase 12 (#30)"
