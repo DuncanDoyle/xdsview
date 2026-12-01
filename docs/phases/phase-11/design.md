@@ -125,7 +125,7 @@ Further findings from the full recordings join the same list.
 | Risk | Mitigation |
 |---|---|
 | Docker or the image tag is gone later | The recordings are committed; the script is only needed to re-record. Tags are exact. |
-| Re-recording is noisy | R3: timestamps only, or a documented order that no test pins; goldens change only through a reviewed `-update`. |
+| Re-recording is noisy | R3: timestamps only, or a documented order that no behaviour test pins; goldens snapshot the committed recording and change only through a reviewed `-update`. |
 | A recording does not show the intended state (warming, default) | The script waits for `config/expect` and fails otherwise; tests assert each case's target on both versions. |
 | Repo size | About 110 KB per dump (72 KB is the bootstrap node's extension list); 7 cases × 2 versions ≈ 1.5 MB. The scenarios are 8.7 MB. |
 

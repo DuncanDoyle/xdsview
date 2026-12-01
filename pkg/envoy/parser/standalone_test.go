@@ -182,9 +182,16 @@ func TestStandalone_Recorded(t *testing.T) {
 	for _, c := range standaloneCases {
 		for _, v := range envoyVersions {
 			dir := filepath.Join(standalone, c, "envoy", "envoy-"+v)
-			info, err := os.ReadFile(filepath.Join(dir, "server_info.json"))
-			if err != nil || !strings.Contains(string(info), "/"+v+"/") {
-				t.Errorf("%s: server_info missing or not Envoy %s (%v)", dir, v, err)
+			// server_info.version is "<build sha>/<version>/<status>/<build type>/<ssl>".
+			var info struct{ Version string }
+			data, err := os.ReadFile(filepath.Join(dir, "server_info.json"))
+			if err == nil {
+				err = json.Unmarshal(data, &info)
+			}
+			parts := strings.Split(info.Version, "/")
+			if err != nil || len(parts) != 5 || parts[1] != v {
+				t.Errorf("%s: server_info version %q, want Envoy %s (%v)", dir, info.Version, v, err)
+				continue
 			}
 			dump := filepath.Join(dir, "config_dump.json")
 			if snap := parsePath(t, dump, model.CaptureComplete); len(snap.Listeners) == 0 {
@@ -197,8 +204,8 @@ func TestStandalone_Recorded(t *testing.T) {
 					sha = s
 				}
 			}
-			if sha == "" || !strings.HasPrefix(string(info), "{\n  \"version\": \""+sha+"/"+v+"/") {
-				t.Errorf("%s: dump build %q doesn't match server_info %s", dir, sha, info)
+			if sha == "" || sha != parts[0] {
+				t.Errorf("%s: dump build %q, server_info build %q", dir, sha, parts[0])
 			}
 		}
 	}
