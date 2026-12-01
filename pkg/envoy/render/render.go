@@ -70,10 +70,13 @@ const (
 // order everywhere. A warning with a subject prints under that subject's row
 // as "warning: …" (ClassWarning); dump-wide warnings are the caller's.
 func Text(w io.Writer, snap *model.Snapshot, chains map[model.ID]model.EffectiveChain, opts Options) error {
-	p := printer{opts: opts, chains: chains, warnings: map[model.ID][]string{}, listenersOnly: snap.ListenersOnly}
+	p := printer{opts: opts, chains: chains, warnings: map[model.ID][]string{}, ambiguous: map[model.ID]bool{}, listenersOnly: snap.ListenersOnly}
 	for _, w := range snap.Warnings {
 		if w.Subject != "" {
 			p.warnings[w.Subject] = append(p.warnings[w.Subject], w.Message)
+		}
+		if w.Code == model.WarnECDSAmbiguous {
+			p.ambiguous[w.Subject] = true
 		}
 	}
 	if opts.Header != "" {
@@ -103,11 +106,12 @@ func Text(w io.Writer, snap *model.Snapshot, chains map[model.ID]model.Effective
 }
 
 type printer struct {
-	b        strings.Builder
-	opts     Options
-	chains   map[model.ID]model.EffectiveChain
-	warnings map[model.ID][]string // subject warnings' messages by subject
-	warned   map[model.ID]bool     // slots whose warnings the current chain printed
+	b         strings.Builder
+	opts      Options
+	chains    map[model.ID]model.EffectiveChain
+	warnings  map[model.ID][]string // subject warnings' messages by subject
+	warned    map[model.ID]bool     // slots whose warnings the current chain printed
+	ambiguous map[model.ID]bool     // filters with an ECDS config in the dump that can't be told to be theirs
 
 	listenersOnly bool // the snapshot read no HCM
 }
@@ -463,7 +467,7 @@ func (p *printer) filters(c model.EffectiveChain, route model.ID, body string) {
 		row := filterRow(route, e)
 		switch {
 		case e.Runs == model.TriNo:
-			off = append(off, p.style(ClassFilterOff, row, e.Name)+" ("+describeState(e)+")")
+			off = append(off, p.style(ClassFilterOff, row, e.Name)+" ("+p.describeState(e)+")")
 			offIDs = append(offIDs, e.Slot)
 		case e.Request == model.TriNo && e.Response != model.TriNo:
 			responseOnly = append(responseOnly, p.style(ClassFilter, row, e.Name))
@@ -509,7 +513,7 @@ func (p *printer) rows(body, title string, c model.EffectiveChain, route model.I
 		}
 		num := nums[n] + strings.Repeat(" ", numWidth-len(nums[n]))
 		pad := strings.Repeat(" ", nameWidth-utf8.RuneCountInString(clean(e.Name))+2)
-		p.line(indent + num + " " + p.style(class, row, e.Name) + pad + describeState(e) + p.labels(row))
+		p.line(indent + num + " " + p.style(class, row, e.Name) + pad + p.describeState(e) + p.labels(row))
 		p.notes(row, indent+"    ")
 		p.warnSlots(route, indent+"    ", e.Slot)
 	}
@@ -622,7 +626,10 @@ var levelWords = map[model.ConfigLevel]string{
 
 // describeState says why an entry runs or not, e.g. "enabled by route", and
 // where an ECDS filter's config comes from.
-func describeState(e model.ChainEntry) string {
+func (p *printer) describeState(e model.ChainEntry) string {
+	if e.State == model.FilterUnresolved && p.ambiguous[e.Slot] {
+		return "unresolved: an ECDS config with its name is in the dump, but not known to be its"
+	}
 	switch e.ConfigSource {
 	case model.ConfigECDS:
 		return state(e) + " · ECDS"

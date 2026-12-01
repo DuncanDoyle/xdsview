@@ -492,3 +492,39 @@ func TestText_ListenersOnly_NameOnly(t *testing.T) {
 		t.Errorf("output:\n%s\nwant \"HTTP connection manager not read\"", out)
 	}
 }
+
+// TestText_ECDSAmbiguous: a filter whose ECDS config is in the dump but can't
+// be told apart says so, in line with its warning; a filter with no entry
+// keeps "no ECDS config in this dump" (phase 11 F2).
+func TestText_ECDSAmbiguous(t *testing.T) {
+	const lua = "type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua"
+	discovery := func(name string) string {
+		return `{"name": "` + name + `", "config_discovery": {"config_source": {"ads": {}}, "type_urls": ["` + lua + `"]}}`
+	}
+	entry := `{"ecds_filter": {"name": "twice", "typed_config": {"@type": "` + lua + `"}}}`
+	dump := `{"configs": [{"@type": "type.googleapis.com/envoy.admin.v3.ListenersConfigDump", "dynamic_listeners": [
+ {"name": "a", "active_state": {"listener": {"name": "a", "filter_chains": [{"filters": [
+  {"name": "envoy.filters.network.http_connection_manager", "typed_config": {"@type": "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager",
+   "route_config": {"name": "inline", "virtual_hosts": [{"name": "v", "domains": ["*"], "routes": [{"match": {"prefix": "/"}, "route": {"cluster": "c"}}]}]},
+   "http_filters": [` + discovery("twice") + `, ` + discovery("missing") + `, {"name": "envoy.filters.http.router", "typed_config": {"@type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router"}}]}}]}]}}}]},
+ {"@type": "type.googleapis.com/envoy.admin.v3.EcdsConfigDump", "ecds_filters": [` + entry + `, ` + entry + `]}]}`
+	snap, err := parser.Parse(strings.NewReader(dump), parser.Options{Capture: model.CaptureComplete})
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := text(t, snap, render.Options{})
+	row := func(name string) string {
+		for _, l := range strings.Split(out, "\n") {
+			if strings.Contains(l, " "+name+" ") {
+				return l
+			}
+		}
+		return ""
+	}
+	if l := row("twice"); !strings.Contains(l, "unresolved: an ECDS config with its name is in the dump") || strings.Contains(l, "no ECDS config") {
+		t.Errorf("twice row = %q, want the ambiguous text\n%s", l, out)
+	}
+	if l := row("missing"); !strings.Contains(l, "unresolved: no ECDS config in this dump") {
+		t.Errorf("missing row = %q, want the no-config text\n%s", l, out)
+	}
+}

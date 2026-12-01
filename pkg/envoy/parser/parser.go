@@ -291,6 +291,7 @@ func (p *parse) ecdsSection(raw json.RawMessage) {
 // under (config_discovery_impl.h, getConfigDumpType); sections follow key order.
 const (
 	ecdsHTTP         = "ecds_filter_http"
+	ecdsNetwork      = "ecds_filter_network"
 	ecdsUpstreamHTTP = "ecds_filter_upstream_http"
 )
 
@@ -376,10 +377,10 @@ func (p *parse) skipListener(kind string, i int, raw json.RawMessage, err error)
 	p.warn("", model.WarnListenerSkipped, "skipped %s listener %s: %v", kind, label, err)
 }
 
-// ecdsSubscriptions records every listener version's HTTP and upstream HTTP
-// ECDS subscriptions, then maps ECDS sections to categories. The map needs one
-// section per category seen and no subscription elsewhere (listener, network
-// or nested filters, clusters), since a section doesn't name its category.
+// ecdsSubscriptions records every listener version's HTTP, network and
+// upstream HTTP ECDS subscriptions, then maps ECDS sections to categories. The
+// map needs one section per category seen and no subscription elsewhere
+// (listener or nested filters, clusters), since a section doesn't name its category.
 func (p *parse) ecdsSubscriptions(listeners []listenerEntry[rawListener], statics []listenerEntry[rawStaticListener]) {
 	var bodies []rawListenerBody
 	for _, rl := range listeners {
@@ -409,9 +410,10 @@ func (p *parse) ecdsSubscriptions(listeners []listenerEntry[rawListener], static
 	}
 }
 
-// bodySubscriptions records the HCM and router upstream subscriptions of one
-// listener and returns how many it saw. ok is false when one hides others: a
-// router from ECDS carries its upstream filters in the ECDS entry.
+// bodySubscriptions records the network, HCM and router upstream subscriptions
+// of one listener and returns how many it saw. ok is false when one hides
+// others: a router from ECDS carries its upstream filters in the ECDS entry,
+// and an HCM from network ECDS its HTTP filters.
 func (p *parse) bodySubscriptions(b rawListenerBody) (seen int, ok bool) {
 	ok = true
 	chains := b.FilterChains
@@ -420,6 +422,15 @@ func (p *parse) bodySubscriptions(b rawListenerBody) (seen int, ok bool) {
 	}
 	for _, fc := range chains {
 		for _, nf := range fc.Filters {
+			if d := nf.ConfigDiscovery; d != nil {
+				seen++
+				p.subscribe(ecdsNetwork, nf.Name, d.ConfigSource)
+				// An HCM, bare or in a matcher wrapper, may come from it.
+				ok = ok && !slices.ContainsFunc(d.TypeURLs, func(u string) bool {
+					return typeName(u) == typeName(hcmType) || typeName(u) == typeName(matcherType)
+				})
+				continue
+			}
 			var hcm rawHCM
 			if !isHCM(nf) || json.Unmarshal(nf.TypedConfig, &hcm) != nil {
 				continue

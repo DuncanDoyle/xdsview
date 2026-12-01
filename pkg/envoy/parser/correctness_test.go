@@ -323,6 +323,20 @@ func ecdsSection(names ...string) string {
 	return `{"@type": "type.googleapis.com/envoy.admin.v3.EcdsConfigDump", "ecds_filters": [` + strings.Join(entries, ",") + `]}`
 }
 
+const (
+	rbacNetworkType = "type.googleapis.com/envoy.extensions.filters.network.rbac.v3.RBAC"
+	hcmType         = "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager"
+)
+
+// networkECDSListener is a listener whose first network filter, "n", comes
+// from ECDS with the given allowed types, before an HCM whose filter "x" does too.
+func networkECDSListener(name string, netTypes ...string) string {
+	return `{"name": "` + name + `", "active_state": {"listener": {"name": "` + name + `", "filter_chains": [{"filters": [
+ {"name": "n", "config_discovery": {"config_source": {"ads": {}}, "type_urls": ["` + strings.Join(netTypes, `", "`) + `"]}},
+ {"name": "envoy.filters.network.http_connection_manager", "typed_config": {"route_config": {"name": "` + name + `"}, "http_filters": [` + ecdsDiscovery("x", ads) + `,
+  {"name": "envoy.filters.http.router", "typed_config": {"@type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router"}}]}}]}]}}}`
+}
+
 // ecdsCluster is a ClustersConfigDump whose cluster has an upstream ECDS filter.
 func ecdsCluster(name, source string) string {
 	return `{"@type": "type.googleapis.com/envoy.admin.v3.ClustersConfigDump", "dynamic_active_clusters": [{"cluster": {"name": "c",
@@ -366,6 +380,16 @@ func TestECDS_SubscriptionKey(t *testing.T) {
 			[]string{ecdsSection(), ecdsSection("x")}, map[slot]string{{0, -1}: ""}, 1},
 		{"a listener filter subscribes too", []string{ecdsListener("a", `"listener_filters": [`+ecdsDiscovery("x", ads)+`], `, ecdsDiscovery("x", ads)+",", "")},
 			[]string{ecdsSection("x")}, map[slot]string{{0, -1}: ""}, 1},
+		// A network filter from ECDS has its own category (ecds_filter_network). One
+		// that may deliver an HCM hides that HCM's HTTP subscriptions: the map is unknown.
+		{"a network filter subscribes", []string{networkECDSListener("a", rbacNetworkType)},
+			[]string{ecdsSection("x"), ecdsSection("n")}, map[slot]string{{0, -1}: model.ConfigECDS}, 0},
+		{"a network filter may be an HCM", []string{networkECDSListener("a", rbacNetworkType, hcmType)},
+			[]string{ecdsSection("x"), ecdsSection("n")}, map[slot]string{{0, -1}: ""}, 1},
+		{"a network filter may be a wrapped HCM", []string{networkECDSListener("a", "type.googleapis.com/envoy.extensions.common.matching.v3.ExtensionWithMatcher")},
+			[]string{ecdsSection("x"), ecdsSection("n")}, map[slot]string{{0, -1}: ""}, 1},
+		{"a network filter, its entry in the http section", []string{networkECDSListener("a", rbacNetworkType)},
+			[]string{ecdsSection("n"), ecdsSection("x")}, map[slot]string{{0, -1}: ""}, 0},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -422,9 +446,9 @@ func TestECDS_NetworkAndRouter(t *testing.T) {
 }
 
 // TestECDS_MixedCategories: Envoy writes one EcdsConfigDump per filter
-// category. The parser doesn't count network subscriptions, so with one the
-// sections can't be mapped and an HTTP filter whose entry is there stays
-// unresolved, with a warning (design phase 11 §5, F1: fail-closed).
+// category, in key order (http, network, upstream http). A network filter from
+// ECDS that can't be an HCM counts as a network subscription, so the sections
+// map and the HTTP filter takes its entry (phase 11 F1).
 func TestECDS_MixedCategories(t *testing.T) {
 	for _, path := range dumps(t, "ecds-mixed") {
 		snap := parsePath(t, path, model.CaptureComplete)
@@ -440,8 +464,9 @@ func TestECDS_MixedCategories(t *testing.T) {
 		for _, w := range snap.Warnings {
 			ambiguous = ambiguous || (w.Code == model.WarnECDSAmbiguous && w.Subject == f.ID)
 		}
-		if ecds != 2 || fc.NetworkFilters[0].Discovery == nil || f.Name != "ecds.found" || f.Discovery == nil || f.Discovery.Source != "" || !ambiguous {
-			t.Errorf("%s: %d ECDS sections, %s = %+v, ambiguous %v; want 2 sections and ecds.found unresolved with a warning", path, ecds, f.Name, f.Discovery, ambiguous)
+		const lua = "type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua"
+		if ecds != 2 || fc.NetworkFilters[0].Discovery == nil || f.Name != "ecds.found" || f.Discovery == nil || f.Discovery.Source != model.ConfigECDS || f.Type != lua || ambiguous {
+			t.Errorf("%s: %d ECDS sections, %s = %+v, type %q, ambiguous %v; want 2 sections and ecds.found on its ECDS config", path, ecds, f.Name, f.Discovery, f.Type, ambiguous)
 		}
 	}
 }

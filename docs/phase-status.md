@@ -41,9 +41,9 @@ bug fixes, missing designed behaviour, tests, docs
 new features, architecture changes, new dependencies
 
 ### Queue
-- [ ] S1 Tests first: F1 and F2 at the parser.Parse and render.Text boundaries ← CURRENT
-- [ ] S2 Fix F1 (parser) and F2 (render)
-- [ ] S3 Codex sub-phase review, triage
+- [x] S1 Tests first: `TestECDS_MixedCategories` (both recordings), four `TestECDS_SubscriptionKey` network cases, `TestText_ECDSAmbiguous`; the F1 and F2 tests failed before the fix
+- [x] S2 F1: `bodySubscriptions` counts network filters from ECDS as `ecds_filter_network`, and one that allows an HCM (bare or wrapped) keeps the map unknown. F2: a row with an `ecds-ambiguous` warning says its config is in the dump but not known to be its. Goldens: only `ecds-mixed` changes
+- [ ] S3 Codex sub-phase review, triage ← CURRENT
 - [ ] S4 Close: phase-11.1-complete.md, then Phase 11 close
 
 ## Program

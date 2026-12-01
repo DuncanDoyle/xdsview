@@ -3,8 +3,7 @@ mixed 0.0.0.0:8080 · active
    └─ vhost any [*]
       └─ route / (prefix)
          filters (request order):
-           1? ecds.found                 unresolved: no ECDS config in this dump
-               warning: filter "ecds.found": an ECDS config has its name, but the dump doesn't say which filter category it belongs to
-           2  envoy.filters.http.router  on
+           1 ecds.found                 on · ECDS
+           2 envoy.filters.http.router  on
          backend: web_backend
 ignored dump sections: BootstrapConfigDump, ClustersConfigDump, ScopedRoutesConfigDump, SecretsConfigDump

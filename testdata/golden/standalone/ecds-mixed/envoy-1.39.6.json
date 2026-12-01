@@ -34,10 +34,18 @@
                 {
                   "id": "L0/C0/N1/F0",
                   "name": "ecds.found",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua",
+                    "default_source_code": {
+                      "inline_string": "-- found"
+                    }
+                  },
                   "discovery": {
                     "typeUrls": [
                       "type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua"
-                    ]
+                    ],
+                    "source": "ecds"
                   }
                 },
                 {
@@ -147,10 +155,12 @@
         {
           "slot": "L0/C0/N1/F0",
           "name": "ecds.found",
-          "runs": "unknown",
-          "state": "unresolved",
-          "request": "unknown",
-          "response": "unknown"
+          "type": "type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "ecds"
         },
         {
           "slot": "L0/C0/N1/F1",
@@ -168,6 +178,23 @@
   "claims": [
     {
       "id": "kgateway/0",
+      "subject": "L0/C0/N1/F0",
+      "assertion": {
+        "kind": "extensionSource",
+        "filterKind": "lua"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "structure",
+          "subject": "L0/C0/N1/F0",
+          "field": "type"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/1",
       "subject": "L0/C0/N1/F1",
       "assertion": {
         "kind": "extensionSource",
@@ -184,11 +211,5 @@
       "module": "kgateway"
     }
   ],
-  "warnings": [
-    {
-      "subject": "L0/C0/N1/F0",
-      "code": "ecds-ambiguous",
-      "message": "filter \"ecds.found\": an ECDS config has its name, but the dump doesn't say which filter category it belongs to"
-    }
-  ]
+  "warnings": []
 }
