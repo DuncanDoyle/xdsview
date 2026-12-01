@@ -26,7 +26,7 @@ created= dest=
 
 cleanup() {
   [ -n "$created" ] && docker rm -f "$container" >/dev/null 2>&1 || true
-  [ -n "$dest" ] && rm -f "$dest/config_dump.json.tmp" "$dest/server_info.json.tmp"
+  [ -n "$dest" ] && rm -f "$dest/config_dump.json.tmp-$$" "$dest/server_info.json.tmp-$$"
   return 0
 }
 trap cleanup EXIT
@@ -68,11 +68,12 @@ for c in "${cases[@]}"; do
   dest=${dest:-$dir/envoy}/envoy-$version
   echo "case $c, Envoy $version"
 
-  # Set before create: a signal during create must still remove the container.
+  # Set before create, so a signal during create still removes the container;
+  # cleared if create fails, so a container of the same name is never ours to remove.
   created=1
   # The admin port is bound to a free loopback port; --concurrency 1 keeps server_info stable.
   docker create --name "$container" -p 127.0.0.1::9901 "$image" \
-    -c /etc/fixture/envoy.yaml --concurrency 1 --log-level warn >/dev/null
+    -c /etc/fixture/envoy.yaml --concurrency 1 --log-level warn >/dev/null || { created=; exit 1; }
   docker cp "$dir/config" "$container:/etc/fixture" >/dev/null
   docker start "$container" >/dev/null
   port=$(docker port "$container" 9901/tcp | head -1 | sed 's/.*://')
@@ -102,14 +103,15 @@ for c in "${cases[@]}"; do
     exit 1
   fi
 
-  # Fetch both, write both to temp files, then rename: until the renames an earlier recording stays whole.
+  # Fetch both, write both to this run's temp files, then rename. Until the renames an
+  # earlier recording stays whole; an interrupt between them can mix old and new, which git shows.
   info=$(get "$admin/server_info" | jq -e '{version, state, command_line_options: {concurrency: .command_line_options.concurrency}} | select(.state == "LIVE" and (.version | contains("/" + $v + "/")))' --arg v "$version")
   mkdir -p "$dest"
   # Object keys sorted (their order carries no meaning); section and list order kept.
-  printf '%s\n' "$norm" >"$dest/config_dump.json.tmp"
-  printf '%s\n' "$info" >"$dest/server_info.json.tmp"
-  mv "$dest/config_dump.json.tmp" "$dest/config_dump.json"
-  mv "$dest/server_info.json.tmp" "$dest/server_info.json"
+  printf '%s\n' "$norm" >"$dest/config_dump.json.tmp-$$"
+  printf '%s\n' "$info" >"$dest/server_info.json.tmp-$$"
+  mv "$dest/config_dump.json.tmp-$$" "$dest/config_dump.json"
+  mv "$dest/server_info.json.tmp-$$" "$dest/server_info.json"
   echo "  wrote $dest"
 
   docker rm -f "$container" >/dev/null

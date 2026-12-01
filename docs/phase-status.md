@@ -15,7 +15,7 @@ Status: plan steps 1–4 done on the branch; Codex phase review next.
 - [x] Q3 Plan steps 1–3: `hack/record-envoy.sh`; seven cases on 1.38.7 and 1.39.6, each recorded twice and compared; every recordable-case assertion runs on both recordings; new goldens (design §9)
 - [x] Q3b Plan step 4 docs: D-025, roadmap, design §9
 - [ ] Q3c Replace the recordable hand-built dumps: separate last commit, owner decides whether to keep it
-- [ ] Q4 Codex phase review, triage — r1 `reviews/phase-codex.md`: 3 P1, 5 P2, 1 P3, all accepted and fixed; r2 `reviews/phase-r2-codex.md`: 2 P1, 3 P2, 1 P3, all accepted and fixed ← CURRENT
+- [ ] Q4 Codex phase review, triage — r1 `reviews/phase-codex.md`: 3 P1, 5 P2, 1 P3, all accepted and fixed; r2 `reviews/phase-r2-codex.md`: 2 P1, 3 P2, 1 P3, all accepted and fixed; r3 `reviews/phase-r3-codex.md`: 3 P1, 2 P2; 1 P1 rejected (publish window, git restores), the rest fixed ← CURRENT
 - [ ] Q5 (P3 correctness) F1: HTTP ECDS filters unresolved (fail-closed) when a non-HCM network ECDS subscription exists — src: design §5; sub-phase 11.1 if the owner approves
 - [ ] Q6 (P3 correctness) F2: row text says "no ECDS config in this dump" for an ambiguous one — src: design §5; sub-phase 11.1 if the owner approves
 
