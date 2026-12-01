@@ -6,13 +6,13 @@ Base: ceaba59981acd6a56db6a161e2b4695cbb0f1dd8
 Author: anthropic (claude-opus-5-5)
 Advisory: none
 Docs: docs/phases/phase-11/
-Status: design r2 after the Codex design review; waiting on the owner.
+Status: design r2 approved (2026-12-01); implementing plan steps 1–4.
 
 ### Queue
 - [x] Q0 Feasibility spike: stock Envoy 1.38.7 and 1.39.6 with file-based LDS and ECDS; findings F1–F5 in design §5
 - [x] Q1 Design + plan Codex review, triage — reviews/design-codex.md: 1 P1, 4 P2, 1 P3, all accepted; design r2
-- [ ] Q2 Owner approves design ← CURRENT
-- [ ] Q3 Plan steps 1–4: script, six cases on both versions, tests on recordings, hand-built dumps trimmed
+- [x] Q2 Owner approves design r2 (2026-12-01)
+- [ ] Q3 Plan steps 1–4: script, six cases on both versions, tests on recordings, hand-built dumps trimmed ← CURRENT
 - [ ] Q4 Codex phase review, triage
 - [ ] Q5 (P3 correctness) F1: HTTP ECDS filters unresolved (fail-closed) when a non-HCM network ECDS subscription exists — src: design §5; sub-phase 11.1 if the owner approves
 - [ ] Q6 (P3 correctness) F2: row text says "no ECDS config in this dump" for an ambiguous one — src: design §5; sub-phase 11.1 if the owner approves
@@ -40,6 +40,7 @@ Consumers: none for this phase (test data; a fix in 11.1 would be a patch). E16 
 - Phase 7 deferred (D-011): resumes only on a named convergence question from the program.
 
 ## Notes
+- 2026-12-01: owner approved design r2. Replace vs keep the recordable hand-built dumps is not decided: replacement goes in a separate, last commit that can be dropped. Sub-phase 11.1 (F1, F2) not approved yet.
 - 2026-12-01: owner asked for A8 as its own work ("in whatever shape or form you think is needed"). Phase 11, branch `duncandoyle/plainEnvoy`. The kgateway#15067 carry-over line is removed: the comment with the cost and stale-collision data was posted on 2026-11-26.
 - 2026-11-30: owner said go: merged to `main` (`ca6ad4c`, fast-forward), pushed, tagged `v0.8.0`. No CI workflows in the repo. Program session asked to update E16. After the owner reloaded the gh token: #33 closed, notice kgwctl#20.
 - 2026-11-30: owner approved design r2. Implemented; the provenance gap keys on a partial listener section, so a skipped HCM also counts (design §3.3, as built).

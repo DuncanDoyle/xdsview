@@ -136,7 +136,7 @@ One contract break, then core correctness (D-020).
 - Minor `v0.8.0`.
 
 ### Phase 11 — Recorded Standalone-Envoy Dumps (A8)
-**Status:** Design r2 (Codex design review triaged), waiting on the owner.
+**Status:** Design r2 approved (2026-12-01); implementing.
 **Docs:** `docs/phases/phase-11/`
 **Item:** A8 (Phase 9 advisory): neutral core paths tested only on hand-built dumps
 

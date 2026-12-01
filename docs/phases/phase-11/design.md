@@ -1,6 +1,6 @@
 # Phase 11 — Recorded Standalone-Envoy Dumps: design
 
-**Status:** r2 after the Codex design review (`reviews/design-codex.md`, six findings, all accepted). Waiting on the owner.
+**Status:** r2, approved by the owner (2026-12-01). Codex design review: `reviews/design-codex.md`, six findings, all accepted.
 **Item:** A8 (Phase 9 advisory, xdsview F2): "Neutral core paths tested only on hand-built dumps".
 **Base:** `ceaba59`
 
