@@ -113,6 +113,8 @@ F1 (P3: missed resolution, fail-closed) and F2 (P3) are in the neutral core, and
 
 ## 6. Fixing what the recordings show
 
+Done in sub-phase 11.1 (`phase-11.1-complete.md`). As built, the map also stays unknown for any `HttpConnectionManager` type (drain-aware too) and for an ECDS entry that itself subscribes.
+
 Recording finishes first (plan steps 1–4). Fixes come after, as a stabilization sub-phase 11.1 the owner approves:
 
 - **F1:** count network subscriptions on listener network filters as `ecds_filter_network`, so the section map resolves when every category is accounted for. The map stays unknown when a network subscription allows the HCM type, as it does today for a router from ECDS. Tested on `ecds-mixed` (resolves). The case where a network subscription allows the HCM type, so the map must stay unknown, needs an HTTP entry next to a discovered HCM; no recording has one, so 11.1 adds one to `ecds-network` or tests it with a dump built in the test.

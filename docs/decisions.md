@@ -233,5 +233,5 @@ Append-only. Newest at the bottom. Supersede, don't edit.
 - A small xDS server instead of files: rejected, a new dependency for no case that needs it.
 
 **Consequences:**
-- The recordings showed two ECDS defects no hand-built dump could (phase 11 design §5, F1 and F2), tracked for sub-phase 11.1.
-- Whether the recordable hand-built dumps are replaced or kept is the owner's call; replacing them is one separate commit.
+- The recordings showed two ECDS defects no hand-built dump could (phase 11 design §5, F1 and F2); sub-phase 11.1 fixed them. The ECDS section map is trusted only when the dump shows every subscription that could own an entry; anything that may hide one keeps it unknown (fail-closed). A filter chain draining after an in-place update is not in the dump; that case waits on the owner.
+- The owner kept the replacement: the six recordable hand-built dumps are gone; four stay, each with its reason.

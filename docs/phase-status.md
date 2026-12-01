@@ -6,7 +6,7 @@ Base: ceaba59981acd6a56db6a161e2b4695cbb0f1dd8
 Author: anthropic (claude-opus-5-5)
 Advisory: none
 Docs: docs/phases/phase-11/
-Status: sub-phase 11.1 (F1, F2) open.
+Status: complete (2026-12-01). Release: owner said go; the coordinating session merges to `main` and tags `v0.8.1`.
 
 ### Queue
 - [x] Q0 Feasibility spike: stock Envoy 1.38.7 and 1.39.6 with file-based LDS and ECDS; findings F1–F5 in design §5
@@ -16,40 +16,24 @@ Status: sub-phase 11.1 (F1, F2) open.
 - [x] Q3b Plan step 4 docs: D-025, roadmap, design §9
 - [x] Q3c Replace the recordable hand-built dumps (six) and their goldens; `testdata/fixtures/README.md`. Separate last commit: the owner decides whether to keep it
 - [x] Q4 Codex phase review, triage — r1 `reviews/phase-codex.md`: 3 P1, 5 P2, 1 P3, all accepted and fixed; r2 `reviews/phase-r2-codex.md`: 2 P1, 3 P2, 1 P3, all accepted and fixed; r3 `reviews/phase-r3-codex.md`: 3 P1, 2 P2; 1 P1 rejected (publish window, git restores), the rest fixed; r4 `reviews/phase-r4-codex.md`: 2 P1, 1 P2, all fixed; r5 `reviews/phase-r5-codex.md`: 2 P1, both fixed; r6 `reviews/phase-r6-codex.md`: 3 P1, 2 fixed, 1 rejected (token collision); r7 `reviews/phase-r7-codex.md`: no P1, 1 P2 fixed, 1 P3 deferred. Loop stopped; two rejected P1s (r3 #1 publish window, r6 #1 token collision) await the owner
-- [ ] Q5 (P3 correctness) F1: HTTP ECDS filters unresolved (fail-closed) when a non-HCM network ECDS subscription exists — src: design §5; sub-phase 11.1 ← CURRENT
-- [ ] Q6 (P3 correctness) F2: row text says "no ECDS config in this dump" for an ambiguous one — src: design §5; sub-phase 11.1
+- [x] Q5 (P3 correctness) F1: HTTP ECDS filters unresolved (fail-closed) when a non-HCM network ECDS subscription exists — sub-phase 11.1 (`89e55b4`, review fixes `ea8e76b`, `e8640a0`, `920b3d6`): network ECDS subscriptions were not counted, so the section map stayed unknown; now counted as `ecds_filter_network`, with the map kept unknown when a subscription may be hidden
+- [x] Q6 (P3 correctness) F2: row text says "no ECDS config in this dump" for an ambiguous one — sub-phase 11.1 (`89e55b4`): one fixed text for every unresolved filter; an `ecds-ambiguous` one now says its config is in the dump but not known to be its
 
 ### Exit gates
-- [x] tests/vet pass (observed, 2026-12-01, at the replacement commit)
-- [ ] all queue items done or deferred
+- [x] tests/vet pass (observed, 2026-12-01, at the close)
+- [x] all queue items done or deferred
 - [x] design+plan cross-model review + triage: reviews/design-codex.md
 - [x] phase cross-model review + triage: reviews/phase-codex.md, phase-r2 … phase-r7-codex.md
-- [ ] decisions.md / design / plan in sync with code
-- [ ] phase-11-complete.md written, roadmap updated, tracked items closed
+- [x] decisions.md / design / plan in sync with code (D-025; design §6 and §9 as built)
+- [x] phase-11-complete.md and phase-11.1-complete.md written, roadmap updated, queue closed
 
 ## Sub-phase
-Sub-phase: 11.1 — ECDS network category and ambiguous-row text (F1, F2)
-Kind: stabilization
-Base: d689f789e5165337e4373d6817d2a214a53ad570
-Author: anthropic (claude-opus-5-5)
-Brief: docs/phases/phase-11/phase-11.1-brief.md
-
-### Allowed work
-bug fixes, missing designed behaviour, tests, docs
-
-### Not allowed
-new features, architecture changes, new dependencies
-
-### Queue
-- [x] S1 Tests first: `TestECDS_MixedCategories` (both recordings), four `TestECDS_SubscriptionKey` network cases, `TestText_ECDSAmbiguous`; the F1 and F2 tests failed before the fix
-- [x] S2 F1: `bodySubscriptions` counts network filters from ECDS as `ecds_filter_network`, and one that allows an HCM (bare or wrapped) keeps the map unknown. F2: a row with an `ecds-ambiguous` warning says its config is in the dump but not known to be its. Goldens: only `ecds-mixed` changes
-- [x] S3 Codex sub-phase review, triage — r1 `reviews/11.1-codex.md`: 2 P1, 1 P3; #1 and #2a fixed, #2b deferred to the owner, #3 partly; r2 `reviews/11.1-r2-codex.md`: 1 P1 fixed, 2 P3 deferred; r3 `reviews/11.1-r3-codex.md`: 1 P1, 1 P3, fixed; r4 `reviews/11.1-r4-codex.md`: 1 P1 (the r3 fix hid a subscription), fixed by reverting it, r3 #1 kept as a fail-closed limit; 1 P3 fixed; loop stopped
-- [ ] S4 Close: phase-11.1-complete.md, then Phase 11 close ← CURRENT
+none (11.1 closed: `phase-11.1-complete.md`)
 
 ## Program
 Program file: https://github.com/DuncanDoyle/kgateway-tooling/blob/main/program.md
 Waiting on: nothing.
-Consumers: none for this phase (test data; a fix in 11.1 would be a patch). E16 (`v0.8.0`): kgwctl Phase 4c.3. E15 (`v0.7.3`): kgwctl `proxy routes`, kgwctl Phase 6 via E7, Snellius Phase 12. E6, E11, E13 available.
+Consumers: no edge changes; `v0.8.1` is a parser and render bug fix (F1, F2) for every consumer. E16 (`v0.8.0`): kgwctl Phase 4c.3. E15 (`v0.7.3`): kgwctl `proxy routes`, kgwctl Phase 6 via E7, Snellius Phase 12. E6, E11, E13 available.
 
 ## Carry-over (for later phases)
 - ECDS join during a filter-chain drain (11.1 review #2b): a filter chain draining after an in-place update isn't in the dump, so its ECDS subscription can own the only entry the section map attaches. Pre-existing since Phase 9; one drain window. Owner decides: accept as a documented limit, or stop resolving section-mapped ECDS configs.
@@ -59,6 +43,7 @@ Consumers: none for this phase (test data; a fix in 11.1 would be a patch). E16 
 - Phase 7 deferred (D-011): resumes only on a named convergence question from the program.
 
 ## Notes
+- 2026-12-01: sub-phase 11.1 and Phase 11 closed on `duncandoyle/plainEnvoy`, local only. 11.1: four Codex rounds; round 1 #2b (filter-chain drain) deferred to the owner, round 3 #1 kept as a fail-closed limit after its fix was reverted in round 4. Release step: owner said go; the coordinating session merges, pushes and tags `v0.8.1`, then the program and consumer notices.
 - 2026-12-01: owner decisions, all as recommended: keep the replacement commit; agrees with rejecting r3 #1 and r6 #1; sub-phase 11.1 approved (F1: resolve HTTP ECDS only when no network subscription can deliver an HCM; F2: row text consistent with the warning); release after 11.1: owner said go, the coordinating session merges to main and tags v0.8.1. This session stops at local commits.
 - 2026-12-01: plan steps 1–4 done on `duncandoyle/plainEnvoy`, not pushed. The replacement of the hand-built dumps is the last commit and can be dropped; every commit before it passes go vet and go test on its own. Codex phase review: seven rounds, the last with no P1 or P2.
 - 2026-12-01: owner approved design r2. Replace vs keep the recordable hand-built dumps is not decided: replacement goes in a separate, last commit that can be dropped. Sub-phase 11.1 (F1, F2) not approved yet.

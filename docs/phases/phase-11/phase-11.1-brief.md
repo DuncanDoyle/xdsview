@@ -43,7 +43,7 @@ Out: network filter configs from ECDS themselves (the parser still doesn't resol
 Design §6 as approved. `docs/decisions.md`: none expected (bug fix within the design).
 
 ## Definition of done
-- [ ] acceptance tests fail before, pass after (report both)
-- [ ] full test suite passes
-- [ ] cross-model review of `git diff d689f78..HEAD` + triage (stabilization)
-- [ ] phase-11.1-complete.md written; phase-status.md updated; queue items closed with root cause + commit
+- [x] acceptance tests fail before, pass after (report both)
+- [x] full test suite passes
+- [x] cross-model review of `git diff d689f78..HEAD` + triage (stabilization)
+- [x] phase-11.1-complete.md written; phase-status.md updated; queue items closed with root cause + commit

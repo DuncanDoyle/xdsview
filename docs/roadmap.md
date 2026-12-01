@@ -136,18 +136,18 @@ One contract break, then core correctness (D-020).
 - Minor `v0.8.0`.
 
 ### Phase 11 — Recorded Standalone-Envoy Dumps (A8)
-**Status:** Design r2 approved (2026-12-01); implementing.
+**Status:** Complete (2026-12-01); release `v0.8.1` by the coordinating session. Record: `docs/phases/phase-11/phase-11-complete.md`.
 **Docs:** `docs/phases/phase-11/`
 **Item:** A8 (Phase 9 advisory): neutral core paths tested only on hand-built dumps
 
 - Record static bootstrap, TCP proxy, default chain, ECDS (HTTP and network) and router upstream filter cases from a stock Envoy, no control plane, on the Envoy versions the kgateway recordings run.
 - Tests run on the recordings; a hand-built dump stays only for input Envoy cannot produce.
-- Defects the recordings show (the spike found two in ECDS handling) go to a stabilization sub-phase the owner approves.
+- Sub-phase 11.1 fixed the two ECDS defects the recordings showed: HTTP filters from ECDS resolve next to network filters from ECDS, and an ambiguous row says so.
 
 ### Standing — Support a new kgateway minor or Envoy release
 **Starts:** when the program or a consumer moves to a new kgateway minor or Envoy release (program P-012).
 
-1. Re-record the scenario dumps on the new version (`hack/record-dumps.sh`).
+1. Re-record the scenario dumps on the new version (`hack/record-dumps.sh`). For a new Envoy release, also record `testdata/standalone` on it (`hack/record-envoy.sh <envoy-version>`) and add it to the recording test's version list.
 2. Re-read the sides table (`pkg/envoy/chain/sides.go`) and the policy field table (`pkg/adapter/kgateway`) against their cited sources; update their versions and `CheckedMinors()`.
 3. Re-read the HTTPRoute API version `source/kube` lists.
 4. Run the version test (`TestVersionTables_MatchCorpus`) and the table coverage tests.
