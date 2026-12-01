@@ -14,8 +14,8 @@ Tests first in each step; each new test fails before its code change. Each step 
 2. **JWT (R2, R4).** `globalDisable["jwt"]`; the helper identity check (`set_metadata` with one entry writing `{"disable": true}` to `dev.kgateway.disable_<name>`, for all three helpers); the outer-slot name check in `configures`. Remove the `jwt` exclusion. Tests: `route-jwt`, `route-jwt-off`; the oauth2-JWT negative; helper negatives (other type, other namespace, no value, `false`, not installed); the mixed-scope fail-closed case.
 3. **ACL (R3).** Generalise `runsRustformation` to `runsKgatewayModule`, taking the `filter_name`; a module file, when set, decides over the name (as Envoy does), for ACL and `transformation`. `httpACL` case requiring the installed slot name. Remove the `httpACL` exclusion. Tests: `route-acl`; the R3 negatives, including a Composite under the ACL name; file-only positives for ACL and `transformation`.
 4. **Extension claim (R5).** Add `envoy.filters.http.oauth2` to `extensionFilters`. Test: the oauth2 slot claims `GatewayExtension demo/oauth2-test`.
-5. **Goldens and docs (R8, R9).** Remove the exclusion map and its check. `go test ./cmd/krp -update`; diff outside scenario 11 with `v2.5.1` → `v2.5.2` normalised must be empty. `decisions.md` entry (D-026; Phase 11's branch takes D-025) for the name checks and the R6 deferral. `phase-status.md` and `roadmap.md` are merged with Phase 11's state when both branches land, not on this branch.
-6. **Gates.** `go test ./...`, `go vet ./...`, hygiene test. Codex phase review of `ceaba59..HEAD`, triage, fixes.
+5. **Goldens and docs (R8, R9).** Remove the exclusion map and its check. `go test ./cmd/krp -update`; diff outside scenario 11 with `v2.5.1` → `v2.5.2` normalised must be empty. `decisions.md` entry (D-026; D-025 is Phase 11's) for the name checks and the R6 deferral. After the rebase onto `066266e`, `phase-status.md` and `roadmap.md` gain Phase 12 on this branch.
+6. **Gates.** `go test ./...`, `go vet ./...`, hygiene test. Codex phase review of Phase 12's commits (`ceaba59..HEAD` before the rebase, `066266e..HEAD` after it), triage, fixes.
 
 ## Files
 

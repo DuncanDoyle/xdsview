@@ -145,7 +145,7 @@ One contract break, then core correctness (D-020).
 - Sub-phase 11.1 fixed the two ECDS defects the recordings showed: HTTP filters from ECDS resolve next to network filters from ECDS, and an ambiguous row says so.
 
 ### Phase 12 — Remaining kgateway Policy Fields (#30)
-**Status:** Implemented; Codex round 4 pending. Release `v0.9.0` by the coordinating session.
+**Status:** Complete (2026-12-01); release `v0.9.0` by the coordinating session. Record: `docs/phases/phase-12/phase-12-complete.md`.
 **Docs:** `docs/phases/phase-12/`
 **Issue:** #30 (stays open for the unrecorded cases)
 

@@ -6,7 +6,7 @@ Base: ceaba59981acd6a56db6a161e2b4695cbb0f1dd8 (rebased onto `066266e`, `v0.8.1`
 Author: anthropic (claude-opus-5-5)
 Advisory: none
 Docs: docs/phases/phase-12/
-Status: implemented on `duncandoyle/policyFields`; Codex round 4 pending. Release: owner said go; the coordinating session merges to `main` and tags `v0.9.0`.
+Status: complete (2026-12-01). Release: owner said go; the coordinating session merges to `main` and tags `v0.9.0`.
 
 ### Queue
 - [x] Q0 Scenario 11: each unmapped TrafficPolicy field recorded on kgateway v2.5.2 in kind; decompressor added to the sides table
@@ -14,15 +14,15 @@ Status: implemented on `duncandoyle/policyFields`; Codex round 4 pending. Releas
 - [x] Q2 Owner approves design r2 (2026-12-01)
 - [x] Q3 Plan steps 1–5: nine fields by kind; `jwt` and `httpACL` name checks; oauth2 GatewayExtension; exclusion list removed; `PolicyTableVersion` v2.5.2; 17 goldens outside scenario 11 change in the version string only
 - [x] Q4 Codex phase review, triage — r1 `reviews/phase-codex.md`: 2 P1, 3 P2, 2 P3; r2 `reviews/phase-r2-codex.md`: 1 P1, 1 P2, 2 P3; r3 `reviews/phase-r3-codex.md`: 1 P1, 1 P2; all accepted and fixed. Rounds 2–3 drifted to helper shapes kgateway doesn't emit
-- [ ] Q5 Codex round 4 on the r3 fix and the rebase resolutions ← CURRENT
+- [x] Q5 Codex round 4 on the r3 fix and the rebase — `reviews/phase-r4-codex.md`: 2 P2 (record consistency), both fixed; no code regression; round 5 `reviews/phase-r5-codex.md` on those doc fixes
 
 ### Exit gates
 - [x] tests/vet pass (observed, 2026-12-01, after the rebase)
 - [x] all queue items done or deferred
 - [x] design+plan cross-model review + triage: reviews/design-codex.md
-- [ ] phase cross-model review + triage: reviews/phase-codex.md, phase-r2 … phase-r4-codex.md
+- [x] phase cross-model review + triage: reviews/phase-codex.md, phase-r2 … phase-r5-codex.md
 - [x] decisions.md / design / plan in sync with code (D-026; design R2/R3 amended in the fix rounds)
-- [ ] phase-12-complete.md written, roadmap updated, queue closed
+- [x] phase-12-complete.md written, roadmap updated, queue closed
 
 ## Sub-phase
 none
@@ -40,6 +40,7 @@ Consumers: no edge changes; `v0.9.0` adds kgateway filter links (more `FilterLin
 - Phase 7 deferred (D-011): resumes only on a named convergence question from the program.
 
 ## Notes
+- 2026-12-01: Phase 12 closed on `duncandoyle/policyFields`, local only. Codex round 4 confirmed the round 3 fix and the rebase, and found two record-consistency P2s, fixed; round 5 checked those fixes. Release step: owner said go; the coordinating session merges and tags `v0.9.0`, then the program file and notices to kgwctl and Snellius.
 - 2026-12-01: owner accepted the ECDS filter-chain drain gap (11.1 review #2b) as a documented limit: a chain draining after an in-place update isn't in the dump, so for one drain window its ECDS subscription can own the entry the section map attaches. Removed from the carry-over; D-025 says so.
 - 2026-12-01: owner said go on Phase 12: Codex round 4, release `v0.9.0` (the coordinating session merges and tags), unrecorded cases left on #30. Branch `duncandoyle/policyFields` rebased onto `066266e` (`v0.8.1`); D-025 stays Phase 11's, Phase 12's is D-026. Tests and goldens unchanged by the rebase.
 - 2026-12-01: Phase 12 (#30) on `duncandoyle/policyFields`: scenario 11 recorded on kgateway v2.5.2; owner approved design r2; plan steps 1–5 done; Codex phase rounds 1–3 fixed (rounds 2–3 drifted to helper shapes kgateway doesn't emit). Two-codec compression stays unplaced (#34).

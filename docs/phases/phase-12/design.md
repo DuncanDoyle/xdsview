@@ -1,8 +1,8 @@
 # Phase 12 — Remaining kgateway Policy Fields: design
 
-**Status:** r2 approved by the owner (2026-12-01) after the Codex design review ([reviews/design-codex.md](reviews/design-codex.md)). Implemented and phase-reviewed in three Codex rounds ([phase-12-complete.md](phase-12-complete.md)); not merged, pushed or tagged. R2 and R3 were amended in the fix rounds. Not yet in `phase-status.md` or `roadmap.md`: Phase 11 (A8) holds those files on another branch, so the status is merged later.
+**Status:** r2 approved by the owner (2026-12-01) after the Codex design review ([reviews/design-codex.md](reviews/design-codex.md)). Complete: implemented and phase-reviewed in four Codex rounds ([phase-12-complete.md](phase-12-complete.md)). R2 and R3 were amended in the fix rounds. Release `v0.9.0`: owner said go; the coordinating session merges and tags.
 **Issue:** [#30](https://github.com/DuncanDoyle/xdsview/issues/30)
-**Base:** `ceaba59` (`ceaba59981acd6a56db6a161e2b4695cbb0f1dd8`)
+**Base:** `ceaba59` (`ceaba59981acd6a56db6a161e2b4695cbb0f1dd8`); rebased onto `066266e` (`v0.8.1`), so Phase 12's commits are `066266e..HEAD`
 **Branch:** `duncandoyle/policyFields`
 **Program:** no edge change. E15's contract (`PolicyRecord`, `FilterLink`) is unchanged; only the kgateway module emits more links.
 

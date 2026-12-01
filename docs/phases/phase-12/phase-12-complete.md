@@ -1,7 +1,7 @@
 # Phase 12 — Remaining kgateway Policy Fields (Complete)
 
-**Completed:** 2026-12-01, local branch `duncandoyle/policyFields`; not merged, pushed or tagged
-**Range:** ceaba59..HEAD of `duncandoyle/policyFields`
+**Completed:** 2026-12-01, branch `duncandoyle/policyFields`. Release: owner said go; the coordinating session merges to `main` and tags `v0.9.0`.
+**Range:** 066266e..HEAD of `duncandoyle/policyFields` (base `ceaba59`, rebased onto `066266e`, `v0.8.1`)
 
 ## Summary
 For #30:
@@ -22,7 +22,9 @@ For #30:
 - `reviews/design-codex.md` — 7 findings (2 P1, 3 P2, 2 P3): 7 accepted; design r2
 - `reviews/phase-codex.md` — round 1, 7 findings (2 P1, 3 P2, 2 P3): 7 accepted and fixed
 - `reviews/phase-r2-codex.md` — round 2, 4 findings (1 P1, 1 P2, 2 P3): 4 accepted and fixed
-- `reviews/phase-r3-codex.md` — round 3, 2 findings (1 P1, 1 P2): 2 accepted and fixed; the fix was not reviewed again (see Notes)
+- `reviews/phase-r3-codex.md` — round 3, 2 findings (1 P1, 1 P2): 2 accepted and fixed
+- `reviews/phase-r4-codex.md` — round 4 (the round 3 fix and the rebase): 2 P2 on record consistency, both fixed; no code regression; rebase kept Phase 11 intact
+- `reviews/phase-r5-codex.md` — round 5 (the round 4 doc fixes)
 
 ## Waivers
 none
@@ -43,10 +45,11 @@ none
 - R2 and R3 were amended in the fix rounds. A disable helper must have kgateway's shape: `set_metadata` with one entry writing `{"disable": true}` to `dev.kgateway.disable_<name>`. A module file decides over the module name, for `transformation` too.
 
 ## Notes for later phases
-- Rounds 2 and 3 found only hand-built helper shapes that kgateway never emits. The round 3 fix makes the matcher require kgateway's exact helper shape. It was not reviewed again; the drift was reported to the coordinator instead of running a round 4.
-- The decision is D-026 because Phase 11's branch adds D-025. `phase-status.md` and `roadmap.md` need Phase 12 when both branches land.
+- Rounds 2 and 3 found only hand-built helper shapes that kgateway never emits. The round 3 fix makes the matcher require kgateway's exact helper shape; round 4 confirmed it.
+- Rebased onto `066266e` (`v0.8.1`). The only conflict was `decisions.md`: D-025 stays Phase 11's, this phase's is D-026. No golden changed in the rebase.
+- The owner accepted the ECDS filter-chain drain gap (11.1 review #2b) as a documented limit (D-025); it left the carry-over.
 
 ## Deferred / open
 - #34: link one policy field to several filters (two-codec compression), with the consumer passing the policy spec in.
-- Not recorded, so not mapped: oauth2's JWT slot, the `*_enabled` auth-metadata helpers, the `basicAuth`/`apiKeyAuth` disable entries.
-- Release: proposed minor `v0.9.0`; notice to kgwctl and Snellius after release.
+- #30 stays open (owner, 2026-12-01) for the cases no recording shows yet: oauth2's JWT slot, the `*_enabled` auth-metadata helpers, the `basicAuth`/`apiKeyAuth` disable entries.
+- After `v0.9.0`: program file and notices to kgwctl and Snellius (more `FilterLink` claims; link evidence names v2.5.2).
