@@ -89,7 +89,7 @@ Envoy keeps ECDS entries and static route configs in hash containers, so their o
 - **Hand-built dumps (R6):** if the owner keeps the replacement commit, the recordable ones are removed once their assertions run on recordings. What stays either way, and why:
   - `cluster-selectors`, `matchers` (custom matcher), `route-actions` (`filter_action`): `example.*` extension types Envoy doesn't register.
   - `coverage`: a route config Envoy would reject (`virtual_hosts: 1`). Its unreadable-section case is built inside the test.
-  - Not `ecds`: its `wrong_type` entry is recordable (§9), so the whole dump is replaced.
+  - `ecds` is not among them: its `wrong_type` entry is recordable (§9). It goes with the other recordable dumps if the replacement is kept, and stays next to its recordings otherwise.
 
 ## 4. Out of scope
 

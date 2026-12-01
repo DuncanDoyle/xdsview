@@ -20,13 +20,14 @@ version=${1:?usage: $0 [--out <dir>] <envoy-version> [case ...]}
 shift
 repo=$(cd "$(dirname "$0")/.." && pwd)
 image=envoyproxy/envoy:v$version
-# A per-run name, so concurrent runs and other containers are never touched.
-container=xdsview-record-$$
+# A per-run token (PID, time, random), so no other run or container shares a name with this one.
+run=$$-$(date +%s)-$RANDOM$RANDOM
+container=xdsview-record-$run
 created= dest=
 
 cleanup() {
   [ -n "$created" ] && docker rm -f "$container" >/dev/null 2>&1 || true
-  [ -n "$dest" ] && rm -f "$dest/config_dump.json.tmp-$$" "$dest/server_info.json.tmp-$$"
+  [ -n "$dest" ] && rm -f "$dest/config_dump.json.tmp-$run" "$dest/server_info.json.tmp-$run"
   return 0
 }
 trap cleanup EXIT
@@ -68,12 +69,11 @@ for c in "${cases[@]}"; do
   dest=${dest:-$dir/envoy}/envoy-$version
   echo "case $c, Envoy $version"
 
-  # Set before create, so a signal during create still removes the container;
-  # cleared if create fails, so a container of the same name is never ours to remove.
+  # Set before create, so a signal during create still removes the container.
   created=1
   # The admin port is bound to a free loopback port; --concurrency 1 keeps server_info stable.
   docker create --name "$container" -p 127.0.0.1::9901 "$image" \
-    -c /etc/fixture/envoy.yaml --concurrency 1 --log-level warn >/dev/null || { created=; exit 1; }
+    -c /etc/fixture/envoy.yaml --concurrency 1 --log-level warn >/dev/null
   docker cp "$dir/config" "$container:/etc/fixture" >/dev/null
   docker start "$container" >/dev/null
   port=$(docker port "$container" 9901/tcp | head -1 | sed 's/.*://')
@@ -108,10 +108,10 @@ for c in "${cases[@]}"; do
   info=$(get "$admin/server_info" | jq -e '{version, state, command_line_options: {concurrency: .command_line_options.concurrency}} | select(.state == "LIVE" and (.version | contains("/" + $v + "/")))' --arg v "$version")
   mkdir -p "$dest"
   # Object keys sorted (their order carries no meaning); section and list order kept.
-  printf '%s\n' "$norm" >"$dest/config_dump.json.tmp-$$"
-  printf '%s\n' "$info" >"$dest/server_info.json.tmp-$$"
-  mv "$dest/config_dump.json.tmp-$$" "$dest/config_dump.json"
-  mv "$dest/server_info.json.tmp-$$" "$dest/server_info.json"
+  printf '%s\n' "$norm" >"$dest/config_dump.json.tmp-$run"
+  printf '%s\n' "$info" >"$dest/server_info.json.tmp-$run"
+  mv "$dest/config_dump.json.tmp-$run" "$dest/config_dump.json"
+  mv "$dest/server_info.json.tmp-$run" "$dest/server_info.json"
   echo "  wrote $dest"
 
   docker rm -f "$container" >/dev/null
