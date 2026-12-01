@@ -43,7 +43,7 @@ new features, architecture changes, new dependencies
 ### Queue
 - [x] S1 Tests first: `TestECDS_MixedCategories` (both recordings), four `TestECDS_SubscriptionKey` network cases, `TestText_ECDSAmbiguous`; the F1 and F2 tests failed before the fix
 - [x] S2 F1: `bodySubscriptions` counts network filters from ECDS as `ecds_filter_network`, and one that allows an HCM (bare or wrapped) keeps the map unknown. F2: a row with an `ecds-ambiguous` warning says its config is in the dump but not known to be its. Goldens: only `ecds-mixed` changes
-- [x] S3 Codex sub-phase review, triage — r1 `reviews/11.1-codex.md`: 2 P1, 1 P3; #1 and #2a fixed, #2b deferred to the owner, #3 partly; r2 `reviews/11.1-r2-codex.md`: 1 P1 fixed, 2 P3 deferred; r3 `reviews/11.1-r3-codex.md`: 1 P1, 1 P3, both fixed; loop stopped
+- [x] S3 Codex sub-phase review, triage — r1 `reviews/11.1-codex.md`: 2 P1, 1 P3; #1 and #2a fixed, #2b deferred to the owner, #3 partly; r2 `reviews/11.1-r2-codex.md`: 1 P1 fixed, 2 P3 deferred; r3 `reviews/11.1-r3-codex.md`: 1 P1, 1 P3, fixed; r4 `reviews/11.1-r4-codex.md`: 1 P1 (the r3 fix hid a subscription), fixed by reverting it, r3 #1 kept as a fail-closed limit; 1 P3 fixed; loop stopped
 - [ ] S4 Close: phase-11.1-complete.md, then Phase 11 close ← CURRENT
 
 ## Program

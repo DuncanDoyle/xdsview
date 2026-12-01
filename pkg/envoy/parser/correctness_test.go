@@ -328,13 +328,18 @@ func ecdsEntryJSON(name string) string {
 	return `{"ecds_filter": {"name": "` + name + `", "typed_config": {"@type": "` + luaType + `"}}}`
 }
 
-// faultDiscovery is fault filter "f" from ECDS, and faultEntry its entry, whose
-// free-form filter_metadata holds a config_discovery key with a config_source.
-const (
-	faultDiscovery = `{"name": "f", "config_discovery": {"config_source": {"ads": {}}, "type_urls": ["type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault"]}}`
-	faultEntry     = `{"ecds_filter": {"name": "f", "typed_config": {"@type": "type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault",
- "filter_metadata": {"config_discovery": {"config_source": "policy-catalog"}}}}}`
-)
+// faultDiscovery is fault filter "f" from ECDS.
+const faultDiscovery = `{"name": "f", "config_discovery": {"config_source": {"ads": {}}, "type_urls": ["type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault"]}}`
+
+// faultEntry is f's entry, with free-form filter_metadata meta.
+func faultEntry(meta string) string {
+	return `{"ecds_filter": {"name": "f", "typed_config": {"@type": "type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault", "filter_metadata": ` + meta + `}}}`
+}
+
+// namedChainEntry is c's entry as a Composite whose named chain "request_metadata"
+// takes config "x" from ECDS.
+const namedChainEntry = `{"ecds_filter": {"name": "c", "typed_config": {"@type": "type.googleapis.com/envoy.extensions.filters.http.composite.v3.Composite",
+ "named_filter_chains": {"request_metadata": {"typed_config": [{"name": "x", "config_discovery": {"config_source": {"api_config_source": {"api_type": "GRPC", "grpc_services": [{"envoy_grpc": {"cluster_name": "other"}}]}}, "type_urls": ["` + luaType + `"]}}]}}}}}`
 
 // compositeDiscovery is filter "c" from ECDS, and compositeEntry its entry: a
 // matcher-wrapped Composite whose action takes config "x" from another source.
@@ -415,10 +420,18 @@ func TestECDS_SubscriptionKey(t *testing.T) {
 			[]string{ecdsSection("x"), ecdsSection("n")}, map[slot]string{{0, -1}: ""}, 1},
 		// A Composite from ECDS subscribes to its dynamic actions' configs out of
 		// the listener's sight, so a same-named entry may be the action's.
-		// Metadata is free-form: a config_discovery key in it, even with a config_source, is no subscription.
-		{"an ECDS entry with config_discovery in its metadata", []string{ecdsListener("a", "", ecdsDiscovery("x", ads)+","+faultDiscovery+",", "")},
-			[]string{`{"@type": "type.googleapis.com/envoy.admin.v3.EcdsConfigDump", "ecds_filters": [` + ecdsEntryJSON("x") + `, ` + faultEntry + `]}`},
+		// Metadata is free-form. A config_discovery key without a config_source is no
+		// subscription; one with a config_source can't be told from one, so the map is unknown.
+		{"metadata with a config_discovery key", []string{ecdsListener("a", "", faultDiscovery+","+ecdsDiscovery("x", ads)+",", "")},
+			[]string{`{"@type": "type.googleapis.com/envoy.admin.v3.EcdsConfigDump", "ecds_filters": [` + ecdsEntryJSON("x") + `, ` + faultEntry(`{"config_discovery": {"enabled": true}}`) + `]}`},
 			map[slot]string{{0, -1}: model.ConfigECDS}, 0},
+		{"metadata shaped like a subscription", []string{ecdsListener("a", "", faultDiscovery+","+ecdsDiscovery("x", ads)+",", "")},
+			[]string{`{"@type": "type.googleapis.com/envoy.admin.v3.EcdsConfigDump", "ecds_filters": [` + ecdsEntryJSON("x") + `, ` + faultEntry(`{"config_discovery": {"config_source": "policy-catalog"}}`) + `]}`},
+			map[slot]string{{0, -1}: ""}, 2},
+		// A user-named chain may end in "metadata"; its subscription still counts.
+		{"a Composite chain named like metadata subscribes", []string{ecdsListener("a", "", ecdsDiscovery("x", ads)+","+compositeDiscovery+",", "")},
+			[]string{`{"@type": "type.googleapis.com/envoy.admin.v3.EcdsConfigDump", "ecds_filters": [` + ecdsEntryJSON("x") + `, ` + namedChainEntry + `]}`},
+			map[slot]string{{0, -1}: ""}, 1},
 		{"an ECDS entry subscribes itself", []string{ecdsListener("a", "", ecdsDiscovery("x", ads)+","+compositeDiscovery+",", "")},
 			[]string{`{"@type": "type.googleapis.com/envoy.admin.v3.EcdsConfigDump", "ecds_filters": [` + ecdsEntryJSON("x") + `, ` + compositeEntry + `]}`},
 			map[slot]string{{0, -1}: ""}, 2}, // c is unresolved too: the map is unknown
