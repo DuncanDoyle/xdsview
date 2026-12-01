@@ -36,7 +36,8 @@ var policyFilterKinds = map[string]string{
 // globalDisable maps a field to the helper filter kgateway enables per route
 // when a policy turns that feature off (extauth_policy.go:189,
 // extproc_policy.go:204, jwt.go:96). kgateway installs it as a set_metadata
-// filter writing {"disable": true} to "dev.kgateway.disable_<name>" (utils.go:34-65).
+// filter with one entry writing {"disable": true} to "dev.kgateway.disable_<name>"
+// (utils.go:34-65).
 var globalDisable = map[string]string{
 	"extAuth": "ext_auth",
 	"extProc": "ext_proc",
@@ -50,15 +51,14 @@ func isDisableHelper(f model.HTTPFilter, name string) bool {
 	if f.Name != "global_disable/"+name || f.Type != setMetadataType {
 		return false
 	}
+	// kgateway writes exactly one entry; anything else is not its helper.
 	md, _ := f.TypedConfig["metadata"].([]any)
-	for _, m := range md {
-		entry, _ := m.(map[string]any)
-		value, _ := entry["value"].(map[string]any)
-		if entry["metadata_namespace"] == "dev.kgateway.disable_"+name && value["disable"] == true {
-			return true
-		}
+	if len(md) != 1 {
+		return false
 	}
-	return false
+	entry, _ := md[0].(map[string]any)
+	value, _ := entry["value"].(map[string]any)
+	return entry["metadata_namespace"] == "dev.kgateway.disable_"+name && value["disable"] == true
 }
 
 // jwtField configures a jwt_authn filter, checked by the slot's name too:

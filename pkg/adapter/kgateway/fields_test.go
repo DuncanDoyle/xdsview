@@ -177,6 +177,8 @@ func TestFieldLinks_JWT(t *testing.T) {
 		{"helper name, other namespace", helperAs(setMD, "dev.kgateway.disable_ext_auth", `, "value": {"disable": true}`), ``, `"global_disable/jwt": {}`, nil},
 		{"helper without a value", helperAs(setMD, "dev.kgateway.disable_jwt", ``), ``, `"global_disable/jwt": {}`, nil},
 		{"helper writing false", helperAs(setMD, "dev.kgateway.disable_jwt", `, "value": {"disable": false}`), ``, `"global_disable/jwt": {}`, nil},
+		{"helper with a second entry", helperAs(setMD, "dev.kgateway.disable_jwt",
+			`, "value": {"disable": true}}, {"metadata_namespace": "dev.kgateway.disable_jwt", "value": {"disable": false}, "allow_overwrite": true`), ``, `"global_disable/jwt": {}`, nil},
 		// kgateway installs the helper only when the chain has a JWT provider.
 		{"disable, helper not installed", filter("envoy.filters.http.csrf", "type.googleapis.com/envoy.extensions.filters.http.csrf.v3.CsrfPolicy"), ``, `"global_disable/jwt": {}`, nil},
 		{"disable with parent jwt", helper + `, ` + filter("jwt/ns/x", jwtType), `"jwt/ns/x": {}`, `"global_disable/jwt": {}`, nil},
