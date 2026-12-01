@@ -328,6 +328,14 @@ func ecdsEntryJSON(name string) string {
 	return `{"ecds_filter": {"name": "` + name + `", "typed_config": {"@type": "` + luaType + `"}}}`
 }
 
+// faultDiscovery is fault filter "f" from ECDS, and faultEntry its entry, whose
+// free-form filter_metadata holds a config_discovery key with a config_source.
+const (
+	faultDiscovery = `{"name": "f", "config_discovery": {"config_source": {"ads": {}}, "type_urls": ["type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault"]}}`
+	faultEntry     = `{"ecds_filter": {"name": "f", "typed_config": {"@type": "type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault",
+ "filter_metadata": {"config_discovery": {"config_source": "policy-catalog"}}}}}`
+)
+
 // compositeDiscovery is filter "c" from ECDS, and compositeEntry its entry: a
 // matcher-wrapped Composite whose action takes config "x" from another source.
 const (
@@ -407,10 +415,9 @@ func TestECDS_SubscriptionKey(t *testing.T) {
 			[]string{ecdsSection("x"), ecdsSection("n")}, map[slot]string{{0, -1}: ""}, 1},
 		// A Composite from ECDS subscribes to its dynamic actions' configs out of
 		// the listener's sight, so a same-named entry may be the action's.
-		// Metadata may use the key config_discovery; only a config source makes a subscription.
-		{"an ECDS entry with a config_discovery metadata key", []string{ecdsListener("a", "", ecdsDiscovery("x", ads)+",", "")},
-			[]string{`{"@type": "type.googleapis.com/envoy.admin.v3.EcdsConfigDump", "ecds_filters": [{"ecds_filter": {"name": "x", "typed_config": {"@type": "` + luaType + `",
- "filter_metadata": {"config_discovery": {"enabled": true}}}}}]}`},
+		// Metadata is free-form: a config_discovery key in it, even with a config_source, is no subscription.
+		{"an ECDS entry with config_discovery in its metadata", []string{ecdsListener("a", "", ecdsDiscovery("x", ads)+","+faultDiscovery+",", "")},
+			[]string{`{"@type": "type.googleapis.com/envoy.admin.v3.EcdsConfigDump", "ecds_filters": [` + ecdsEntryJSON("x") + `, ` + faultEntry + `]}`},
 			map[slot]string{{0, -1}: model.ConfigECDS}, 0},
 		{"an ECDS entry subscribes itself", []string{ecdsListener("a", "", ecdsDiscovery("x", ads)+","+compositeDiscovery+",", "")},
 			[]string{`{"@type": "type.googleapis.com/envoy.admin.v3.EcdsConfigDump", "ecds_filters": [` + ecdsEntryJSON("x") + `, ` + compositeEntry + `]}`},

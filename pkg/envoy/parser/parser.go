@@ -482,7 +482,8 @@ func (p *parse) subscribe(category, name string, source json.RawMessage) {
 }
 
 // countDiscovery counts the config_discovery objects anywhere in raw. Only one
-// with a config_source counts (it is required): metadata may reuse the key.
+// with a config_source counts (it is required). Metadata (any field named
+// *metadata) is free-form data, never a subscription, so it is not walked.
 func countDiscovery(raw json.RawMessage) int {
 	var v any
 	if json.Unmarshal(raw, &v) != nil {
@@ -494,6 +495,9 @@ func countDiscovery(raw json.RawMessage) int {
 		switch v := v.(type) {
 		case map[string]any:
 			for k, child := range v {
+				if strings.HasSuffix(k, "metadata") {
+					continue
+				}
 				if m, ok := child.(map[string]any); ok && k == "config_discovery" && m["config_source"] != nil {
 					n++
 				}
