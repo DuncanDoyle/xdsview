@@ -6,7 +6,7 @@ Base: ceaba59981acd6a56db6a161e2b4695cbb0f1dd8
 Author: anthropic (claude-opus-5-5)
 Advisory: none
 Docs: docs/phases/phase-11/
-Status: plan steps 1–4 done on the branch; Codex phase review done (r7). Waiting on the owner: keep or drop the replacement commit, the two rejected P1s, sub-phase 11.1.
+Status: sub-phase 11.1 (F1, F2) open.
 
 ### Queue
 - [x] Q0 Feasibility spike: stock Envoy 1.38.7 and 1.39.6 with file-based LDS and ECDS; findings F1–F5 in design §5
@@ -16,19 +16,35 @@ Status: plan steps 1–4 done on the branch; Codex phase review done (r7). Waiti
 - [x] Q3b Plan step 4 docs: D-025, roadmap, design §9
 - [x] Q3c Replace the recordable hand-built dumps (six) and their goldens; `testdata/fixtures/README.md`. Separate last commit: the owner decides whether to keep it
 - [x] Q4 Codex phase review, triage — r1 `reviews/phase-codex.md`: 3 P1, 5 P2, 1 P3, all accepted and fixed; r2 `reviews/phase-r2-codex.md`: 2 P1, 3 P2, 1 P3, all accepted and fixed; r3 `reviews/phase-r3-codex.md`: 3 P1, 2 P2; 1 P1 rejected (publish window, git restores), the rest fixed; r4 `reviews/phase-r4-codex.md`: 2 P1, 1 P2, all fixed; r5 `reviews/phase-r5-codex.md`: 2 P1, both fixed; r6 `reviews/phase-r6-codex.md`: 3 P1, 2 fixed, 1 rejected (token collision); r7 `reviews/phase-r7-codex.md`: no P1, 1 P2 fixed, 1 P3 deferred. Loop stopped; two rejected P1s (r3 #1 publish window, r6 #1 token collision) await the owner
-- [ ] Q5 (P3 correctness) F1: HTTP ECDS filters unresolved (fail-closed) when a non-HCM network ECDS subscription exists — src: design §5; sub-phase 11.1 if the owner approves
-- [ ] Q6 (P3 correctness) F2: row text says "no ECDS config in this dump" for an ambiguous one — src: design §5; sub-phase 11.1 if the owner approves
+- [ ] Q5 (P3 correctness) F1: HTTP ECDS filters unresolved (fail-closed) when a non-HCM network ECDS subscription exists — src: design §5; sub-phase 11.1 ← CURRENT
+- [ ] Q6 (P3 correctness) F2: row text says "no ECDS config in this dump" for an ambiguous one — src: design §5; sub-phase 11.1
 
 ### Exit gates
-- [ ] tests/vet pass (observed)
+- [x] tests/vet pass (observed, 2026-12-01, at the replacement commit)
 - [ ] all queue items done or deferred
 - [x] design+plan cross-model review + triage: reviews/design-codex.md
-- [ ] phase cross-model review + triage: reviews/phase-codex.md
+- [x] phase cross-model review + triage: reviews/phase-codex.md, phase-r2 … phase-r7-codex.md
 - [ ] decisions.md / design / plan in sync with code
 - [ ] phase-11-complete.md written, roadmap updated, tracked items closed
 
 ## Sub-phase
-none
+Sub-phase: 11.1 — ECDS network category and ambiguous-row text (F1, F2)
+Kind: stabilization
+Base: d689f789e5165337e4373d6817d2a214a53ad570
+Author: anthropic (claude-opus-5-5)
+Brief: docs/phases/phase-11/phase-11.1-brief.md
+
+### Allowed work
+bug fixes, missing designed behaviour, tests, docs
+
+### Not allowed
+new features, architecture changes, new dependencies
+
+### Queue
+- [ ] S1 Tests first: F1 and F2 at the parser.Parse and render.Text boundaries ← CURRENT
+- [ ] S2 Fix F1 (parser) and F2 (render)
+- [ ] S3 Codex sub-phase review, triage
+- [ ] S4 Close: phase-11.1-complete.md, then Phase 11 close
 
 ## Program
 Program file: https://github.com/DuncanDoyle/kgateway-tooling/blob/main/program.md
@@ -42,6 +58,7 @@ Consumers: none for this phase (test data; a fix in 11.1 would be a patch). E16 
 - Phase 7 deferred (D-011): resumes only on a named convergence question from the program.
 
 ## Notes
+- 2026-12-01: owner decisions, all as recommended: keep the replacement commit; agrees with rejecting r3 #1 and r6 #1; sub-phase 11.1 approved (F1: resolve HTTP ECDS only when no network subscription can deliver an HCM; F2: row text consistent with the warning); release after 11.1: owner said go, the coordinating session merges to main and tags v0.8.1. This session stops at local commits.
 - 2026-12-01: plan steps 1–4 done on `duncandoyle/plainEnvoy`, not pushed. The replacement of the hand-built dumps is the last commit and can be dropped; every commit before it passes go vet and go test on its own. Codex phase review: seven rounds, the last with no P1 or P2.
 - 2026-12-01: owner approved design r2. Replace vs keep the recordable hand-built dumps is not decided: replacement goes in a separate, last commit that can be dropped. Sub-phase 11.1 (F1, F2) not approved yet.
 - 2026-12-01: owner asked for A8 as its own work ("in whatever shape or form you think is needed"). Phase 11, branch `duncandoyle/plainEnvoy`. The kgateway#15067 carry-over line is removed: the comment with the cost and stale-collision data was posted on 2026-11-26.
