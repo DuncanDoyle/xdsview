@@ -36,7 +36,7 @@ var policyFilterKinds = map[string]string{
 // globalDisable maps a field to the helper filter kgateway enables per route
 // when a policy turns that feature off (extauth_policy.go:189,
 // extproc_policy.go:204, jwt.go:96). kgateway installs it as a set_metadata
-// filter writing "dev.kgateway.disable_<name>" (utils.go:34-65).
+// filter writing {"disable": true} to "dev.kgateway.disable_<name>" (utils.go:34-65).
 var globalDisable = map[string]string{
 	"extAuth": "ext_auth",
 	"extProc": "ext_proc",
@@ -53,7 +53,8 @@ func isDisableHelper(f model.HTTPFilter, name string) bool {
 	md, _ := f.TypedConfig["metadata"].([]any)
 	for _, m := range md {
 		entry, _ := m.(map[string]any)
-		if entry["metadata_namespace"] == "dev.kgateway.disable_"+name {
+		value, _ := entry["value"].(map[string]any)
+		if entry["metadata_namespace"] == "dev.kgateway.disable_"+name && value["disable"] == true {
 			return true
 		}
 	}

@@ -158,8 +158,13 @@ func filter(name, typ string) string {
 func TestFieldLinks_JWT(t *testing.T) {
 	const setMD = "type.googleapis.com/envoy.extensions.filters.http.set_metadata.v3.Config"
 	// helper is kgateway's disable helper as recorded in scenario 11.
-	helper := `{"name": "global_disable/jwt", "disabled": true, "typed_config": {"@type": "` + setMD + `",
-  "metadata": [{"metadata_namespace": "dev.kgateway.disable_jwt", "value": {"disable": true}}]}}`
+	// helperAs is a global_disable/jwt slot of type typ writing value to namespace.
+	helperAs := func(typ, namespace, value string) string {
+		return `{"name": "global_disable/jwt", "disabled": true, "typed_config": {"@type": "` + typ + `",
+  "metadata": [{"metadata_namespace": "` + namespace + `"` + value + `}]}}`
+	}
+	// helper is kgateway's disable helper as recorded in scenario 11.
+	helper := helperAs(setMD, "dev.kgateway.disable_jwt", `, "value": {"disable": true}`)
 	cases := []struct {
 		name, filters, vhost, route string
 		want                        []string
@@ -168,8 +173,10 @@ func TestFieldLinks_JWT(t *testing.T) {
 		{"oauth2 jwt slot", filter("envoy.filters.http.oauth2/jwt/ns/o", jwtType), ``, `"envoy.filters.http.oauth2/jwt/ns/o": {}`, nil},
 		{"other jwt_authn name", filter("my-jwt", jwtType), ``, `"my-jwt": {}`, nil},
 		{"disable helper", helper, ``, `"global_disable/jwt": {}`, []string{"global_disable/jwt"}},
-		{"helper name, other type", filter("global_disable/jwt", jwtType), ``, `"global_disable/jwt": {}`, nil},
-		{"helper name, other namespace", filter("global_disable/jwt", setMD), ``, `"global_disable/jwt": {}`, nil},
+		{"helper name, other type", helperAs(jwtType, "dev.kgateway.disable_jwt", `, "value": {"disable": true}`), ``, `"global_disable/jwt": {}`, nil},
+		{"helper name, other namespace", helperAs(setMD, "dev.kgateway.disable_ext_auth", `, "value": {"disable": true}`), ``, `"global_disable/jwt": {}`, nil},
+		{"helper without a value", helperAs(setMD, "dev.kgateway.disable_jwt", ``), ``, `"global_disable/jwt": {}`, nil},
+		{"helper writing false", helperAs(setMD, "dev.kgateway.disable_jwt", `, "value": {"disable": false}`), ``, `"global_disable/jwt": {}`, nil},
 		// kgateway installs the helper only when the chain has a JWT provider.
 		{"disable, helper not installed", filter("envoy.filters.http.csrf", "type.googleapis.com/envoy.extensions.filters.http.csrf.v3.CsrfPolicy"), ``, `"global_disable/jwt": {}`, nil},
 		{"disable with parent jwt", helper + `, ` + filter("jwt/ns/x", jwtType), `"jwt/ns/x": {}`, `"global_disable/jwt": {}`, nil},
@@ -205,6 +212,35 @@ func TestExtension_OAuth2(t *testing.T) {
 	}
 	if len(want) > 0 {
 		t.Errorf("slots not found: %v", want)
+	}
+}
+
+// TestFieldLinks_TransformationModuleFile (R3): with a module file set, Envoy
+// loads the file and ignores the name, so transformation follows the file.
+func TestFieldLinks_TransformationModuleFile(t *testing.T) {
+	const slot = "dynamic_modules/simple_mutations"
+	rust := func(lib string, name string) string {
+		cfg := `"module": {"local": {"filename": "` + lib + `"}}`
+		if name != "" {
+			cfg = `"name": "` + name + `", ` + cfg
+		}
+		return `{"name": "` + slot + `", "disabled": true, "typed_config": {"@type": "type.googleapis.com/envoy.extensions.filters.http.dynamic_modules.v3.DynamicModuleFilter",
+  "dynamic_module_config": {` + cfg + `}, "filter_name": "rustformation"}}`
+	}
+	cases := []struct {
+		name, filters string
+		want          []string
+	}{
+		{"file, no name", rust("/lib/librust_module.so", ""), []string{slot}},
+		{"file, other name", rust("/lib/librust_module.so", "other"), []string{slot}},
+		{"other file, kgateway name", rust("/lib/libother.so", "rust_module"), nil},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			if got := slotNames(t, oneRoute(c.filters, ``, `"`+slot+`": {}`, "transformation")); !slices.Equal(got, c.want) {
+				t.Errorf("links %v, want %v", got, c.want)
+			}
+		})
 	}
 }
 
