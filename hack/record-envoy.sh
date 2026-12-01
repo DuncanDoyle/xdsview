@@ -25,19 +25,19 @@ image=envoyproxy/envoy:v$version
 run=$$-$(date +%s)-$RANDOM$RANDOM
 container=xdsview-record-$run
 label=xdsview.record=$run
-staged=()
+stage=
 
-# remove_ours removes the containers this run created, found by label.
+# remove_ours removes the containers this run created, found by label, and fails if it can't.
 remove_ours() {
   local ids
-  ids=$(docker ps -aq --filter "label=$label" 2>/dev/null) || return 0
-  [ -z "$ids" ] || docker rm -f $ids >/dev/null 2>&1 || true
+  ids=$(docker ps -aq --filter "label=$label") || return 1
+  [ -z "$ids" ] || docker rm -f $ids >/dev/null
 }
 
 cleanup() {
-  remove_ours
-  # Only files this run created (mktemp creates them exclusively).
-  [ ${#staged[@]} -eq 0 ] || rm -f "${staged[@]}"
+  remove_ours 2>/dev/null || echo "could not remove container $container; remove it by hand" >&2
+  # The staging directory is this run's alone (mktemp -d).
+  [ -z "$stage" ] || rm -rf "$stage"
   return 0
 }
 trap cleanup EXIT
@@ -116,15 +116,12 @@ for c in "${cases[@]}"; do
   info=$(get "$admin/server_info" | jq -e '{version, state, command_line_options: {concurrency: .command_line_options.concurrency}} | select(.state == "LIVE" and (.version | contains("/" + $v + "/")))' --arg v "$version")
   mkdir -p "$dest"
   # Object keys sorted (their order carries no meaning); section and list order kept.
-  dumptmp=$(mktemp "$dest/.config_dump.XXXXXX")
-  infotmp=$(mktemp "$dest/.server_info.XXXXXX")
-  staged=("$dumptmp" "$infotmp")
-  printf '%s\n' "$norm" >"$dumptmp"
-  printf '%s\n' "$info" >"$infotmp"
-  chmod 644 "$dumptmp" "$infotmp"
-  mv "$dumptmp" "$dest/config_dump.json"
-  mv "$infotmp" "$dest/server_info.json"
-  staged=()
+  stage=$(mktemp -d "$dest/.stage.XXXXXX")
+  printf '%s\n' "$norm" >"$stage/config_dump.json"
+  printf '%s\n' "$info" >"$stage/server_info.json"
+  mv "$stage/config_dump.json" "$stage/server_info.json" "$dest/"
+  rmdir "$stage"
+  stage=
   echo "  wrote $dest"
 
   remove_ours
