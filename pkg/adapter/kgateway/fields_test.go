@@ -66,6 +66,7 @@ func TestFieldLinks(t *testing.T) {
 		"rbac_example_com":              {"rbac": "envoy.filters.http.rbac"},
 		"jwt_example_com":               {"jwt": "jwt/demo/jwt-test"},
 		"jwt-off_example_com":           {"jwt": "global_disable/jwt"},
+		"acl_example_com":               {"httpACL": "dynamic_modules/http-acl"},
 	}
 	got, ix, snap := fieldLinks(t)
 	for host, w := range want {
@@ -158,6 +159,43 @@ func TestFieldLinks_JWT(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			if got := slotNames(t, oneRoute(c.filters, c.vhost, c.route, "jwt")); !slices.Equal(got, c.want) {
+				t.Errorf("links %v, want %v", got, c.want)
+			}
+		})
+	}
+}
+
+// TestFieldLinks_ACL (R3): httpACL links only to the installed slot
+// dynamic_modules/http-acl running kgateway's module with filter_name http-acl.
+func TestFieldLinks_ACL(t *testing.T) {
+	module := func(name, filterName, lib string) string {
+		cfg := `{"@type": "type.googleapis.com/envoy.extensions.filters.http.dynamic_modules.v3.DynamicModuleFilter", "dynamic_module_config": {"name": "rust_module"`
+		if lib != "" {
+			cfg += `, "module": {"local": {"filename": "` + lib + `"}}`
+		}
+		cfg += `}, "filter_name": "` + filterName + `"}`
+		return `{"name": "` + name + `", "disabled": true, "typed_config": ` + cfg + `}`
+	}
+	// The ACL module as a Composite delegate under another slot name.
+	delegate := `{"name": "composite_acl", "disabled": true, "typed_config": {"@type": "type.googleapis.com/envoy.extensions.common.matching.v3.ExtensionWithMatcher",
+  "extension_config": {"name": "c", "typed_config": {"@type": "type.googleapis.com/envoy.extensions.filters.http.composite.v3.Composite"}},
+  "xds_matcher": {"on_no_match": {"action": {"name": "a", "typed_config": {"@type": "type.googleapis.com/envoy.extensions.filters.http.composite.v3.ExecuteFilterAction",
+   "typed_config": {"name": "dynamic_modules/http-acl", "typed_config": {"@type": "type.googleapis.com/envoy.extensions.filters.http.dynamic_modules.v3.DynamicModuleFilter",
+    "dynamic_module_config": {"name": "rust_module"}, "filter_name": "http-acl"}}}}}}}}`
+	cases := []struct {
+		name, filters, slot string
+		want                []string
+	}{
+		{"recorded shape", module("dynamic_modules/http-acl", "http-acl", ""), "dynamic_modules/http-acl", []string{"dynamic_modules/http-acl"}},
+		{"local module file", module("dynamic_modules/http-acl", "http-acl", "/lib/librust_module.so"), "dynamic_modules/http-acl", []string{"dynamic_modules/http-acl"}},
+		{"other instance name", module("dynamic_modules/other", "http-acl", ""), "dynamic_modules/other", nil},
+		{"other filter_name", module("dynamic_modules/http-acl", "other", ""), "dynamic_modules/http-acl", nil},
+		{"other module file", module("dynamic_modules/http-acl", "http-acl", "/lib/libother.so"), "dynamic_modules/http-acl", nil},
+		{"composite delegate", delegate, "composite_acl", nil},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			if got := slotNames(t, oneRoute(c.filters, ``, `"`+c.slot+`": {}`, "httpACL")); !slices.Equal(got, c.want) {
 				t.Errorf("links %v, want %v", got, c.want)
 			}
 		})

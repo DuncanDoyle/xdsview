@@ -2,7 +2,7 @@ listener~8080 [::]:8080 · active · port 8080 (inferred)
 ├─ vhost listener~8080~acl_example_com [acl.example.com] · port 8080 (inferred)
 │  └─ route / (prefix) · HTTPRoute demo/route-acl · rule 0 · match 0
 │     filters (request order):
-│       1 dynamic_modules/http-acl   enabled by route
+│       1 dynamic_modules/http-acl   enabled by route · TrafficPolicy demo/tp-acl (httpACL, inferred)
 │       2 envoy.filters.http.rbac    on
 │       3 envoy.filters.http.router  on
 │     not run: global_disable/jwt (off), envoy.filters.http.fault (off), envoy.filters.http.compressor.brotli (off), envoy.filters.http.decompressor (off), envoy.filters.http.compressor (off), envoy.filters.http.oauth2/demo/oauth2-test (off), envoy.filters.http.api_key_auth (off), envoy.filters.http.basic_auth (off), jwt/demo/jwt-test (off), envoy.filters.http.buffer (off), envoy.filters.http.csrf (off)

@@ -52,7 +52,7 @@ const transformationField = "transformation"
 
 // PolicyFields lists every TrafficPolicy field the table links to a filter.
 func PolicyFields() []string {
-	out := []string{transformationField, jwtField}
+	out := []string{transformationField, jwtField, httpACLField}
 	for f := range policyFilterKinds {
 		out = append(out, f)
 	}
@@ -122,7 +122,12 @@ func configures(p model.Ref, field string, f model.HTTPFilter) bool {
 		case field == transformationField:
 			// A delegate counts when it, or the Composite holding it, is the instance.
 			named := c.name == rustformationFilter || (i > 0 && f.Name == rustformationFilter)
-			if named && c.typ == dynamicModuleType && runsRustformation(c.config) {
+			if named && c.typ == dynamicModuleType && runsKgatewayModule(c.config, "rustformation") {
+				return true
+			}
+		case field == httpACLField:
+			// Only the installed slot itself, never a Composite delegate.
+			if i == 0 && f.Name == httpACLFilter && c.typ == dynamicModuleType && runsKgatewayModule(c.config, "http-acl") {
 				return true
 			}
 		case field == jwtField:
@@ -147,17 +152,23 @@ func filterKind(typ string) string {
 	return kind
 }
 
-// runsRustformation reports whether tc, or the filter an ExtensionWithMatcher
-// holds, loads kgateway's rustformation module. Envoy loads a module from
+// httpACLField configures kgateway's ACL module instance (http_acl_plugin.go:22-23, 117).
+const (
+	httpACLField  = "httpACL"
+	httpACLFilter = "dynamic_modules/http-acl"
+)
+
+// runsKgatewayModule reports whether tc, or the filter an ExtensionWithMatcher
+// holds, runs filterName from kgateway's rust_module. Envoy loads a module from
 // dynamic_module_config.module when set, else by name (dynamic_modules.cc,
 // newDynamicModuleByConfig); a module that isn't librust_module.so, or a
 // remote one, disagrees with the name and gets no link (Phase 8 #4).
-func runsRustformation(tc map[string]any) bool {
+func runsKgatewayModule(tc map[string]any, filterName string) bool {
 	if inner, ok := tc["extension_config"].(map[string]any); ok {
 		tc, _ = inner["typed_config"].(map[string]any)
 	}
 	lib, _ := tc["dynamic_module_config"].(map[string]any)
-	if tc["filter_name"] != "rustformation" || lib["name"] != "rust_module" {
+	if tc["filter_name"] != filterName || lib["name"] != "rust_module" {
 		return false
 	}
 	if mod, ok := lib["module"]; ok && mod != nil {
