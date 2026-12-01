@@ -1,6 +1,6 @@
 # Phase 12 — Remaining kgateway Policy Fields: design
 
-**Status:** draft r2 after the Codex design review ([reviews/design-codex.md](reviews/design-codex.md)), waiting for owner approval. Not yet in `phase-status.md` or `roadmap.md`: Phase 11 (A8) holds those files on another branch, so the status is merged at approval.
+**Status:** r2 approved by the owner (2026-12-01) after the Codex design review ([reviews/design-codex.md](reviews/design-codex.md)). Implemented; phase review in progress. Not yet in `phase-status.md` or `roadmap.md`: Phase 11 (A8) holds those files on another branch, so the status is merged later.
 **Issue:** [#30](https://github.com/DuncanDoyle/xdsview/issues/30)
 **Base:** `ceaba59` (`ceaba59981acd6a56db6a161e2b4695cbb0f1dd8`)
 **Branch:** `duncandoyle/policyFields`
@@ -93,7 +93,7 @@ Two fields need a name check beside the kind, so they get their own case in `con
 
 No change to `link` or Compose. A record that matches several slots on one route stays unplaced, which is what E15 rule 4 requires (Compose drops both links, [`compose.go#L43-L47`](https://github.com/DuncanDoyle/xdsview/blob/ceaba59981acd6a56db6a161e2b4695cbb0f1dd8/pkg/envoy/provenance/compose.go#L43-L47)).
 
-That leaves a two-codec `compression` record without a link; it still shows under `policies:`, as today. Linking it would need an E15 contract change: Compose rule 4 and program P-010 rule 4 would have to allow several links from one record on one route. The change would also have to say which per-filter config proves a record owns a slot when records at several scopes configure the same field. `configuredFor` pools route, vhost, route config and weighted-backend config, and kgateway writes compression config at each of those scopes (`traffic_policy_plugin.go:372`, `merge.go:464`). That is a program decision, out of this phase (§5).
+That leaves a two-codec `compression` record without a link; it still shows under `policies:`, as today. Linking it would need an E15 contract change: Compose rule 4 and program P-010 rule 4 would have to allow several links from one record on one route. The change would also have to say which per-filter config proves a record owns a slot when records at several scopes configure the same field. `configuredFor` pools route, vhost, route config and weighted-backend config, and kgateway writes compression config at each of those scopes (`traffic_policy_plugin.go:372`, `merge.go:464`). That is tracked in [#34](https://github.com/DuncanDoyle/xdsview/issues/34), out of this phase (§5).
 
 The same pooling affects single-slot fields only by failing closed. Take a route with `jwtAuth.disable` whose parent scope enables JWT: the route's `jwt` record matches both `global_disable/jwt` and `jwt/<ns>/<ext>`, so it gets no link. `extAuth` and `extProc` behave the same way today.
 
@@ -124,13 +124,13 @@ The version is part of each link's evidence text (`module.go:290`), so 17 JSON g
 - The oauth2 JWT slot, the `*_enabled` helpers, and the disable paths of `basicAuth`/`apiKeyAuth`, until a dump shows them (§2).
 - `TrafficPolicy` fields that configure route fields rather than filters (`retry`, `timeouts`, `urlRewrite`, `requestMirror`, `autoHostRewrite`, `statPrefix`, `tracing`, `internalRedirect`, `httpUpgrade`): they have no filter slot to link.
 - Listener-scoped links for default-on slots (RBAC on routes without per-route config): Phase 9 §5 rule 7, unchanged.
-- Several links from one record on one route (two-codec compression), and scope ownership when records at several levels configure one field: an E15 contract change, for the owner and the program (§4.2).
+- Several links from one record on one route (two-codec compression), and scope ownership when records at several levels configure one field: [#34](https://github.com/DuncanDoyle/xdsview/issues/34). The owner chose the direction: the consumer passes the policy spec in, and the kgateway module compares it with the filter config (§4.2).
 
 ## 6. Risks
 
 | Risk | Mitigation |
 |---|---|
-| A two-codec compression policy shows no filter owner. | Same as today; the record stays under `policies:`. Named in the release notes; the contract change is an owner decision (§5). |
+| A two-codec compression policy shows no filter owner. | Same as today; the record stays under `policies:`. Named in the release notes; fix tracked in #34 (§5). |
 | The version bump changes 17 existing goldens. | Evidence text only; checked by the normalised diff (R9). |
 | kgateway changes a filter name or the merge key in a later minor. | R7 citations, `TestPolicyTable_CoversCorpus`, `TestVersionTables_MatchCorpus`; the standing "new kgateway minor" roadmap item re-records. |
 | Name checks for `jwt` and `httpACL` miss a kgateway name variant. | They fail closed: no link, the record stays in `policies:` as today. |

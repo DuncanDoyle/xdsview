@@ -235,3 +235,19 @@ Append-only. Newest at the bottom. Supersede, don't edit.
 **Consequences:**
 - The recordings showed two ECDS defects no hand-built dump could (phase 11 design §5, F1 and F2); sub-phase 11.1 fixed them. The ECDS section map is trusted only when the dump shows every subscription that could own an entry; anything that may hide one keeps it unknown (fail-closed). A filter chain draining after an in-place update is not in the dump; that case waits on the owner.
 - The owner kept the replacement: the six recordable hand-built dumps are gone; four stay, each with its reason.
+
+## D-026 — Remaining kgateway policy fields: name checks, one slot per record (2026-12-01, phase 12)
+**Context:** #30. Scenario 11 records the eleven unmapped TrafficPolicy merge fields on kgateway v2.5.2. Nine map by filter kind. `jwt` and `httpACL` don't: oauth2 adds its own `jwt_authn` slot, and the ACL filter's type only says `dynamic_modules`. A two-codec `compression` policy configures two compressor slots, and E15 Compose rule 4 drops both links when one record links two slots on one route.
+**Decision:** (owner approved design r2, 2026-12-01)
+1. `jwt` links to a `jwt_authn` filter only when the outer slot is `jwt` or `jwt/<...>`, or to the `global_disable/jwt` helper.
+2. `httpACL` links only to the installed slot `dynamic_modules/http-acl` running `http-acl` from kgateway's `rust_module`. Unlike `transformation`, a Composite delegate doesn't count.
+3. A record that matches several slots on one route stays unplaced. Linking it is #34: the consumer passes the policy spec in, and the kgateway module compares it with the filter config.
+4. The policy table names kgateway v2.5.2, which link evidence carries.
+
+**Alternatives:**
+- Allow several links per record for compression in Compose: rejected for this phase. It changes E15, and pooled per-filter config can't show which scope owns a slot.
+- Kind-only matching for `jwt`: rejected, it would link a JWT policy to oauth2's JWT slot.
+
+**Consequences:**
+- More `FilterLink` claims; no API or contract change. JSON goldens with links change only in the table version string.
+- Not recorded, so not mapped: oauth2's JWT slot, the `*_enabled` auth-metadata helpers, `basicAuth`/`apiKeyAuth` disable entries.
