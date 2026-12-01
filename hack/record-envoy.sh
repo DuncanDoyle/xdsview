@@ -20,14 +20,24 @@ version=${1:?usage: $0 [--out <dir>] <envoy-version> [case ...]}
 shift
 repo=$(cd "$(dirname "$0")/.." && pwd)
 image=envoyproxy/envoy:v$version
-# A per-run token (PID, time, random), so no other run or container shares a name with this one.
+# A per-run token (PID, time, random) names the container and labels it. Cleanup removes
+# only containers with this run's label, so a foreign container that shares the name is safe.
 run=$$-$(date +%s)-$RANDOM$RANDOM
 container=xdsview-record-$run
-created= dest=
+label=xdsview.record=$run
+staged=()
+
+# remove_ours removes the containers this run created, found by label.
+remove_ours() {
+  local ids
+  ids=$(docker ps -aq --filter "label=$label" 2>/dev/null) || return 0
+  [ -z "$ids" ] || docker rm -f $ids >/dev/null 2>&1 || true
+}
 
 cleanup() {
-  [ -n "$created" ] && docker rm -f "$container" >/dev/null 2>&1 || true
-  [ -n "$dest" ] && rm -f "$dest/config_dump.json.tmp-$run" "$dest/server_info.json.tmp-$run"
+  remove_ours
+  # Only files this run created (mktemp creates them exclusively).
+  [ ${#staged[@]} -eq 0 ] || rm -f "${staged[@]}"
   return 0
 }
 trap cleanup EXIT
@@ -69,10 +79,8 @@ for c in "${cases[@]}"; do
   dest=${dest:-$dir/envoy}/envoy-$version
   echo "case $c, Envoy $version"
 
-  # Set before create, so a signal during create still removes the container.
-  created=1
   # The admin port is bound to a free loopback port; --concurrency 1 keeps server_info stable.
-  docker create --name "$container" -p 127.0.0.1::9901 "$image" \
+  docker create --name "$container" --label "$label" -p 127.0.0.1::9901 "$image" \
     -c /etc/fixture/envoy.yaml --concurrency 1 --log-level warn >/dev/null
   docker cp "$dir/config" "$container:/etc/fixture" >/dev/null
   docker start "$container" >/dev/null
@@ -103,17 +111,21 @@ for c in "${cases[@]}"; do
     exit 1
   fi
 
-  # Fetch both, write both to this run's temp files, then rename. Until the renames an
+  # Fetch both, write both to temp files only this run owns, then rename. Until the renames an
   # earlier recording stays whole; an interrupt between them can mix old and new, which git shows.
   info=$(get "$admin/server_info" | jq -e '{version, state, command_line_options: {concurrency: .command_line_options.concurrency}} | select(.state == "LIVE" and (.version | contains("/" + $v + "/")))' --arg v "$version")
   mkdir -p "$dest"
   # Object keys sorted (their order carries no meaning); section and list order kept.
-  printf '%s\n' "$norm" >"$dest/config_dump.json.tmp-$run"
-  printf '%s\n' "$info" >"$dest/server_info.json.tmp-$run"
-  mv "$dest/config_dump.json.tmp-$run" "$dest/config_dump.json"
-  mv "$dest/server_info.json.tmp-$run" "$dest/server_info.json"
+  dumptmp=$(mktemp "$dest/.config_dump.XXXXXX")
+  infotmp=$(mktemp "$dest/.server_info.XXXXXX")
+  staged=("$dumptmp" "$infotmp")
+  printf '%s\n' "$norm" >"$dumptmp"
+  printf '%s\n' "$info" >"$infotmp"
+  chmod 644 "$dumptmp" "$infotmp"
+  mv "$dumptmp" "$dest/config_dump.json"
+  mv "$infotmp" "$dest/server_info.json"
+  staged=()
   echo "  wrote $dest"
 
-  docker rm -f "$container" >/dev/null
-  created=
+  remove_ours
 done
