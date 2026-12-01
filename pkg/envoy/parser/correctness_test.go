@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"os"
 	"reflect"
-	"slices"
 	"strings"
 	"testing"
 
@@ -53,14 +52,16 @@ func TestStaticListeners(t *testing.T) {
 		for _, s := range snap.RouteConfigs {
 			reported[s.Reported] = true
 		}
-		var unused []string
+		var unused []model.RouteConfigSource
 		for _, s := range snap.RouteConfigs {
 			if s.Kind == model.SourceStatic && !reported[s.ID] {
-				unused = append(unused, s.Name)
+				unused = append(unused, s)
 			}
 		}
-		if !slices.Equal(unused, []string{"discovered_route"}) {
-			t.Errorf("%s: static sources no HCM reports = %v, want [discovered_route]", path, unused)
+		// Its ID is its position in the dump, which Envoy may change between runs.
+		id := model.ID(fmt.Sprintf("RS%d", staticRoutePosition(t, path, "discovered_route")))
+		if want := []model.RouteConfigSource{{ID: id, Kind: model.SourceStatic, Name: "discovered_route"}}; !reflect.DeepEqual(unused, want) {
+			t.Errorf("%s: static sources no HCM reports = %+v, want %+v", path, unused, want)
 		}
 	}
 
@@ -83,6 +84,7 @@ func TestStaticListeners(t *testing.T) {
 func TestNetworkFilters(t *testing.T) {
 	for _, path := range dumps(t, "tcp-proxy") {
 		snap := parseFile(t, path)
+		wantDumpPositions(t, path, snap)
 		l := listener(t, snap, "tcp_listener")
 		tcp := l.FilterChains[0]
 		want := []model.NetworkFilter{{ID: l.ID + "/C0/N0", Name: "envoy.filters.network.tcp_proxy", Type: "type.googleapis.com/envoy.extensions.filters.network.tcp_proxy.v3.TcpProxy"}}
@@ -262,6 +264,7 @@ func TestECDS(t *testing.T) {
 	const lua = "type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua"
 	for _, path := range dumps(t, "ecds") {
 		snap := parsePath(t, path, model.CaptureComplete)
+		wantDumpPositions(t, path, snap)
 		want := map[string][2]string{ // name: source, type
 			"ecds.found":              {model.ConfigECDS, lua},
 			"ecds.wrong_type":         {"", ""},
@@ -405,6 +408,7 @@ func TestECDS_SubscriptionKey(t *testing.T) {
 func TestECDS_NetworkAndRouter(t *testing.T) {
 	for _, path := range dumps(t, "ecds-network") {
 		snap := parsePath(t, path, model.CaptureComplete)
+		wantDumpPositions(t, path, snap)
 		fc := listener(t, snap, "discovered").FilterChains[0]
 		if nf := fc.NetworkFilters; len(nf) != 1 || nf[0].Discovery == nil || nf[0].Discovery.Source != "" || fc.HCM != nil {
 			t.Errorf("%s: network filters = %+v, HCM %v; want one unresolved ECDS filter", path, nf, fc.HCM)

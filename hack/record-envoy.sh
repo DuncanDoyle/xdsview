@@ -11,6 +11,7 @@
 # "lds <version>" when the case has LDS. Files in config/step2/ are moved over
 # config/ once Envoy is LIVE (a listener added then can stay warming).
 # The files are copied into the container, so the host keeps no temp files.
+# Needs docker, curl and jq.
 set -euo pipefail
 
 out=
@@ -27,6 +28,11 @@ cleanup() {
   [ -n "$created" ] && docker rm -f "$container" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
+# An interrupt exits through the EXIT trap, so the container goes too.
+trap 'exit 130' INT TERM
+
+# get fetches an admin URL with a deadline, so a stalled request can't block the time limits.
+get() { curl -fsS --max-time 5 "$1"; }
 
 if [ $# -gt 0 ]; then
   cases=("$@")
@@ -35,18 +41,18 @@ else
   for d in "$repo"/testdata/standalone/*/; do cases+=("$(basename "$d")"); done
 fi
 
-# states prints "<listener> <state>" per listener and "lds <version>" from a dump.
+# states prints "<listener> <state>" per listener and "lds <version>" from the dump on stdin.
 states() {
   jq -r '.configs[] | select(."@type" == "type.googleapis.com/envoy.admin.v3.ListenersConfigDump") |
     ((.dynamic_listeners // [])[] | "\(.name) \(if .active_state then "active" elif .warming_state then "warming" else "other" end)"),
     ((.static_listeners // [])[] | "\(.listener.name) static"),
-    (select(.version_info) | "lds \(.version_info)")' <<<"$1" | sort
+    (select(.version_info) | "lds \(.version_info)")' | sort
 }
 
 # wait_for polls url until jq filter f is true, for at most 60 tries.
 wait_for() {
   for _ in $(seq 1 60); do
-    curl -fsS "$1" 2>/dev/null | jq -e "$2" >/dev/null 2>&1 && return 0
+    get "$1" 2>/dev/null | jq -e "$2" >/dev/null 2>&1 && return 0
     sleep 1
   done
   echo "timed out waiting for $1 ($2)" >&2
@@ -79,25 +85,26 @@ for c in "${cases[@]}"; do
 
   want=$(grep -v '^#' "$dir/config/expect" | sed '/^$/d' | sort)
   # Compare with sorted keys: Envoy writes some maps (node build metadata) in a new order per read.
-  prev= cur= norm= ok=
+  prev= norm= ok=
   for _ in $(seq 1 60); do
-    cur=$(curl -fsS "$admin/config_dump" 2>/dev/null) || cur=
-    norm=$(jq -S . <<<"$cur" 2>/dev/null) || norm=
-    if [ -n "$norm" ] && [ "$norm" = "$prev" ] && [ "$(states "$cur")" = "$want" ]; then ok=1; break; fi
+    norm=$(get "$admin/config_dump" 2>/dev/null | jq -S . 2>/dev/null) || norm=
+    if [ -n "$norm" ] && [ "$norm" = "$prev" ] && [ "$(printf '%s' "$norm" | states)" = "$want" ]; then ok=1; break; fi
     prev=$norm
     sleep 1
   done
   if [ -z "$ok" ]; then
     echo "case $c: listener states never matched config/expect; last seen:" >&2
-    [ -n "$cur" ] && states "$cur" >&2
+    [ -n "$norm" ] && printf '%s' "$norm" | states >&2
     docker logs "$container" 2>&1 | grep -E '\[(warning|error|critical)\]' | tail -5 >&2
     exit 1
   fi
 
+  # Fetch both before writing either, so a failure leaves an earlier recording whole.
+  info=$(get "$admin/server_info" | jq -e '{version, state, command_line_options: {concurrency: .command_line_options.concurrency}} | select(.state == "LIVE" and (.version | contains("/" + $v + "/")))' --arg v "$version")
   mkdir -p "$dest"
   # Object keys sorted (their order carries no meaning); section and list order kept.
-  printf "%s\n" "$norm" >"$dest/config_dump.json"
-  curl -fsS "$admin/server_info" | jq '{version, state, command_line_options: {concurrency: .command_line_options.concurrency}}' >"$dest/server_info.json"
+  printf '%s\n' "$norm" >"$dest/config_dump.json"
+  printf '%s\n' "$info" >"$dest/server_info.json"
   echo "  wrote $dest"
 
   docker rm -f "$container" >/dev/null

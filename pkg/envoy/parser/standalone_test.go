@@ -1,6 +1,8 @@
 package parser_test
 
 import (
+	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -79,8 +81,90 @@ func listener(t testing.TB, snap *model.Snapshot, name string) *model.Listener {
 	return nil
 }
 
+// rawDump is the part of a dump the position checks read, decoded without the parser.
+type rawDump struct {
+	Configs []struct {
+		Type      string `json:"@type"`
+		Bootstrap struct {
+			Node struct {
+				Build struct {
+					Metadata map[string]string `json:"metadata"`
+				} `json:"user_agent_build_version"`
+			} `json:"node"`
+		} `json:"bootstrap"`
+		Dynamic []struct {
+			Name string `json:"name"`
+		} `json:"dynamic_listeners"`
+		Static []struct {
+			Listener struct {
+				Name string `json:"name"`
+			} `json:"listener"`
+		} `json:"static_listeners"`
+		StaticRoutes []struct {
+			RouteConfig struct {
+				Name string `json:"name"`
+			} `json:"route_config"`
+		} `json:"static_route_configs"`
+	} `json:"configs"`
+}
+
+func readRaw(t testing.TB, path string) rawDump {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var d rawDump
+	if err := json.Unmarshal(data, &d); err != nil {
+		t.Fatal(err)
+	}
+	return d
+}
+
+// wantDumpPositions checks that each listener's ID is its position in the
+// dump: dynamic listeners first, then static ones.
+func wantDumpPositions(t testing.TB, path string, snap *model.Snapshot) {
+	t.Helper()
+	var names []string
+	for _, c := range readRaw(t, path).Configs {
+		if strings.HasSuffix(c.Type, ".ListenersConfigDump") {
+			for _, l := range c.Dynamic {
+				names = append(names, l.Name)
+			}
+			for _, l := range c.Static {
+				names = append(names, l.Listener.Name)
+			}
+		}
+	}
+	var got []string
+	for _, l := range snap.Listeners {
+		got = append(got, string(l.ID)+" "+l.Name)
+	}
+	var want []string
+	for i, n := range names {
+		want = append(want, fmt.Sprintf("L%d %s", i, n))
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("%s: listeners %v, want %v", path, got, want)
+	}
+}
+
+// staticRoutePosition returns the position of the static route config named name in the dump.
+func staticRoutePosition(t testing.TB, path, name string) int {
+	t.Helper()
+	for _, c := range readRaw(t, path).Configs {
+		for i, r := range c.StaticRoutes {
+			if r.RouteConfig.Name == name {
+				return i
+			}
+		}
+	}
+	t.Fatalf("%s: no static route config %q", path, name)
+	return -1
+}
+
 // TestStandalone_Recorded: every standalone case has a recording and its
-// server_info for every Envoy version, from that Envoy version.
+// server_info for every Envoy version, from the same Envoy build as the dump.
 func TestStandalone_Recorded(t *testing.T) {
 	entries, err := os.ReadDir(standalone)
 	if err != nil {
@@ -102,8 +186,19 @@ func TestStandalone_Recorded(t *testing.T) {
 			if err != nil || !strings.Contains(string(info), "/"+v+"/") {
 				t.Errorf("%s: server_info missing or not Envoy %s (%v)", dir, v, err)
 			}
-			if snap := parsePath(t, filepath.Join(dir, "config_dump.json"), model.CaptureComplete); len(snap.Listeners) == 0 {
+			dump := filepath.Join(dir, "config_dump.json")
+			if snap := parsePath(t, dump, model.CaptureComplete); len(snap.Listeners) == 0 {
 				t.Errorf("%s: no listeners", dir)
+			}
+			// The dump's own build SHA must be the one server_info names.
+			var sha string
+			for _, c := range readRaw(t, dump).Configs {
+				if s := c.Bootstrap.Node.Build.Metadata["revision.sha"]; s != "" {
+					sha = s
+				}
+			}
+			if sha == "" || !strings.HasPrefix(string(info), "{\n  \"version\": \""+sha+"/"+v+"/") {
+				t.Errorf("%s: dump build %q doesn't match server_info %s", dir, sha, info)
 			}
 		}
 	}

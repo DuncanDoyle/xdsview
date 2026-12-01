@@ -23,7 +23,7 @@ Rules:
 4. **Docs.** Roadmap "Test Scenarios" section, `docs/decisions.md` entry for the new tree and the replace rule, phase record with the finding table and each assertion's outcome.
 5. **Sub-phase 11.1 (owner approves).** Stabilization: F1 and F2 (design §6) and any defect from step 3.2, tests first at the `parser.Parse` and `render.Text` boundaries, on the recordings.
 
-**Done (steps 1–4):** all twelve case × version recordings present and checked by a test; two-run comparison done; every moved assertion runs on both versions; every hand-built dump left has a reason; Codex phase review triaged with no open P1 or P2.
+**Done (steps 1–4):** all fourteen case × version recordings (seven cases, two versions) present and checked by a test; two-run comparison done; every moved assertion runs on both versions; every hand-built dump left has a reason; Codex phase review triaged with no open P1 or P2.
 
 ## Files
 

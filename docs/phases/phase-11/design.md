@@ -18,7 +18,7 @@ A feasibility spike (Envoy `v1.38.7` and `v1.39.6` containers, file-based xDS) a
 |---|---|
 | R1 | Each recordable case has its Envoy config in the repo and one recorded `config_dump.json` plus `server_info.json` per Envoy version. The versions are the ones the kgateway recordings run: `1.38.7` and `1.39.6`. |
 | R2 | One script records a case on one Envoy version from a pinned stock image, with no cluster and no control plane. It touches nothing outside its own container and the case's output directory, and cleans up on success and on failure. |
-| R3 | Re-recording is reproducible: two fresh runs give the same dump once `last_updated` is removed, or the difference is an order Envoy does not keep, which is documented and which no test pins. `server_info.json` holds only stable fields. |
+| R3 | Re-recording is reproducible: two fresh runs give the same dump once `last_updated` is removed, or the difference is an order Envoy does not keep, which is documented and which no behaviour test pins. Goldens are a snapshot of the committed recording: a re-recording may change them, through a reviewed `-update`. `server_info.json` holds only stable fields. |
 | R4 | The vendor-neutral corpus tests run on the recordings: parser corpus tests, provenance invariance, krp text and JSON goldens. kgateway-specific tests (policy table, version tables) don't. A test fails when a case × version recording is missing. |
 | R5 | Every assertion a test makes on a hand-built dump of a recordable case runs on the recordings of both versions. A difference is a finding (§5) with a recorded decision, never an edited recording. |
 | R6 | A hand-built dump stays only for input Envoy can't produce, shown by a failed recording attempt or by Envoy source. Each one says why, in `testdata/fixtures/README.md`. |
@@ -78,7 +78,7 @@ The spike recorded `ExtensionWithMatcher` from ECDS on `1.38.7`. Whether Envoy a
 3. Writes the dump with sorted object keys (Envoy writes the node's build metadata in a new key order on every read) and Envoy's section and list order (the section order is the evidence for F1), and `server_info.json` with the same projection as `record-dumps.sh` (`version`, `state`, `concurrency`).
 4. Removes the container on exit, on success and on failure.
 
-Docker is the only dependency. The image is pinned by tag; `server_info.json` records the build SHA.
+It needs Docker, curl and jq. The image is pinned by tag; `server_info.json` records the build SHA. Every admin request has a 5-second deadline; an interrupt or `TERM` still removes the container; both files are fetched before either is written.
 
 Envoy keeps ECDS entries and static route configs in hash containers, so their order may differ between fresh runs. Plan step 2 records each case twice in fresh containers and compares; an order that moves is documented in the case README, and tests match those entries by name, not by position.
 
@@ -115,8 +115,8 @@ F1 (P3: missed resolution, fail-closed) and F2 (P3) are in the neutral core, and
 
 Recording finishes first (plan steps 1–4). Fixes come after, as a stabilization sub-phase 11.1 the owner approves:
 
-- **F1:** count network subscriptions on listener network filters as `ecds_filter_network`, so the section map resolves when every category is accounted for. The map stays unknown when a network subscription allows the HCM type, as it does today for a router from ECDS. Tested on the `ecds-network` mixed case (resolves) and the discovered-HCM listener (stays unresolved).
-- **F2:** the row text for an ambiguous filter, tested on a case that stays ambiguous after F1 (the discovered-HCM listener).
+- **F1:** count network subscriptions on listener network filters as `ecds_filter_network`, so the section map resolves when every category is accounted for. The map stays unknown when a network subscription allows the HCM type, as it does today for a router from ECDS. Tested on `ecds-mixed` (resolves). The case where a network subscription allows the HCM type, so the map must stay unknown, needs an HTTP entry next to a discovered HCM; no recording has one, so 11.1 adds one to `ecds-network` or tests it with a dump built in the test.
+- **F2:** the row text for an ambiguous filter. `ecds-mixed` shows it today; after F1 no recording stays ambiguous, so the test uses a dump built in the test (for example two config sources for one name, as in `TestECDS_SubscriptionKey`).
 
 Further findings from the full recordings join the same list.
 

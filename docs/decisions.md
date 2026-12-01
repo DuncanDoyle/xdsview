@@ -226,7 +226,7 @@ Append-only. Newest at the bottom. Supersede, don't edit.
 **Decision:**
 1. A separate tree, `testdata/standalone/<case>/`, holds config and recordings from a stock Envoy container with no control plane, one per Envoy version the kgateway recordings run (`1.38.7`, `1.39.6`). `hack/record-envoy.sh` records them; xDS comes from files.
 2. The vendor-neutral tests run on the recordings; the kgateway-specific tests (policy table, version tables) don't read the tree.
-3. A recording is never edited by hand. Its dump has sorted object keys; lists Envoy keeps in hash containers may change order between runs, so tests match them by name.
+3. A recording is never edited by hand. Its dump has sorted object keys; lists Envoy keeps in hash containers may change order between runs, so tests match them by name. Goldens snapshot the committed recording; a re-recording may change them, through a reviewed `-update`.
 
 **Alternatives:**
 - Recordings inside `testdata/scenarios`: rejected, that tree is kgateway-only and its version tests read every recording there.
