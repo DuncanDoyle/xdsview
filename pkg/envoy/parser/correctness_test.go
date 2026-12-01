@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -18,30 +19,53 @@ const fixtures = "../../../testdata/fixtures/"
 // marked Static and active. An inline route config records the static entry
 // Envoy reports for it; a static entry no HCM uses stays a source.
 func TestStaticListeners(t *testing.T) {
-	snap := parseFile(t, fixtures+"static-bootstrap/envoy/config_dump.json")
-	if len(snap.Listeners) != 1 {
-		t.Fatalf("listeners = %d, want 1", len(snap.Listeners))
+	for _, path := range dumps(t, "static-bootstrap") {
+		snap := parseFile(t, path)
+		if len(snap.Listeners) != 1 {
+			t.Fatalf("%s: listeners = %d, want 1", path, len(snap.Listeners))
+		}
+		l := snap.Listeners[0]
+		if l.ID != "L0" || l.Name != "health_listener" || !l.Static || l.State.Status != model.ListenerActive || l.Address != ":::9902" {
+			t.Errorf("%s: listener = %+v, want static active L0 health_listener on :::9902", path, l)
+		}
+		hcm := l.FilterChains[0].HCM
+		if hcm == nil || hcm.RouteConfig == nil || hcm.RouteConfig.VirtualHosts[0].Routes[0].Cluster != "local_service" {
+			t.Fatalf("%s: hcm = %+v, want the inline route config joined", path, hcm)
+		}
+		// The reported static entry stays a source, so Reported never dangles.
+		want := []model.RouteConfigSource{
+			{ID: "L0/C0/N0/RCI", Kind: model.SourceInline, Name: "local_route", Reported: "RS0"},
+			{ID: "RS0", Kind: model.SourceStatic, Name: "local_route"},
+		}
+		if strings.HasPrefix(path, fixtures) {
+			want = append(want, model.RouteConfigSource{ID: "RS1", Kind: model.SourceStatic, Name: "spare_route"})
+		}
+		if !reflect.DeepEqual(snap.RouteConfigs, want) {
+			t.Errorf("%s: sources = %+v\nwant %+v", path, snap.RouteConfigs, want)
+		}
 	}
-	l := snap.Listeners[0]
-	if l.ID != "L0" || l.Name != "health_listener" || !l.Static || l.State.Status != model.ListenerActive || l.Address != ":::9902" {
-		t.Errorf("listener = %+v, want static active L0 health_listener on :::9902", l)
-	}
-	hcm := l.FilterChains[0].HCM
-	if hcm == nil || hcm.RouteConfig == nil || hcm.RouteConfig.VirtualHosts[0].Routes[0].Cluster != "local_service" {
-		t.Fatalf("hcm = %+v, want the inline route config joined", hcm)
-	}
-	// The reported static entry stays a source, so Reported never dangles.
-	want := []model.RouteConfigSource{
-		{ID: "L0/C0/N0/RCI", Kind: model.SourceInline, Name: "local_route", Reported: "RS0"},
-		{ID: "RS0", Kind: model.SourceStatic, Name: "local_route"},
-		{ID: "RS1", Kind: model.SourceStatic, Name: "spare_route"},
-	}
-	if !reflect.DeepEqual(snap.RouteConfigs, want) {
-		t.Errorf("sources = %+v\nwant %+v", snap.RouteConfigs, want)
+
+	// A static entry no parsed HCM uses stays a source. Envoy lists the inline
+	// route config of an HCM from network ECDS, which the parser doesn't read.
+	for _, path := range recordings(t, "ecds-network") {
+		snap := parseFile(t, path)
+		reported := map[model.ID]bool{}
+		for _, s := range snap.RouteConfigs {
+			reported[s.Reported] = true
+		}
+		var unused []string
+		for _, s := range snap.RouteConfigs {
+			if s.Kind == model.SourceStatic && !reported[s.ID] {
+				unused = append(unused, s.Name)
+			}
+		}
+		if !slices.Equal(unused, []string{"discovered_route"}) {
+			t.Errorf("%s: static sources no HCM reports = %v, want [discovered_route]", path, unused)
+		}
 	}
 
 	// Scenario 00: the dynamic listener keeps L0; the static ones follow.
-	snap = parseFile(t, "../../../testdata/scenarios/00-simple/envoy/kgateway-v2.5.0/config_dump.json")
+	snap := parseFile(t, "../../../testdata/scenarios/00-simple/envoy/kgateway-v2.5.0/config_dump.json")
 	var got []string
 	for _, l := range snap.Listeners {
 		got = append(got, string(l.ID)+" "+l.Name)
@@ -57,23 +81,27 @@ func TestStaticListeners(t *testing.T) {
 // TestNetworkFilters: every network filter has an occurrence; a chain
 // without an HCM is kept; the HCM has its network filter's ID.
 func TestNetworkFilters(t *testing.T) {
-	snap := parseFile(t, fixtures+"tcp-proxy/envoy/config_dump.json")
-	tcp := snap.Listeners[0].FilterChains[0]
-	want := []model.NetworkFilter{{ID: "L0/C0/N0", Name: "envoy.filters.network.tcp_proxy", Type: "type.googleapis.com/envoy.extensions.filters.network.tcp_proxy.v3.TcpProxy"}}
-	if !reflect.DeepEqual(tcp.NetworkFilters, want) || tcp.HCM != nil {
-		t.Errorf("tcp chain = %+v, want %+v and no HCM", tcp, want)
-	}
-	http := snap.Listeners[1].FilterChains[0]
-	want = []model.NetworkFilter{
-		{ID: "L1/C0/N0", Name: "envoy.filters.network.rbac", Type: "type.googleapis.com/envoy.extensions.filters.network.rbac.v3.RBAC"},
-		{ID: "L1/C0/N1", Name: "envoy.filters.network.http_connection_manager", Type: "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager"},
-	}
-	if !reflect.DeepEqual(http.NetworkFilters, want) || http.HCM == nil || http.HCM.ID != "L1/C0/N1" {
-		t.Errorf("http chain filters = %+v, HCM %+v; want %+v with the HCM at N1", http.NetworkFilters, http.HCM, want)
+	for _, path := range dumps(t, "tcp-proxy") {
+		snap := parseFile(t, path)
+		l := listener(t, snap, "tcp_listener")
+		tcp := l.FilterChains[0]
+		want := []model.NetworkFilter{{ID: l.ID + "/C0/N0", Name: "envoy.filters.network.tcp_proxy", Type: "type.googleapis.com/envoy.extensions.filters.network.tcp_proxy.v3.TcpProxy"}}
+		if !reflect.DeepEqual(tcp.NetworkFilters, want) || tcp.HCM != nil {
+			t.Errorf("%s: tcp chain = %+v, want %+v and no HCM", path, tcp, want)
+		}
+		l = listener(t, snap, "http_listener")
+		http := l.FilterChains[0]
+		want = []model.NetworkFilter{
+			{ID: l.ID + "/C0/N0", Name: "envoy.filters.network.rbac", Type: "type.googleapis.com/envoy.extensions.filters.network.rbac.v3.RBAC"},
+			{ID: l.ID + "/C0/N1", Name: "envoy.filters.network.http_connection_manager", Type: "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager"},
+		}
+		if !reflect.DeepEqual(http.NetworkFilters, want) || http.HCM == nil || http.HCM.ID != l.ID+"/C0/N1" {
+			t.Errorf("%s: http chain filters = %+v, HCM %+v; want %+v with the HCM at N1", path, http.NetworkFilters, http.HCM, want)
+		}
 	}
 
 	// An HCM is found by its type, whatever its name.
-	snap = parseString(t, `{"configs": [{"@type": "type.googleapis.com/envoy.admin.v3.ListenersConfigDump", "dynamic_listeners": [
+	snap := parseString(t, `{"configs": [{"@type": "type.googleapis.com/envoy.admin.v3.ListenersConfigDump", "dynamic_listeners": [
  {"name": "x", "active_state": {"listener": {"name": "x", "filter_chains": [{"filters": [{"name": "http",
   "typed_config": {"@type": "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager",
    "rds": {"route_config_name": "rc"}, "http_filters": []}}]}]}}}]}]}`)
@@ -224,20 +252,6 @@ func moveState(s map[string]any, field string) {
 	}
 }
 
-// parseFixture parses a fixture dump with the given capture.
-func parseFixture(t *testing.T, name string, capture model.Capture) *model.Snapshot {
-	t.Helper()
-	data, err := os.ReadFile(fixtures + name + "/envoy/config_dump.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	snap, err := parser.Parse(strings.NewReader(string(data)), parser.Options{Capture: capture})
-	if err != nil {
-		t.Fatal(err)
-	}
-	return snap
-}
-
 // TestECDS: a filter with config_discovery takes the ECDS config whose name is
 // the filter's name and whose type is in type_urls (http_connection_manager.proto,
 // HttpFilter.name: "also serves as a resource name in ExtensionConfigDS"). With
@@ -245,35 +259,46 @@ func parseFixture(t *testing.T, name string, capture model.Capture) *model.Snaps
 // or not it waits (config_source.proto, ExtensionConfigSource); otherwise it is
 // unresolved.
 func TestECDS(t *testing.T) {
-	snap := parseFixture(t, "ecds", model.CaptureComplete)
 	const lua = "type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua"
-	want := map[string][2]string{ // name: source, type
-		"ecds.found":              {model.ConfigECDS, lua},
-		"ecds.wrong_type":         {"", ""},
-		"ecds.default":            {model.ConfigECDSDefault, lua},
-		"ecds.default_no_warming": {model.ConfigECDSDefault, lua},
-		"ecds.none":               {"", ""},
-		"ecds.matched":            {model.ConfigECDS, lua},
-	}
-	for _, f := range snap.Listeners[0].FilterChains[0].HCM.HTTPFilters {
-		w, ok := want[f.Name]
-		if !ok {
-			if f.Discovery != nil {
-				t.Errorf("%s: discovery %+v on an inline filter", f.Name, f.Discovery)
+	for _, path := range dumps(t, "ecds") {
+		snap := parsePath(t, path, model.CaptureComplete)
+		want := map[string][2]string{ // name: source, type
+			"ecds.found":              {model.ConfigECDS, lua},
+			"ecds.wrong_type":         {"", ""},
+			"ecds.default":            {model.ConfigECDSDefault, lua},
+			"ecds.default_no_warming": {model.ConfigECDSDefault, lua},
+			"ecds.none":               {"", ""},
+			"ecds.matched":            {model.ConfigECDS, lua},
+		}
+		for _, f := range listener(t, snap, "web").FilterChains[0].HCM.HTTPFilters {
+			w, ok := want[f.Name]
+			if !ok {
+				if f.Discovery != nil {
+					t.Errorf("%s: %s: discovery %+v on an inline filter", path, f.Name, f.Discovery)
+				}
+				continue
 			}
-			continue
+			delete(want, f.Name)
+			if f.Discovery == nil || f.Discovery.Source != w[0] || f.Type != w[1] || (w[0] == "") != (f.TypedConfig == nil) {
+				t.Errorf("%s: %s: discovery %+v, type %q, config %v; want source %q, type %q", path, f.Name, f.Discovery, f.Type, f.TypedConfig, w[0], w[1])
+			}
 		}
-		delete(want, f.Name)
-		if f.Discovery == nil || f.Discovery.Source != w[0] || f.Type != w[1] || (w[0] == "") != (f.TypedConfig == nil) {
-			t.Errorf("%s: discovery %+v, type %q, config %v; want source %q, type %q", f.Name, f.Discovery, f.Type, f.TypedConfig, w[0], w[1])
+		if len(want) != 0 {
+			t.Errorf("%s: filters not seen: %v", path, want)
+		}
+		// A warming listener isn't running its default yet.
+		pending := listener(t, snap, "pending")
+		if f := pending.FilterChains[0].HCM.HTTPFilters[0]; pending.State.Status != model.ListenerWarming || f.Discovery == nil || f.Discovery.Source != "" || !f.Discovery.DefaultConfig {
+			t.Errorf("%s: warming listener %s, ecds.default = %+v; want unresolved with a default", path, pending.State.Status, f.Discovery)
 		}
 	}
-	if len(want) != 0 {
-		t.Errorf("filters not seen: %v", want)
-	}
-	// A warming listener isn't running its default yet.
-	if f := snap.Listeners[1].FilterChains[0].HCM.HTTPFilters[0]; f.Discovery == nil || f.Discovery.Source != "" || !f.Discovery.DefaultConfig {
-		t.Errorf("warming listener's ecds.default = %+v, want unresolved with a default", f.Discovery)
+	// Envoy keeps the RBAC config that the first subscriber accepted, so the
+	// entry is in the dump: it runs where RBAC is allowed, not where only Lua is.
+	for _, path := range recordings(t, "ecds") {
+		f := listener(t, parsePath(t, path, model.CaptureComplete), "typed").FilterChains[0].HCM.HTTPFilters[0]
+		if f.Name != "ecds.wrong_type" || f.Discovery == nil || f.Discovery.Source != model.ConfigECDS || f.Type != "type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC" {
+			t.Errorf("%s: typed listener's %s = %+v, type %q; want its RBAC entry", path, f.Name, f.Discovery, f.Type)
+		}
 	}
 }
 
@@ -378,17 +403,45 @@ func TestECDS_SubscriptionKey(t *testing.T) {
 // unresolved; a router from ECDS lists the upstream filters of the config it
 // runs, here its default.
 func TestECDS_NetworkAndRouter(t *testing.T) {
-	snap := parseFixture(t, "ecds-network", model.CaptureComplete)
-	fc := snap.Listeners[0].FilterChains[0]
-	if nf := fc.NetworkFilters; len(nf) != 1 || nf[0].Discovery == nil || nf[0].Discovery.Source != "" || fc.HCM != nil {
-		t.Errorf("network filters = %+v, HCM %v; want one unresolved ECDS filter", nf, fc.HCM)
+	for _, path := range dumps(t, "ecds-network") {
+		snap := parsePath(t, path, model.CaptureComplete)
+		fc := listener(t, snap, "discovered").FilterChains[0]
+		if nf := fc.NetworkFilters; len(nf) != 1 || nf[0].Discovery == nil || nf[0].Discovery.Source != "" || fc.HCM != nil {
+			t.Errorf("%s: network filters = %+v, HCM %v; want one unresolved ECDS filter", path, nf, fc.HCM)
+		}
+		l := listener(t, snap, "router")
+		hcm := l.FilterChains[0].HCM
+		if f := hcm.HTTPFilters[0]; f.Discovery == nil || f.Discovery.Source != model.ConfigECDSDefault {
+			t.Fatalf("%s: router = %+v, want its ECDS default", path, f)
+		}
+		if u := hcm.UpstreamFilters; len(u) != 1 || u[0].ID != l.ID+"/C0/N0/U0" || u[0].Name != "envoy.filters.http.upstream_codec" {
+			t.Errorf("%s: upstream filters = %+v, want the default router's upstream_codec", path, u)
+		}
 	}
-	hcm := snap.Listeners[1].FilterChains[0].HCM
-	if f := hcm.HTTPFilters[0]; f.Discovery == nil || f.Discovery.Source != model.ConfigECDSDefault {
-		t.Fatalf("router = %+v, want its ECDS default", f)
-	}
-	if u := hcm.UpstreamFilters; len(u) != 1 || u[0].ID != "L1/C0/N0/U0" || u[0].Name != "envoy.filters.http.upstream_codec" {
-		t.Errorf("upstream filters = %+v, want the default router's upstream_codec", u)
+}
+
+// TestECDS_MixedCategories: Envoy writes one EcdsConfigDump per filter
+// category. The parser doesn't count network subscriptions, so with one the
+// sections can't be mapped and an HTTP filter whose entry is there stays
+// unresolved, with a warning (design phase 11 §5, F1: fail-closed).
+func TestECDS_MixedCategories(t *testing.T) {
+	for _, path := range recordings(t, "ecds-mixed") {
+		snap := parsePath(t, path, model.CaptureComplete)
+		var ecds int
+		for _, s := range snap.Coverage.Sections {
+			if strings.HasSuffix(s.Type, "EcdsConfigDump") {
+				ecds++
+			}
+		}
+		fc := listener(t, snap, "mixed").FilterChains[0]
+		f := fc.HCM.HTTPFilters[0]
+		var ambiguous bool
+		for _, w := range snap.Warnings {
+			ambiguous = ambiguous || (w.Code == model.WarnECDSAmbiguous && w.Subject == f.ID)
+		}
+		if ecds != 2 || fc.NetworkFilters[0].Discovery == nil || f.Name != "ecds.found" || f.Discovery == nil || f.Discovery.Source != "" || !ambiguous {
+			t.Errorf("%s: %d ECDS sections, %s = %+v, ambiguous %v; want 2 sections and ecds.found unresolved with a warning", path, ecds, f.Name, f.Discovery, ambiguous)
+		}
 	}
 }
 
@@ -396,7 +449,13 @@ func TestECDS_NetworkAndRouter(t *testing.T) {
 // runs only when the capture is complete and no ECDS entry was skipped; else
 // the installed config is unknown (P-010 rule 3).
 func TestECDS_DefaultNeedsFullCapture(t *testing.T) {
-	data, err := os.ReadFile(fixtures + "ecds/envoy/config_dump.json")
+	for _, path := range dumps(t, "ecds") {
+		defaultNeedsFullCapture(t, path)
+	}
+}
+
+func defaultNeedsFullCapture(t *testing.T, path string) {
+	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -412,12 +471,12 @@ func TestECDS_DefaultNeedsFullCapture(t *testing.T) {
 		{"skipped entry", skipped, model.CaptureComplete, ""},
 	}
 	for _, c := range cases {
-		t.Run(c.name, func(t *testing.T) {
+		t.Run(path+"/"+c.name, func(t *testing.T) {
 			snap, err := parser.Parse(strings.NewReader(c.dump), parser.Options{Capture: c.capture})
 			if err != nil {
 				t.Fatal(err)
 			}
-			for _, f := range snap.Listeners[0].FilterChains[0].HCM.HTTPFilters {
+			for _, f := range listener(t, snap, "web").FilterChains[0].HCM.HTTPFilters {
 				if strings.HasPrefix(f.Name, "ecds.default") && (f.Discovery.Source != c.want || (c.want == "") != (f.TypedConfig == nil)) {
 					t.Errorf("%s: source %q, config %v; want source %q", f.Name, f.Discovery.Source, f.TypedConfig, c.want)
 				}
@@ -577,13 +636,15 @@ func TestCoverage(t *testing.T) {
 // TestDefaultFilterChain: default_filter_chain is parsed as the listener's
 // last chain, with ID L<n>/Cd, and its routes get IDs under it.
 func TestDefaultFilterChain(t *testing.T) {
-	snap := parseFile(t, fixtures+"default-chain/envoy/config_dump.json")
-	chains := snap.Listeners[0].FilterChains
-	if len(chains) != 2 || chains[0].ID != "L0/C0" || chains[0].Default || chains[1].ID != "L0/Cd" || !chains[1].Default || chains[1].Name != "fallback" {
-		t.Fatalf("chains = %+v, want L0/C0 then the default chain L0/Cd", chains)
-	}
-	hcm := chains[1].HCM
-	if hcm == nil || hcm.ID != "L0/Cd/N0" || hcm.RouteConfig == nil || hcm.RouteConfig.VirtualHosts[0].Routes[0].ID != "L0/Cd/N0/RC/V0/R0" {
-		t.Errorf("default chain HCM = %+v, want routes under L0/Cd/N0", hcm)
+	for _, path := range dumps(t, "default-chain") {
+		snap := parseFile(t, path)
+		chains := snap.Listeners[0].FilterChains
+		if len(chains) != 2 || chains[0].ID != "L0/C0" || chains[0].Default || chains[1].ID != "L0/Cd" || !chains[1].Default || chains[1].Name != "fallback" {
+			t.Fatalf("%s: chains = %+v, want L0/C0 then the default chain L0/Cd", path, chains)
+		}
+		hcm := chains[1].HCM
+		if hcm == nil || hcm.ID != "L0/Cd/N0" || hcm.RouteConfig == nil || hcm.RouteConfig.VirtualHosts[0].Routes[0].ID != "L0/Cd/N0/RC/V0/R0" {
+			t.Errorf("%s: default chain HCM = %+v, want routes under L0/Cd/N0", path, hcm)
+		}
 	}
 }

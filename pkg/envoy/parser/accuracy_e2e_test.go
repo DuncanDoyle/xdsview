@@ -70,28 +70,30 @@ func TestE2E_PolicyFilterTypes(t *testing.T) {
 var ansiCodes = regexp.MustCompile(`\x1b\[[0-9;]*m`)
 
 // TestE2E_UpstreamFilters checks router upstream filters are parsed and
-// rendered in order (#15). No recorded OSS dump has them, so the dump is the
-// hand-built testdata/fixtures/upstream-extproc.
+// rendered in order (#15). No kgateway recording has them; the standalone
+// recordings in testdata/standalone/upstream-extproc do.
 func TestE2E_UpstreamFilters(t *testing.T) {
 	want := []string{"envoy.filters.http.upstream_ext_proc", "envoy.filters.http.upstream_codec"}
-	data, err := os.ReadFile("../../../testdata/fixtures/upstream-extproc/envoy/config_dump.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	res, err := parser.Parse(bytes.NewReader(data), parser.Options{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	snap := res
-	var got []string
-	for _, f := range snap.Listeners[0].FilterChains[0].HCM.UpstreamFilters {
-		got = append(got, f.Name)
-	}
-	if !slices.Equal(got, want) {
-		t.Errorf("UpstreamFilters = %v, want %v", got, want)
-	}
-	out := ansiCodes.ReplaceAllString(renderer.Render(renderer.View{Snapshot: snap, Chains: chain.Effective(snap)}), "")
-	if !strings.Contains(out, "router upstream filters (as configured): "+strings.Join(want, ", ")) {
-		t.Errorf("rendered upstream filters missing or out of order:\n%s", out)
+	for _, path := range dumps(t, "upstream-extproc") {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		res, err := parser.Parse(bytes.NewReader(data), parser.Options{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		snap := res
+		var got []string
+		for _, f := range snap.Listeners[0].FilterChains[0].HCM.UpstreamFilters {
+			got = append(got, f.Name)
+		}
+		if !slices.Equal(got, want) {
+			t.Errorf("%s: UpstreamFilters = %v, want %v", path, got, want)
+		}
+		out := ansiCodes.ReplaceAllString(renderer.Render(renderer.View{Snapshot: snap, Chains: chain.Effective(snap)}), "")
+		if !strings.Contains(out, "router upstream filters (as configured): "+strings.Join(want, ", ")) {
+			t.Errorf("%s: rendered upstream filters missing or out of order:\n%s", path, out)
+		}
 	}
 }

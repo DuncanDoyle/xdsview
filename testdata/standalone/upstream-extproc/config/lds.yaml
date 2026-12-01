@@ -1,0 +1,33 @@
+version_info: "1"
+resources:
+- "@type": type.googleapis.com/envoy.config.listener.v3.Listener
+  name: listener~8080
+  address: {socket_address: {address: "::", port_value: 8080}}
+  filter_chains:
+  - name: listener~8080
+    filters:
+    - name: envoy.filters.network.http_connection_manager
+      typed_config:
+        "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+        stat_prefix: http
+        rds:
+          route_config_name: listener~8080
+          config_source: {path_config_source: {path: /etc/fixture/rds.yaml}, resource_api_version: V3}
+        http_filters:
+        - name: envoy.filters.http.ext_proc
+          typed_config:
+            "@type": type.googleapis.com/envoy.extensions.filters.http.ext_proc.v3.ExternalProcessor
+            grpc_service: {envoy_grpc: {cluster_name: ext-proc_example}}
+            processing_mode: {request_header_mode: SEND, response_header_mode: SKIP}
+        - name: envoy.filters.http.router
+          typed_config:
+            "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+            upstream_http_filters:
+            - name: envoy.filters.http.upstream_ext_proc
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.http.ext_proc.v3.ExternalProcessor
+                grpc_service: {envoy_grpc: {cluster_name: upstream-ext-proc_example}}
+                processing_mode: {request_header_mode: SEND, response_header_mode: SEND}
+                metadata_options: {receiving_namespaces: {untyped: [example.one, example.two]}}
+            - name: envoy.filters.http.upstream_codec
+              typed_config: {"@type": type.googleapis.com/envoy.extensions.filters.http.upstream_codec.v3.UpstreamCodec}

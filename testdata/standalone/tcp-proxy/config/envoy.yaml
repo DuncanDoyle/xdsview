@@ -1,0 +1,20 @@
+# Listeners from a file (LDS); clusters static.
+admin:
+  address: {socket_address: {address: 0.0.0.0, port_value: 9901}}
+node: {id: standalone, cluster: standalone}
+dynamic_resources:
+  lds_config:
+    path_config_source: {path: /etc/fixture/lds.yaml}
+    resource_api_version: V3
+static_resources:
+  clusters:
+  - name: tcp_backend
+    type: STATIC
+    load_assignment:
+      cluster_name: tcp_backend
+      endpoints: [{lb_endpoints: [{endpoint: {address: {socket_address: {address: 127.0.0.1, port_value: 8000}}}}]}]
+  - name: web_backend
+    type: STATIC
+    load_assignment:
+      cluster_name: web_backend
+      endpoints: [{lb_endpoints: [{endpoint: {address: {socket_address: {address: 127.0.0.1, port_value: 8001}}}}]}]

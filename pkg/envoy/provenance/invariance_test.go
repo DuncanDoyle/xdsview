@@ -16,7 +16,7 @@ import (
 func dumps(t *testing.T) []string {
 	t.Helper()
 	var out []string
-	for _, g := range []string{"scenarios/*/envoy/*/config_dump.json", "fixtures/*/envoy/config_dump.json"} {
+	for _, g := range []string{"scenarios/*/envoy/*/config_dump.json", "standalone/*/envoy/*/config_dump.json", "fixtures/*/envoy/config_dump.json"} {
 		m, _ := filepath.Glob(filepath.Join("../../../testdata", g))
 		out = append(out, m...)
 	}

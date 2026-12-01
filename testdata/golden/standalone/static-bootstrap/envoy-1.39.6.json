@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "v1alpha2",
+  "snapshot": {
+    "capture": "unverified",
+    "listeners": [
+      {
+        "id": "L0",
+        "name": "health_listener",
+        "address": ":::9902",
+        "filterChains": [
+          {
+            "id": "L0/C0",
+            "name": "",
+            "networkFilters": [
+              {
+                "id": "L0/C0/N0",
+                "name": "envoy.filters.network.http_connection_manager",
+                "type": "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager"
+              }
+            ],
+            "hcm": {
+              "id": "L0/C0/N0",
+              "routeConfigName": "",
+              "httpFilters": [
+                {
+                  "id": "L0/C0/N0/F0",
+                  "name": "envoy.filters.http.router",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router"
+                  }
+                }
+              ],
+              "routeConfigUse": {
+                "id": "L0/C0/N0/RC",
+                "source": "L0/C0/N0/RCI",
+                "state": "found"
+              },
+              "routeConfig": {
+                "name": "local_route",
+                "virtualHosts": [
+                  {
+                    "id": "L0/C0/N0/RC/V0",
+                    "sourcePath": "L0/C0/N0/RCI/V0",
+                    "name": "local_host",
+                    "domains": [
+                      "*"
+                    ],
+                    "routes": [
+                      {
+                        "id": "L0/C0/N0/RC/V0/R0",
+                        "sourcePath": "L0/C0/N0/RCI/V0/R0",
+                        "name": "",
+                        "match": {
+                          "path": "/ready"
+                        },
+                        "action": {
+                          "kind": "route"
+                        },
+                        "cluster": "local_service"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "state": {
+          "status": "active",
+          "lastUpdated": "2026-12-01T11:47:10.492Z"
+        },
+        "static": true
+      }
+    ],
+    "routeConfigs": [
+      {
+        "id": "L0/C0/N0/RCI",
+        "kind": "inline",
+        "name": "local_route",
+        "reported": "RS0"
+      },
+      {
+        "id": "RS0",
+        "kind": "static",
+        "name": "local_route"
+      }
+    ],
+    "coverage": {
+      "sections": [
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.BootstrapConfigDump",
+          "status": "ignored"
+        },
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.ClustersConfigDump",
+          "status": "ignored"
+        },
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.ListenersConfigDump",
+          "status": "parsed"
+        },
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.ScopedRoutesConfigDump",
+          "status": "ignored"
+        },
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.RoutesConfigDump",
+          "status": "parsed"
+        },
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.SecretsConfigDump",
+          "status": "ignored"
+        }
+      ],
+      "listeners": 2
+    }
+  },
+  "chains": {
+    "L0/C0/N0/RC/V0/R0": {
+      "filters": [
+        {
+          "slot": "L0/C0/N0/F0",
+          "name": "envoy.filters.http.router",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        }
+      ]
+    }
+  },
+  "claims": [],
+  "warnings": []
+}

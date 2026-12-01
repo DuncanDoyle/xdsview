@@ -219,3 +219,19 @@ Append-only. Newest at the bottom. Supersede, don't edit.
 - Additive API, minor `v0.8.0`. Source-compatible for keyed struct literals only: an unkeyed `parser.Options`, `model.Snapshot` or `model.Coverage` literal no longer compiles. A test that lists every model field needs the two new ones.
 - krp JSON goldens gain `coverage.listeners`.
 - Full-mode output changes only for dumps with a bad or null listener entry, a dropped listener list, more than one listener section, or a skipped HCM or inline route config. For those: listener warnings now follow the route and ECDS warnings of later sections, a dropped list makes the ECDS map unknown, and a partial listener section gives source blocks a `listenersSkipped` gap.
+
+## D-025 — Standalone-Envoy recordings for the neutral core (2026-12-01, phase 11)
+**Context:** A8 (Phase 9 advisory): static bootstrap listeners, TCP proxy chains, default chains, ECDS and router upstream filters were tested only on hand-built dumps. No kgateway recording reaches them.
+
+**Decision:**
+1. A separate tree, `testdata/standalone/<case>/`, holds config and recordings from a stock Envoy container with no control plane, one per Envoy version the kgateway recordings run (`1.38.7`, `1.39.6`). `hack/record-envoy.sh` records them; xDS comes from files.
+2. The vendor-neutral tests run on the recordings; the kgateway-specific tests (policy table, version tables) don't read the tree.
+3. A recording is never edited by hand. Its dump has sorted object keys; lists Envoy keeps in hash containers may change order between runs, so tests match them by name.
+
+**Alternatives:**
+- Recordings inside `testdata/scenarios`: rejected, that tree is kgateway-only and its version tests read every recording there.
+- A small xDS server instead of files: rejected, a new dependency for no case that needs it.
+
+**Consequences:**
+- The recordings showed two ECDS defects no hand-built dump could (phase 11 design §5, F1 and F2), tracked for sub-phase 11.1.
+- Whether the recordable hand-built dumps are replaced or kept is the owner's call; replacing them is one separate commit.

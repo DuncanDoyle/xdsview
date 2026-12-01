@@ -1,0 +1,18 @@
+version_info: "1"
+resources:
+- "@type": type.googleapis.com/envoy.config.route.v3.RouteConfiguration
+  name: listener~8080
+  virtual_hosts:
+  - name: listener~8080~app_example
+    domains: [app.example]
+    routes:
+    - name: listener~8080~app_example-route-0-httproute-app-default-0-0-matcher-0
+      match: {prefix: /private}
+      route: {cluster: kube_default_app_8080}
+      typed_per_filter_config:
+        envoy.filters.http.ext_proc:
+          "@type": type.googleapis.com/envoy.extensions.filters.http.ext_proc.v3.ExtProcPerRoute
+          disabled: true
+    - name: listener~8080~app_example-route-1-httproute-app-default-1-0-matcher-0
+      match: {prefix: /}
+      route: {cluster: kube_default_app_8080}

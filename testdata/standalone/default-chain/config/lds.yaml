@@ -1,0 +1,33 @@
+version_info: "1"
+resources:
+- "@type": type.googleapis.com/envoy.config.listener.v3.Listener
+  name: edge
+  address: {socket_address: {address: 0.0.0.0, port_value: 8443}}
+  listener_filters:
+  - name: envoy.filters.listener.tls_inspector
+    typed_config: {"@type": type.googleapis.com/envoy.extensions.filters.listener.tls_inspector.v3.TlsInspector}
+  filter_chains:
+  - name: known
+    filter_chain_match: {server_names: [known.example.test]}
+    filters:
+    - name: envoy.filters.network.tcp_proxy
+      typed_config:
+        "@type": type.googleapis.com/envoy.extensions.filters.network.tcp_proxy.v3.TcpProxy
+        stat_prefix: known
+        cluster: known_backend
+  # Envoy ignores this filter_chain_match; it is set so a test can check it stays unread.
+  default_filter_chain:
+    name: fallback
+    filter_chain_match: {server_names: [ignored.example.test]}
+    filters:
+    - name: envoy.filters.network.http_connection_manager
+      typed_config:
+        "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+        stat_prefix: fallback
+        route_config:
+          name: fallback_route
+          virtual_hosts:
+          - {name: any, domains: ["*"], routes: [{match: {prefix: /}, route: {cluster: fallback_backend}}]}
+        http_filters:
+        - name: envoy.filters.http.router
+          typed_config: {"@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router}

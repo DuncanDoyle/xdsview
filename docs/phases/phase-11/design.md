@@ -1,6 +1,6 @@
 # Phase 11 — Recorded Standalone-Envoy Dumps: design
 
-**Status:** r2, approved by the owner (2026-12-01). Codex design review: `reviews/design-codex.md`, six findings, all accepted.
+**Status:** r2, approved by the owner (2026-12-01); §3 and §9 updated as built. Codex design review: `reviews/design-codex.md`, six findings, all accepted.
 **Item:** A8 (Phase 9 advisory, xdsview F2): "Neutral core paths tested only on hand-built dumps".
 **Base:** `ceaba59`
 
@@ -17,7 +17,7 @@ A feasibility spike (Envoy `v1.38.7` and `v1.39.6` containers, file-based xDS) a
 | # | Requirement |
 |---|---|
 | R1 | Each recordable case has its Envoy config in the repo and one recorded `config_dump.json` plus `server_info.json` per Envoy version. The versions are the ones the kgateway recordings run: `1.38.7` and `1.39.6`. |
-| R2 | One script records a case on one Envoy version from a pinned stock image, with no cluster and no control plane. It touches nothing outside its own container, its temp dir and the case's output directory, and cleans up on success and on failure. |
+| R2 | One script records a case on one Envoy version from a pinned stock image, with no cluster and no control plane. It touches nothing outside its own container and the case's output directory, and cleans up on success and on failure. |
 | R3 | Re-recording is reproducible: two fresh runs give the same dump once `last_updated` is removed, or the difference is an order Envoy does not keep, which is documented and which no test pins. `server_info.json` holds only stable fields. |
 | R4 | The vendor-neutral corpus tests run on the recordings: parser corpus tests, provenance invariance, krp text and JSON goldens. kgateway-specific tests (policy table, version tables) don't. A test fails when a case × version recording is missing. |
 | R5 | Every assertion a test makes on a hand-built dump of a recordable case runs on the recordings of both versions. A difference is a finding (§5) with a recorded decision, never an edited recording. |
@@ -53,7 +53,8 @@ Each case is a translation of its hand-built dump, with the same listener, route
 | `static-bootstrap` | static listener, inline route config, its static route config entry (`static-bootstrap`) | bootstrap only |
 | `tcp-proxy` | TCP proxy chain; network RBAC before an HCM (`tcp-proxy`) | file LDS |
 | `default-chain` | `default_filter_chain` with an HCM and route next to a matched chain; a populated `filter_chain_match` on the default chain, which the parser must ignore (`default-chain`) | file LDS, TLS inspector |
-| `ecds-network` | HCM from network ECDS; router from HTTP ECDS with a default; the discovered HCM's inline route config in `static_route_configs` with no parsed user (`ecds-network`, and `spare_route` in `static-bootstrap`); a mixed case: a non-HCM network filter from ECDS next to an HTTP filter with an accepted entry (new, for F1) | file LDS, file ECDS; the mixed case is a second listener in its own run if it changes the first's result |
+| `ecds-network` | HCM from network ECDS; router from HTTP ECDS with a default; the discovered HCM's inline route config in `static_route_configs` with no parsed user (`ecds-network`, and `spare_route` in `static-bootstrap`) | file LDS, file ECDS |
+| `ecds-mixed` | new, for F1: a non-HCM network filter from ECDS next to an HTTP filter with an accepted entry. Its own case: next to the discovered HCM, the HTTP filter would stay unresolved whatever 11.1 does | file LDS, file ECDS |
 | `ecds` | active listener: found, default, default without warming, `none` (no config, no default), `ExtensionWithMatcher` from ECDS; warming listener: a slot with a default whose source never answers (`ecds`) | file LDS, file ECDS, one unreachable gRPC source, two-step LDS |
 | `upstream-extproc` | router `upstream_http_filters`, per-route ext_proc config (`upstream-extproc`) | file LDS and RDS |
 
@@ -72,10 +73,10 @@ The spike recorded `ExtensionWithMatcher` from ECDS on `1.38.7`. Whether Envoy a
 
 `hack/record-envoy.sh <envoy-version> [case ...]`, next to `hack/record-dumps.sh`:
 
-1. Copies the case's `config/` into a temp dir in the repo's ignored scratch area and runs `envoyproxy/envoy:v<version>` with a per-run container name, that dir mounted, and the admin port bound to `127.0.0.1` on a free port.
+1. Creates a container from `envoyproxy/envoy:v<version>` with a per-run name, copies the case's `config/` into it (`docker cp`, so the host keeps no temp files), binds the admin port to a free `127.0.0.1` port and runs Envoy with `--concurrency 1`, so `server_info` is the same on every host.
 2. Waits for `/server_info` state `LIVE`, moves the `step2/` files in if any, then polls `/config_dump` until the LDS version and listener states in `config/expect` hold and two reads in a row are equal. It stops with an error after a time limit.
-3. Writes the dump as Envoy returns it (section order kept: it is the evidence for F1), and `server_info.json` with the same projection as `record-dumps.sh` (`version`, `state`, `concurrency`).
-4. Removes the container and the temp dir on exit, on success and on failure.
+3. Writes the dump with sorted object keys (Envoy writes the node's build metadata in a new key order on every read) and Envoy's section and list order (the section order is the evidence for F1), and `server_info.json` with the same projection as `record-dumps.sh` (`version`, `state`, `concurrency`).
+4. Removes the container on exit, on success and on failure.
 
 Docker is the only dependency. The image is pinned by tag; `server_info.json` records the build SHA.
 
@@ -88,7 +89,7 @@ Envoy keeps ECDS entries and static route configs in hash containers, so their o
 - **Hand-built dumps (R6):** the recordable ones are removed once their assertions run on recordings. What stays, and why:
   - `cluster-selectors`, `matchers` (custom matcher), `route-actions` (`filter_action`): `example.*` extension types Envoy doesn't register.
   - `coverage`: a route config Envoy would reject (`virtual_hosts: 1`). Its unreadable-section case is built inside the test.
-  - `ecds`, trimmed to the `wrong_type` entry, only if Envoy does not write it. Envoy rejects an ECDS update whose type a current subscriber does not allow, but a second listener that joins an existing subscription with a cached config of another type may leave that config in the dump. Plan step 2 tries this on both versions.
+  - Not `ecds`: its `wrong_type` entry is recordable (§9), so the whole dump is replaced.
 
 ## 4. Out of scope
 
@@ -126,8 +127,22 @@ Further findings from the full recordings join the same list.
 | Docker or the image tag is gone later | The recordings are committed; the script is only needed to re-record. Tags are exact. |
 | Re-recording is noisy | R3: timestamps only, or a documented order that no test pins; goldens change only through a reviewed `-update`. |
 | A recording does not show the intended state (warming, default) | The script waits for `config/expect` and fails otherwise; tests assert each case's target on both versions. |
-| Repo size | About 110 KB per dump (72 KB is the bootstrap node's extension list); 6 cases × 2 versions ≈ 1.3 MB. The scenarios are 8.7 MB. |
+| Repo size | About 110 KB per dump (72 KB is the bootstrap node's extension list); 7 cases × 2 versions ≈ 1.5 MB. The scenarios are 8.7 MB. |
 
 ## 8. Release
 
 Recording only (steps 1–4): no tag, test data only. With sub-phase 11.1: patch `v0.8.1` (parser and render fixes, no API change), notices per the program.
+
+## 9. As built
+
+| Item | Result on 1.38.7 and 1.39.6 |
+|---|---|
+| Cases | Seven, all recorded: the six of §3.2 plus `ecds-mixed`, which needs its own Envoy (§3.2). |
+| `wrong_type` | Recordable. When listener `typed`, which allows RBAC, subscribes first, Envoy keeps its RBAC entry in the dump; listener `web` allows only Lua, and the parser leaves its slot unresolved. With `web` first, Envoy rejects the RBAC entry and it is not dumped. |
+| `ExtensionWithMatcher` from ECDS | Recordable. |
+| Default chain with a `filter_chain_match` | Envoy accepts and dumps it. |
+| Warming listener | Two-step LDS; `pending` stays `warming_state`. |
+| Two fresh runs | Equal after removing `last_updated`, except for the node's extension list in the bootstrap, ECDS entries and `static_route_configs`, which change order. |
+| One read to the next | Envoy writes the node's build metadata in a new key order on every read, so the script compares and writes sorted keys. |
+| Text output against the hand-built goldens | Same, except the extra `ignored dump sections` line (F4) and the new `typed` listener in `ecds`. |
+| Hand-built dumps left | `cluster-selectors`, `matchers`, `route-actions`, `coverage` (§3.5), once the replacement commit is kept. |

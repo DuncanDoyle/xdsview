@@ -6,14 +6,16 @@ Base: ceaba59981acd6a56db6a161e2b4695cbb0f1dd8
 Author: anthropic (claude-opus-5-5)
 Advisory: none
 Docs: docs/phases/phase-11/
-Status: design r2 approved (2026-12-01); implementing plan steps 1–4.
+Status: plan steps 1–4 done on the branch; Codex phase review next.
 
 ### Queue
 - [x] Q0 Feasibility spike: stock Envoy 1.38.7 and 1.39.6 with file-based LDS and ECDS; findings F1–F5 in design §5
 - [x] Q1 Design + plan Codex review, triage — reviews/design-codex.md: 1 P1, 4 P2, 1 P3, all accepted; design r2
 - [x] Q2 Owner approves design r2 (2026-12-01)
-- [ ] Q3 Plan steps 1–4: script, six cases on both versions, tests on recordings, hand-built dumps trimmed ← CURRENT
-- [ ] Q4 Codex phase review, triage
+- [x] Q3 Plan steps 1–3: `hack/record-envoy.sh`; seven cases on 1.38.7 and 1.39.6, each recorded twice and compared; every recordable-case assertion runs on both recordings; new goldens (design §9)
+- [x] Q3b Plan step 4 docs: D-025, roadmap, design §9
+- [ ] Q3c Replace the recordable hand-built dumps: separate last commit, owner decides whether to keep it
+- [ ] Q4 Codex phase review, triage ← CURRENT
 - [ ] Q5 (P3 correctness) F1: HTTP ECDS filters unresolved (fail-closed) when a non-HCM network ECDS subscription exists — src: design §5; sub-phase 11.1 if the owner approves
 - [ ] Q6 (P3 correctness) F2: row text says "no ECDS config in this dump" for an ambiguous one — src: design §5; sub-phase 11.1 if the owner approves
 

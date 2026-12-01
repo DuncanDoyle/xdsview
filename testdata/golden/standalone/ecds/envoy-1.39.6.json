@@ -1,0 +1,627 @@
+{
+  "schemaVersion": "v1alpha2",
+  "snapshot": {
+    "capture": "unverified",
+    "listeners": [
+      {
+        "id": "L0",
+        "name": "typed",
+        "address": "0.0.0.0:8082",
+        "filterChains": [
+          {
+            "id": "L0/C0",
+            "name": "",
+            "networkFilters": [
+              {
+                "id": "L0/C0/N0",
+                "name": "envoy.filters.network.http_connection_manager",
+                "type": "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager"
+              }
+            ],
+            "hcm": {
+              "id": "L0/C0/N0",
+              "routeConfigName": "",
+              "httpFilters": [
+                {
+                  "id": "L0/C0/N0/F0",
+                  "name": "ecds.wrong_type",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC"
+                  },
+                  "discovery": {
+                    "typeUrls": [
+                      "type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC"
+                    ],
+                    "source": "ecds"
+                  }
+                },
+                {
+                  "id": "L0/C0/N0/F1",
+                  "name": "envoy.filters.http.router",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router"
+                  }
+                }
+              ],
+              "routeConfigUse": {
+                "id": "L0/C0/N0/RC",
+                "source": "L0/C0/N0/RCI",
+                "state": "found"
+              },
+              "routeConfig": {
+                "name": "typed_route",
+                "virtualHosts": [
+                  {
+                    "id": "L0/C0/N0/RC/V0",
+                    "sourcePath": "L0/C0/N0/RCI/V0",
+                    "name": "any",
+                    "domains": [
+                      "*"
+                    ],
+                    "routes": [
+                      {
+                        "id": "L0/C0/N0/RC/V0/R0",
+                        "sourcePath": "L0/C0/N0/RCI/V0/R0",
+                        "name": "",
+                        "match": {
+                          "prefix": "/"
+                        },
+                        "action": {
+                          "kind": "route"
+                        },
+                        "cluster": "web_backend"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "state": {
+          "status": "active",
+          "lastUpdated": "2026-12-01T11:47:09.020Z"
+        }
+      },
+      {
+        "id": "L1",
+        "name": "web",
+        "address": "0.0.0.0:8080",
+        "filterChains": [
+          {
+            "id": "L1/C0",
+            "name": "",
+            "networkFilters": [
+              {
+                "id": "L1/C0/N0",
+                "name": "envoy.filters.network.http_connection_manager",
+                "type": "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager"
+              }
+            ],
+            "hcm": {
+              "id": "L1/C0/N0",
+              "routeConfigName": "",
+              "httpFilters": [
+                {
+                  "id": "L1/C0/N0/F0",
+                  "name": "ecds.found",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua",
+                    "default_source_code": {
+                      "inline_string": "-- found"
+                    }
+                  },
+                  "discovery": {
+                    "typeUrls": [
+                      "type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua"
+                    ],
+                    "source": "ecds"
+                  }
+                },
+                {
+                  "id": "L1/C0/N0/F1",
+                  "name": "ecds.wrong_type",
+                  "discovery": {
+                    "typeUrls": [
+                      "type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua"
+                    ]
+                  }
+                },
+                {
+                  "id": "L1/C0/N0/F2",
+                  "name": "ecds.default",
+                  "discovery": {
+                    "typeUrls": [
+                      "type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua"
+                    ],
+                    "defaultConfig": true
+                  }
+                },
+                {
+                  "id": "L1/C0/N0/F3",
+                  "name": "ecds.default_no_warming",
+                  "discovery": {
+                    "typeUrls": [
+                      "type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua"
+                    ],
+                    "defaultConfig": true,
+                    "applyDefaultWithoutWarming": true
+                  }
+                },
+                {
+                  "id": "L1/C0/N0/F4",
+                  "name": "ecds.none",
+                  "discovery": {
+                    "typeUrls": [
+                      "type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua"
+                    ]
+                  }
+                },
+                {
+                  "id": "L1/C0/N0/F5",
+                  "name": "ecds.matched",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.common.matching.v3.ExtensionWithMatcher",
+                    "extension_config": {
+                      "name": "lua",
+                      "typed_config": {
+                        "@type": "type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua",
+                        "default_source_code": {
+                          "inline_string": "-- matched"
+                        }
+                      }
+                    },
+                    "xds_matcher": {
+                      "matcher_tree": {
+                        "exact_match_map": {
+                          "map": {
+                            "yes": {
+                              "action": {
+                                "name": "skip",
+                                "typed_config": {
+                                  "@type": "type.googleapis.com/envoy.extensions.filters.common.matcher.action.v3.SkipFilter"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "input": {
+                          "name": "h",
+                          "typed_config": {
+                            "@type": "type.googleapis.com/envoy.type.matcher.v3.HttpRequestHeaderMatchInput",
+                            "header_name": "x-skip"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "discovery": {
+                    "typeUrls": [
+                      "type.googleapis.com/envoy.extensions.common.matching.v3.ExtensionWithMatcher"
+                    ],
+                    "source": "ecds"
+                  }
+                },
+                {
+                  "id": "L1/C0/N0/F6",
+                  "name": "envoy.filters.http.router",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router"
+                  }
+                }
+              ],
+              "routeConfigUse": {
+                "id": "L1/C0/N0/RC",
+                "source": "L1/C0/N0/RCI",
+                "state": "found"
+              },
+              "routeConfig": {
+                "name": "web_route",
+                "virtualHosts": [
+                  {
+                    "id": "L1/C0/N0/RC/V0",
+                    "sourcePath": "L1/C0/N0/RCI/V0",
+                    "name": "any",
+                    "domains": [
+                      "*"
+                    ],
+                    "routes": [
+                      {
+                        "id": "L1/C0/N0/RC/V0/R0",
+                        "sourcePath": "L1/C0/N0/RCI/V0/R0",
+                        "name": "",
+                        "match": {
+                          "prefix": "/"
+                        },
+                        "action": {
+                          "kind": "route"
+                        },
+                        "cluster": "web_backend"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "state": {
+          "status": "active",
+          "lastUpdated": "2026-12-01T11:47:09.021Z"
+        }
+      },
+      {
+        "id": "L2",
+        "name": "pending",
+        "address": "0.0.0.0:8081",
+        "filterChains": [
+          {
+            "id": "L2/C0",
+            "name": "",
+            "networkFilters": [
+              {
+                "id": "L2/C0/N0",
+                "name": "envoy.filters.network.http_connection_manager",
+                "type": "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager"
+              }
+            ],
+            "hcm": {
+              "id": "L2/C0/N0",
+              "routeConfigName": "",
+              "httpFilters": [
+                {
+                  "id": "L2/C0/N0/F0",
+                  "name": "ecds.default",
+                  "discovery": {
+                    "typeUrls": [
+                      "type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua"
+                    ],
+                    "defaultConfig": true
+                  }
+                },
+                {
+                  "id": "L2/C0/N0/F1",
+                  "name": "envoy.filters.http.router",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router"
+                  }
+                }
+              ],
+              "routeConfigUse": {
+                "id": "L2/C0/N0/RC",
+                "source": "L2/C0/N0/RCI",
+                "state": "found"
+              },
+              "routeConfig": {
+                "name": "pending_route",
+                "virtualHosts": [
+                  {
+                    "id": "L2/C0/N0/RC/V0",
+                    "sourcePath": "L2/C0/N0/RCI/V0",
+                    "name": "any",
+                    "domains": [
+                      "*"
+                    ],
+                    "routes": [
+                      {
+                        "id": "L2/C0/N0/RC/V0/R0",
+                        "sourcePath": "L2/C0/N0/RCI/V0/R0",
+                        "name": "",
+                        "match": {
+                          "prefix": "/"
+                        },
+                        "action": {
+                          "kind": "route"
+                        },
+                        "cluster": "web_backend"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "state": {
+          "status": "warming",
+          "lastUpdated": "2026-12-01T11:47:09.073Z"
+        }
+      }
+    ],
+    "routeConfigs": [
+      {
+        "id": "L0/C0/N0/RCI",
+        "kind": "inline",
+        "name": "typed_route",
+        "reported": "RS1"
+      },
+      {
+        "id": "L1/C0/N0/RCI",
+        "kind": "inline",
+        "name": "web_route",
+        "reported": "RS2"
+      },
+      {
+        "id": "L2/C0/N0/RCI",
+        "kind": "inline",
+        "name": "pending_route",
+        "reported": "RS0"
+      },
+      {
+        "id": "RS0",
+        "kind": "static",
+        "name": "pending_route"
+      },
+      {
+        "id": "RS1",
+        "kind": "static",
+        "name": "typed_route"
+      },
+      {
+        "id": "RS2",
+        "kind": "static",
+        "name": "web_route"
+      }
+    ],
+    "coverage": {
+      "sections": [
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.BootstrapConfigDump",
+          "status": "ignored"
+        },
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.ClustersConfigDump",
+          "status": "ignored"
+        },
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.EcdsConfigDump",
+          "status": "parsed"
+        },
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.ListenersConfigDump",
+          "status": "parsed"
+        },
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.ScopedRoutesConfigDump",
+          "status": "ignored"
+        },
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.RoutesConfigDump",
+          "status": "parsed"
+        },
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.SecretsConfigDump",
+          "status": "ignored"
+        }
+      ],
+      "listeners": 3
+    }
+  },
+  "chains": {
+    "L0/C0/N0/RC/V0/R0": {
+      "filters": [
+        {
+          "slot": "L0/C0/N0/F0",
+          "name": "ecds.wrong_type",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "ecds"
+        },
+        {
+          "slot": "L0/C0/N0/F1",
+          "name": "envoy.filters.http.router",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        }
+      ]
+    },
+    "L1/C0/N0/RC/V0/R0": {
+      "filters": [
+        {
+          "slot": "L1/C0/N0/F0",
+          "name": "ecds.found",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "yes",
+          "configSource": "ecds"
+        },
+        {
+          "slot": "L1/C0/N0/F1",
+          "name": "ecds.wrong_type",
+          "runs": "unknown",
+          "state": "unresolved",
+          "request": "unknown",
+          "response": "unknown"
+        },
+        {
+          "slot": "L1/C0/N0/F2",
+          "name": "ecds.default",
+          "runs": "unknown",
+          "state": "unresolved",
+          "request": "unknown",
+          "response": "unknown"
+        },
+        {
+          "slot": "L1/C0/N0/F3",
+          "name": "ecds.default_no_warming",
+          "runs": "unknown",
+          "state": "unresolved",
+          "request": "unknown",
+          "response": "unknown"
+        },
+        {
+          "slot": "L1/C0/N0/F4",
+          "name": "ecds.none",
+          "runs": "unknown",
+          "state": "unresolved",
+          "request": "unknown",
+          "response": "unknown"
+        },
+        {
+          "slot": "L1/C0/N0/F5",
+          "name": "ecds.matched",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "yes",
+          "wrapper": "extensionWithMatcher",
+          "conditional": true,
+          "configSource": "ecds"
+        },
+        {
+          "slot": "L1/C0/N0/F6",
+          "name": "envoy.filters.http.router",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        }
+      ]
+    },
+    "L2/C0/N0/RC/V0/R0": {
+      "filters": [
+        {
+          "slot": "L2/C0/N0/F0",
+          "name": "ecds.default",
+          "runs": "unknown",
+          "state": "unresolved",
+          "request": "unknown",
+          "response": "unknown"
+        },
+        {
+          "slot": "L2/C0/N0/F1",
+          "name": "envoy.filters.http.router",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        }
+      ]
+    }
+  },
+  "claims": [
+    {
+      "id": "kgateway/0",
+      "subject": "L0/C0/N0/F0",
+      "assertion": {
+        "kind": "extensionSource",
+        "filterKind": "rbac"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "structure",
+          "subject": "L0/C0/N0/F0",
+          "field": "type"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/1",
+      "subject": "L0/C0/N0/F1",
+      "assertion": {
+        "kind": "extensionSource",
+        "filterKind": "router"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "structure",
+          "subject": "L0/C0/N0/F1",
+          "field": "type"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/2",
+      "subject": "L1/C0/N0/F0",
+      "assertion": {
+        "kind": "extensionSource",
+        "filterKind": "lua"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "structure",
+          "subject": "L1/C0/N0/F0",
+          "field": "type"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/3",
+      "subject": "L1/C0/N0/F5",
+      "assertion": {
+        "kind": "extensionSource",
+        "filterKind": "lua"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "structure",
+          "subject": "L1/C0/N0/F5",
+          "field": "type"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/4",
+      "subject": "L1/C0/N0/F6",
+      "assertion": {
+        "kind": "extensionSource",
+        "filterKind": "router"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "structure",
+          "subject": "L1/C0/N0/F6",
+          "field": "type"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/5",
+      "subject": "L2/C0/N0/F1",
+      "assertion": {
+        "kind": "extensionSource",
+        "filterKind": "router"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "structure",
+          "subject": "L2/C0/N0/F1",
+          "field": "type"
+        }
+      ],
+      "module": "kgateway"
+    }
+  ],
+  "warnings": []
+}

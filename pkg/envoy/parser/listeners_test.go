@@ -250,10 +250,7 @@ func TestListenerSkip_Verdicts(t *testing.T) {
 // TestListenersOnly: listeners-only mode reads no HCM, route config or ECDS,
 // marks the snapshot, and lists route and ECDS sections as ignored.
 func TestListenersOnly(t *testing.T) {
-	for _, path := range []string{
-		"../../../testdata/scenarios/00-simple/envoy/kgateway-v2.5.0/config_dump.json",
-		fixtures + "ecds/envoy/config_dump.json",
-	} {
+	for _, path := range append([]string{"../../../testdata/scenarios/00-simple/envoy/kgateway-v2.5.0/config_dump.json"}, dumps(t, "ecds")...) {
 		data, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatal(err)

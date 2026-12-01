@@ -1,0 +1,14 @@
+version_info: "1"
+resources:
+- "@type": type.googleapis.com/envoy.config.core.v3.TypedExtensionConfig
+  name: ecds.hcm
+  typed_config:
+    "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+    stat_prefix: discovered
+    route_config:
+      name: discovered_route
+      virtual_hosts:
+      - {name: any, domains: ["*"], routes: [{match: {prefix: /}, route: {cluster: web_backend}}]}
+    http_filters:
+    - name: envoy.filters.http.router
+      typed_config: {"@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router}

@@ -1,0 +1,194 @@
+{
+  "schemaVersion": "v1alpha2",
+  "snapshot": {
+    "capture": "unverified",
+    "listeners": [
+      {
+        "id": "L0",
+        "name": "mixed",
+        "address": "0.0.0.0:8080",
+        "filterChains": [
+          {
+            "id": "L0/C0",
+            "name": "",
+            "networkFilters": [
+              {
+                "id": "L0/C0/N0",
+                "name": "ecds.rbac",
+                "discovery": {
+                  "typeUrls": [
+                    "type.googleapis.com/envoy.extensions.filters.network.rbac.v3.RBAC"
+                  ]
+                }
+              },
+              {
+                "id": "L0/C0/N1",
+                "name": "envoy.filters.network.http_connection_manager",
+                "type": "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager"
+              }
+            ],
+            "hcm": {
+              "id": "L0/C0/N1",
+              "routeConfigName": "",
+              "httpFilters": [
+                {
+                  "id": "L0/C0/N1/F0",
+                  "name": "ecds.found",
+                  "discovery": {
+                    "typeUrls": [
+                      "type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua"
+                    ]
+                  }
+                },
+                {
+                  "id": "L0/C0/N1/F1",
+                  "name": "envoy.filters.http.router",
+                  "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+                  "typedConfig": {
+                    "@type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router"
+                  }
+                }
+              ],
+              "routeConfigUse": {
+                "id": "L0/C0/N1/RC",
+                "source": "L0/C0/N1/RCI",
+                "state": "found"
+              },
+              "routeConfig": {
+                "name": "mixed_route",
+                "virtualHosts": [
+                  {
+                    "id": "L0/C0/N1/RC/V0",
+                    "sourcePath": "L0/C0/N1/RCI/V0",
+                    "name": "any",
+                    "domains": [
+                      "*"
+                    ],
+                    "routes": [
+                      {
+                        "id": "L0/C0/N1/RC/V0/R0",
+                        "sourcePath": "L0/C0/N1/RCI/V0/R0",
+                        "name": "",
+                        "match": {
+                          "prefix": "/"
+                        },
+                        "action": {
+                          "kind": "route"
+                        },
+                        "cluster": "web_backend"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "state": {
+          "status": "active",
+          "lastUpdated": "2026-12-01T11:47:06.145Z"
+        }
+      }
+    ],
+    "routeConfigs": [
+      {
+        "id": "L0/C0/N1/RCI",
+        "kind": "inline",
+        "name": "mixed_route",
+        "reported": "RS0"
+      },
+      {
+        "id": "RS0",
+        "kind": "static",
+        "name": "mixed_route"
+      }
+    ],
+    "coverage": {
+      "sections": [
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.BootstrapConfigDump",
+          "status": "ignored"
+        },
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.ClustersConfigDump",
+          "status": "ignored"
+        },
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.EcdsConfigDump",
+          "status": "parsed"
+        },
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.EcdsConfigDump",
+          "status": "parsed"
+        },
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.ListenersConfigDump",
+          "status": "parsed"
+        },
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.ScopedRoutesConfigDump",
+          "status": "ignored"
+        },
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.RoutesConfigDump",
+          "status": "parsed"
+        },
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.SecretsConfigDump",
+          "status": "ignored"
+        }
+      ],
+      "listeners": 4
+    }
+  },
+  "chains": {
+    "L0/C0/N1/RC/V0/R0": {
+      "filters": [
+        {
+          "slot": "L0/C0/N1/F0",
+          "name": "ecds.found",
+          "runs": "unknown",
+          "state": "unresolved",
+          "request": "unknown",
+          "response": "unknown"
+        },
+        {
+          "slot": "L0/C0/N1/F1",
+          "name": "envoy.filters.http.router",
+          "type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+          "runs": "yes",
+          "state": "on",
+          "request": "yes",
+          "response": "no",
+          "configSource": "inline"
+        }
+      ]
+    }
+  },
+  "claims": [
+    {
+      "id": "kgateway/0",
+      "subject": "L0/C0/N1/F1",
+      "assertion": {
+        "kind": "extensionSource",
+        "filterKind": "router"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "structure",
+          "subject": "L0/C0/N1/F1",
+          "field": "type"
+        }
+      ],
+      "module": "kgateway"
+    }
+  ],
+  "warnings": [
+    {
+      "subject": "L0/C0/N1/F0",
+      "code": "ecds-ambiguous",
+      "message": "filter \"ecds.found\": an ECDS config has its name, but the dump doesn't say which filter category it belongs to"
+    }
+  ]
+}

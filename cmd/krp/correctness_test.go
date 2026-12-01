@@ -18,6 +18,21 @@ func fixture(name string) string {
 	return filepath.Join(testdataDir, "fixtures", name, "envoy", "config_dump.json")
 }
 
+// caseDumps returns the dumps of a case: its hand-built fixture, if there is
+// one, then its recording per Envoy version in testdata/standalone.
+func caseDumps(t *testing.T, name string) []string {
+	t.Helper()
+	var out []string
+	if _, err := os.Stat(fixture(name)); err == nil {
+		out = append(out, fixture(name))
+	}
+	recorded, _ := filepath.Glob(filepath.Join(testdataDir, "standalone", name, "envoy", "envoy-*", "config_dump.json"))
+	if len(recorded) != 2 {
+		t.Fatalf("%s: recordings %v, want one per Envoy version", name, recorded)
+	}
+	return append(out, recorded...)
+}
+
 // wantOutput runs krp dump on args and checks that text and JSON output hold
 // the given lines.
 func wantOutput(t *testing.T, args []string, text, json []string) {
@@ -45,21 +60,25 @@ func wantOutput(t *testing.T, args []string, text, json []string) {
 // TestDump_StaticBootstrap: a static listener with an inline route config
 // is shown, marked static, with its routes.
 func TestDump_StaticBootstrap(t *testing.T) {
-	wantOutput(t, []string{"--file", fixture("static-bootstrap")},
-		[]string{"health_listener [::]:9902 · active · static", "route /ready (exact)", "backend: local_service"},
-		[]string{`"static": true`, `"id": "L0/C0/N0/RCI"`, `"reported": "RS0"`, `"id": "RS0"`})
+	for _, path := range caseDumps(t, "static-bootstrap") {
+		wantOutput(t, []string{"--file", path},
+			[]string{"health_listener [::]:9902 · active · static", "route /ready (exact)", "backend: local_service"},
+			[]string{`"static": true`, `"id": "L0/C0/N0/RCI"`, `"reported": "RS0"`, `"id": "RS0"`})
+	}
 }
 
 // TestDump_NetworkFilters: a chain without an HCM lists its network filters;
 // so does an HCM chain with another network filter.
 func TestDump_NetworkFilters(t *testing.T) {
-	wantOutput(t, []string{"--file", fixture("tcp-proxy")},
-		[]string{
-			"└─ network filters: envoy.filters.network.tcp_proxy (TcpProxy) · no HTTP connection manager",
-			"network filters: envoy.filters.network.rbac (RBAC), envoy.filters.network.http_connection_manager (HttpConnectionManager)",
-			"backend: web_backend",
-		},
-		[]string{`"networkFilters"`, `"id": "L0/C0/N0"`, `"id": "L1/C0/N1"`})
+	for _, path := range caseDumps(t, "tcp-proxy") {
+		wantOutput(t, []string{"--file", path},
+			[]string{
+				"└─ network filters: envoy.filters.network.tcp_proxy (TcpProxy) · no HTTP connection manager",
+				"network filters: envoy.filters.network.rbac (RBAC), envoy.filters.network.http_connection_manager (HttpConnectionManager)",
+				"backend: web_backend",
+			},
+			[]string{`"networkFilters"`, `"id": "L0/C0/N0"`, `"id": "L1/C0/N1"`})
+	}
 }
 
 // complete is a file source that reports a complete capture, as Admin does.
@@ -142,7 +161,13 @@ func asComplete(t *testing.T, path string) {
 // unresolved one is in position, marked "?" and labelled, never as running.
 // A default config counts as running only in a complete capture.
 func TestDump_ECDS(t *testing.T) {
-	asComplete(t, fixture("ecds"))
+	for _, path := range caseDumps(t, "ecds") {
+		dumpECDS(t, path)
+	}
+}
+
+func dumpECDS(t *testing.T, path string) {
+	asComplete(t, path)
 	unresolved := "unresolved: no ECDS config in this dump"
 	for _, c := range []struct {
 		args    []string
@@ -150,7 +175,7 @@ func TestDump_ECDS(t *testing.T) {
 		jsonHas string
 	}{
 		{[]string{"--gateway", "gw", "-n", "ns"}, "on · ECDS default config", `"configSource": "ecdsDefault"`},
-		{[]string{"--file", fixture("ecds")}, unresolved, `"state": "unresolved"`},
+		{[]string{"--file", path}, unresolved, `"state": "unresolved"`},
 	} {
 		out, _, err := runKrp(t, append([]string{"dump"}, c.args...)...)
 		if err != nil {
@@ -163,7 +188,8 @@ func TestDump_ECDS(t *testing.T) {
 			"ecds.default_no_warming": c.dflt,
 			"ecds.none ":              unresolved,
 		} {
-			l := lineWith(out, name)
+			// Listener web's lines; a recording lists listener typed first.
+			l := lineWith(out[strings.Index(out, "web "):], name)
 			if !strings.Contains(l, want) {
 				t.Errorf("%v: %s line = %q, want %q", c.args, name, l, want)
 			}
@@ -181,13 +207,15 @@ func TestDump_ECDS(t *testing.T) {
 // TestDump_ECDSNetworkAndRouter: an ECDS network filter shows unresolved, not
 // as a chain without an HCM; an ECDS router shows its upstream filters.
 func TestDump_ECDSNetworkAndRouter(t *testing.T) {
-	asComplete(t, fixture("ecds-network"))
-	wantOutput(t, []string{"--gateway", "gw", "-n", "ns"},
-		[]string{"network filters: ecds.hcm (ECDS, unresolved) · HTTP filters unknown", "router upstream filters (as configured): envoy.filters.http.upstream_codec"},
-		[]string{`"discovery": {`, `"name": "envoy.filters.http.upstream_codec"`})
-	out, _, err := runKrp(t, "dump", "--file", fixture("ecds-network"))
-	if err != nil || strings.Contains(out, "no HTTP connection manager") {
-		t.Errorf("err %v; an unresolved ECDS network filter reads as no HCM:\n%s", err, out)
+	for _, path := range caseDumps(t, "ecds-network") {
+		asComplete(t, path)
+		wantOutput(t, []string{"--gateway", "gw", "-n", "ns"},
+			[]string{"network filters: ecds.hcm (ECDS, unresolved) · HTTP filters unknown", "router upstream filters (as configured): envoy.filters.http.upstream_codec"},
+			[]string{`"discovery": {`, `"name": "envoy.filters.http.upstream_codec"`})
+		out, _, err := runKrp(t, "dump", "--file", path)
+		if err != nil || strings.Contains(out, "no HTTP connection manager") {
+			t.Errorf("%s: err %v; an unresolved ECDS network filter reads as no HCM:\n%s", path, err, out)
+		}
 	}
 }
 
@@ -300,14 +328,21 @@ func TestDump_UnjoinedUseChain(t *testing.T) {
 // TestDump_DefaultFilterChain: the default chain is shown last, labelled,
 // with its routes and their chains.
 func TestDump_DefaultFilterChain(t *testing.T) {
-	wantOutput(t, []string{"--file", fixture("default-chain")},
-		[]string{"├─ chain known · TLS known.example.test", "└─ default chain fallback", "backend: fallback_backend", "1 envoy.filters.http.router  on"},
-		[]string{`"id": "L0/Cd"`, `"default": true`, `"L0/Cd/N0/RC/V0/R0"`})
-	// Envoy ignores the default chain's filter_chain_match (listener.proto).
-	for _, format := range []string{"text", "json"} {
-		out, _, err := runKrp(t, "dump", "--file", fixture("default-chain"), "-o", format)
-		if err != nil || strings.Contains(out, "ignored.example.test") {
-			t.Errorf("-o %s: err %v; output shows the default chain's SNI:\n%s", format, err, out)
+	for _, path := range caseDumps(t, "default-chain") {
+		wantOutput(t, []string{"--file", path},
+			[]string{"├─ chain known · TLS known.example.test", "└─ default chain fallback", "backend: fallback_backend", "1 envoy.filters.http.router  on"},
+			[]string{`"id": "L0/Cd"`, `"default": true`, `"L0/Cd/N0/RC/V0/R0"`})
+		// Envoy ignores the default chain's filter_chain_match (listener.proto);
+		// the dump still has it, so its absence here is the parser's doing.
+		data, err := os.ReadFile(path)
+		if err != nil || !strings.Contains(string(data), "ignored.example.test") {
+			t.Fatalf("%s: err %v; the dump lacks the default chain's SNI", path, err)
+		}
+		for _, format := range []string{"text", "json"} {
+			out, _, err := runKrp(t, "dump", "--file", path, "-o", format)
+			if err != nil || strings.Contains(out, "ignored.example.test") {
+				t.Errorf("%s -o %s: err %v; output shows the default chain's SNI:\n%s", path, format, err, out)
+			}
 		}
 	}
 }

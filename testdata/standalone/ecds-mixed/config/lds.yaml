@@ -1,0 +1,27 @@
+version_info: "1"
+resources:
+- "@type": type.googleapis.com/envoy.config.listener.v3.Listener
+  name: mixed
+  address: {socket_address: {address: 0.0.0.0, port_value: 8080}}
+  filter_chains:
+  - filters:
+    # A network filter from ECDS that is not an HCM, before an inline HCM.
+    - name: ecds.rbac
+      config_discovery:
+        config_source: {path_config_source: {path: /etc/fixture/ecds-rbac.yaml}, resource_api_version: V3}
+        type_urls: [type.googleapis.com/envoy.extensions.filters.network.rbac.v3.RBAC]
+    - name: envoy.filters.network.http_connection_manager
+      typed_config:
+        "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+        stat_prefix: mixed
+        route_config:
+          name: mixed_route
+          virtual_hosts:
+          - {name: any, domains: ["*"], routes: [{match: {prefix: /}, route: {cluster: web_backend}}]}
+        http_filters:
+        - name: ecds.found
+          config_discovery:
+            config_source: {path_config_source: {path: /etc/fixture/ecds-found.yaml}, resource_api_version: V3}
+            type_urls: [type.googleapis.com/envoy.extensions.filters.http.lua.v3.Lua]
+        - name: envoy.filters.http.router
+          typed_config: {"@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router}

@@ -29,10 +29,10 @@ func plainText(t *testing.T, res result) string {
 	return b.String()
 }
 
-// TestText_Golden renders every OSS corpus dump and hand-built fixture through
+// TestText_Golden renders every OSS corpus dump, standalone recording and hand-built fixture through
 // krp's flow in live mode, with the corpus HTTPRoutes listed, and compares it
 // with testdata/golden/scenarios/<scenario>/<version>.txt or
-// testdata/golden/fixtures/<fixture>.txt.
+// testdata/golden/standalone/<case>/<version>.txt or testdata/golden/fixtures/<fixture>.txt.
 func TestText_Golden(t *testing.T) {
 	dumps, _ := filepath.Glob(filepath.Join(testdataDir, "scenarios/*/envoy/kgateway-*/config_dump.json"))
 	if len(dumps) == 0 {
@@ -43,6 +43,16 @@ func TestText_Golden(t *testing.T) {
 		version := filepath.Base(filepath.Dir(dump))
 		scenario := filepath.Base(filepath.Dir(filepath.Dir(filepath.Dir(dump))))
 		golden[dump] = filepath.Join("scenarios", scenario, version)
+	}
+	recorded, _ := filepath.Glob(filepath.Join(testdataDir, "standalone/*/envoy/envoy-*/config_dump.json"))
+	if len(recorded) == 0 {
+		t.Fatal("no standalone recordings")
+	}
+	for _, dump := range recorded {
+		version := filepath.Base(filepath.Dir(dump))
+		name := filepath.Base(filepath.Dir(filepath.Dir(filepath.Dir(dump))))
+		golden[dump] = filepath.Join("standalone", name, version)
+		dumps = append(dumps, dump)
 	}
 	fixtures, _ := filepath.Glob(filepath.Join(testdataDir, "fixtures/*/envoy/config_dump.json"))
 	for _, dump := range fixtures {

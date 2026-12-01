@@ -188,7 +188,7 @@ Core packages import only the standard library; `provenance` and `adapter/kgatew
 
 ## Test Scenarios
 
-The recordings in `testdata/scenarios/` come from `hack/record-dumps.sh <version>` on OSS kgateway v2.4.7 and v2.5.0, into `envoy/kgateway-<version>/`. Scenarios 09 and 10 have one recording each (see the table). Config that no recording has is in hand-built dumps under `testdata/fixtures/`: static bootstrap, TCP proxy, default chain, ECDS (HTTP and network), matchers, route actions, cluster selectors, coverage, and router upstream filters.
+The recordings in `testdata/scenarios/` come from `hack/record-dumps.sh <version>` on OSS kgateway v2.4.7 and v2.5.0, into `envoy/kgateway-<version>/`. Scenarios 09 and 10 have one recording each (see the table). Config that no kgateway recording has is recorded from a stock Envoy with no control plane, under `testdata/standalone/` (`hack/record-envoy.sh <envoy-version>`, Envoy 1.38.7 and 1.39.6, D-025): static bootstrap, TCP proxy, default chain, ECDS (HTTP, network, mixed categories, warming) and router upstream filters. Input Envoy cannot produce stays in hand-built dumps under `testdata/fixtures/`: matchers, route actions, cluster selectors and coverage.
 
 | Scenario | Description | OSS v2.4.7 / v2.5.0 |
 |----------|-------------|:---:|
