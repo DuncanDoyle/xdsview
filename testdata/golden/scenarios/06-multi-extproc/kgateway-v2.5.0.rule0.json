@@ -712,7 +712,7 @@
         {
           "kind": "table",
           "subject": "L0/C0/N0/F1",
-          "field": "policy field table v2.5.1: extProc"
+          "field": "policy field table v2.5.2: extProc"
         }
       ],
       "module": "kgateway"

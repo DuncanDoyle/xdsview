@@ -3683,6 +3683,35 @@
     },
     {
       "id": "kgateway/27",
+      "subject": "L0/C0/N0/RC/V1/R0",
+      "assertion": {
+        "kind": "filterLink",
+        "record": "policy/2",
+        "slot": "L0/C0/N0/F7"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V1/R0",
+          "field": "metadata.filter_metadata.merge.TrafficPolicy.gateway.kgateway.dev",
+          "object": {
+            "group": "gateway.kgateway.dev",
+            "kind": "TrafficPolicy",
+            "namespace": "demo",
+            "name": "tp-apikey"
+          }
+        },
+        {
+          "kind": "table",
+          "subject": "L0/C0/N0/F7",
+          "field": "policy field table v2.5.2: apiKeyAuth"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/28",
       "subject": "L0/C0/N0/RC/V2",
       "assertion": {
         "kind": "listenerSource",
@@ -3699,7 +3728,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/28",
+      "id": "kgateway/29",
       "subject": "L0/C0/N0/RC/V2",
       "assertion": {
         "kind": "hostSource",
@@ -3716,7 +3745,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/29",
+      "id": "kgateway/30",
       "subject": "L0/C0/N0/RC/V2/R0",
       "assertion": {
         "kind": "routeSource",
@@ -3747,7 +3776,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/30",
+      "id": "kgateway/31",
       "subject": "L0/C0/N0/RC/V2/R0",
       "assertion": {
         "kind": "backendSource",
@@ -3774,7 +3803,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/31",
+      "id": "kgateway/32",
       "ref": "policy/3",
       "subject": "L0/C0/N0/RC/V2/R0",
       "assertion": {
@@ -3805,7 +3834,36 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/32",
+      "id": "kgateway/33",
+      "subject": "L0/C0/N0/RC/V2/R0",
+      "assertion": {
+        "kind": "filterLink",
+        "record": "policy/3",
+        "slot": "L0/C0/N0/F8"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V2/R0",
+          "field": "metadata.filter_metadata.merge.TrafficPolicy.gateway.kgateway.dev",
+          "object": {
+            "group": "gateway.kgateway.dev",
+            "kind": "TrafficPolicy",
+            "namespace": "demo",
+            "name": "tp-basic"
+          }
+        },
+        {
+          "kind": "table",
+          "subject": "L0/C0/N0/F8",
+          "field": "policy field table v2.5.2: basicAuth"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/34",
       "subject": "L0/C0/N0/RC/V3",
       "assertion": {
         "kind": "listenerSource",
@@ -3822,7 +3880,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/33",
+      "id": "kgateway/35",
       "subject": "L0/C0/N0/RC/V3",
       "assertion": {
         "kind": "hostSource",
@@ -3839,7 +3897,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/34",
+      "id": "kgateway/36",
       "subject": "L0/C0/N0/RC/V3/R0",
       "assertion": {
         "kind": "routeSource",
@@ -3870,7 +3928,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/35",
+      "id": "kgateway/37",
       "subject": "L0/C0/N0/RC/V3/R0",
       "assertion": {
         "kind": "backendSource",
@@ -3897,7 +3955,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/36",
+      "id": "kgateway/38",
       "ref": "policy/4",
       "subject": "L0/C0/N0/RC/V3/R0",
       "assertion": {
@@ -3928,7 +3986,36 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/37",
+      "id": "kgateway/39",
+      "subject": "L0/C0/N0/RC/V3/R0",
+      "assertion": {
+        "kind": "filterLink",
+        "record": "policy/4",
+        "slot": "L0/C0/N0/F11"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V3/R0",
+          "field": "metadata.filter_metadata.merge.TrafficPolicy.gateway.kgateway.dev",
+          "object": {
+            "group": "gateway.kgateway.dev",
+            "kind": "TrafficPolicy",
+            "namespace": "demo",
+            "name": "tp-buffer"
+          }
+        },
+        {
+          "kind": "table",
+          "subject": "L0/C0/N0/F11",
+          "field": "policy field table v2.5.2: buffer"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/40",
       "subject": "L0/C0/N0/RC/V4",
       "assertion": {
         "kind": "listenerSource",
@@ -3945,7 +4032,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/38",
+      "id": "kgateway/41",
       "subject": "L0/C0/N0/RC/V4",
       "assertion": {
         "kind": "hostSource",
@@ -3962,7 +4049,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/39",
+      "id": "kgateway/42",
       "subject": "L0/C0/N0/RC/V4/R0",
       "assertion": {
         "kind": "routeSource",
@@ -3993,7 +4080,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/40",
+      "id": "kgateway/43",
       "subject": "L0/C0/N0/RC/V4/R0",
       "assertion": {
         "kind": "backendSource",
@@ -4020,7 +4107,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/41",
+      "id": "kgateway/44",
       "ref": "policy/5",
       "subject": "L0/C0/N0/RC/V4/R0",
       "assertion": {
@@ -4051,7 +4138,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/42",
+      "id": "kgateway/45",
       "subject": "L0/C0/N0/RC/V5",
       "assertion": {
         "kind": "listenerSource",
@@ -4068,7 +4155,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/43",
+      "id": "kgateway/46",
       "subject": "L0/C0/N0/RC/V5",
       "assertion": {
         "kind": "hostSource",
@@ -4085,7 +4172,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/44",
+      "id": "kgateway/47",
       "subject": "L0/C0/N0/RC/V5/R0",
       "assertion": {
         "kind": "routeSource",
@@ -4116,7 +4203,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/45",
+      "id": "kgateway/48",
       "subject": "L0/C0/N0/RC/V5/R0",
       "assertion": {
         "kind": "backendSource",
@@ -4143,7 +4230,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/46",
+      "id": "kgateway/49",
       "ref": "policy/6",
       "subject": "L0/C0/N0/RC/V5/R0",
       "assertion": {
@@ -4174,7 +4261,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/47",
+      "id": "kgateway/50",
       "ref": "policy/7",
       "subject": "L0/C0/N0/RC/V5/R0",
       "assertion": {
@@ -4205,7 +4292,65 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/48",
+      "id": "kgateway/51",
+      "subject": "L0/C0/N0/RC/V5/R0",
+      "assertion": {
+        "kind": "filterLink",
+        "record": "policy/6",
+        "slot": "L0/C0/N0/F5"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V5/R0",
+          "field": "metadata.filter_metadata.merge.TrafficPolicy.gateway.kgateway.dev",
+          "object": {
+            "group": "gateway.kgateway.dev",
+            "kind": "TrafficPolicy",
+            "namespace": "demo",
+            "name": "tp-compression"
+          }
+        },
+        {
+          "kind": "table",
+          "subject": "L0/C0/N0/F5",
+          "field": "policy field table v2.5.2: compression"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/52",
+      "subject": "L0/C0/N0/RC/V5/R0",
+      "assertion": {
+        "kind": "filterLink",
+        "record": "policy/7",
+        "slot": "L0/C0/N0/F4"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V5/R0",
+          "field": "metadata.filter_metadata.merge.TrafficPolicy.gateway.kgateway.dev",
+          "object": {
+            "group": "gateway.kgateway.dev",
+            "kind": "TrafficPolicy",
+            "namespace": "demo",
+            "name": "tp-compression"
+          }
+        },
+        {
+          "kind": "table",
+          "subject": "L0/C0/N0/F4",
+          "field": "policy field table v2.5.2: decompression"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/53",
       "subject": "L0/C0/N0/RC/V6",
       "assertion": {
         "kind": "listenerSource",
@@ -4222,7 +4367,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/49",
+      "id": "kgateway/54",
       "subject": "L0/C0/N0/RC/V6",
       "assertion": {
         "kind": "hostSource",
@@ -4239,7 +4384,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/50",
+      "id": "kgateway/55",
       "subject": "L0/C0/N0/RC/V6/R0",
       "assertion": {
         "kind": "routeSource",
@@ -4270,7 +4415,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/51",
+      "id": "kgateway/56",
       "subject": "L0/C0/N0/RC/V6/R0",
       "assertion": {
         "kind": "backendSource",
@@ -4297,7 +4442,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/52",
+      "id": "kgateway/57",
       "ref": "policy/8",
       "subject": "L0/C0/N0/RC/V6/R0",
       "assertion": {
@@ -4328,7 +4473,36 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/53",
+      "id": "kgateway/58",
+      "subject": "L0/C0/N0/RC/V6/R0",
+      "assertion": {
+        "kind": "filterLink",
+        "record": "policy/8",
+        "slot": "L0/C0/N0/F12"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V6/R0",
+          "field": "metadata.filter_metadata.merge.TrafficPolicy.gateway.kgateway.dev",
+          "object": {
+            "group": "gateway.kgateway.dev",
+            "kind": "TrafficPolicy",
+            "namespace": "demo",
+            "name": "tp-csrf"
+          }
+        },
+        {
+          "kind": "table",
+          "subject": "L0/C0/N0/F12",
+          "field": "policy field table v2.5.2: csrf"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/59",
       "subject": "L0/C0/N0/RC/V7",
       "assertion": {
         "kind": "listenerSource",
@@ -4345,7 +4519,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/54",
+      "id": "kgateway/60",
       "subject": "L0/C0/N0/RC/V7",
       "assertion": {
         "kind": "hostSource",
@@ -4362,7 +4536,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/55",
+      "id": "kgateway/61",
       "subject": "L0/C0/N0/RC/V7/R0",
       "assertion": {
         "kind": "routeSource",
@@ -4393,7 +4567,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/56",
+      "id": "kgateway/62",
       "subject": "L0/C0/N0/RC/V7/R0",
       "assertion": {
         "kind": "backendSource",
@@ -4420,7 +4594,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/57",
+      "id": "kgateway/63",
       "ref": "policy/9",
       "subject": "L0/C0/N0/RC/V7/R0",
       "assertion": {
@@ -4451,7 +4625,36 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/58",
+      "id": "kgateway/64",
+      "subject": "L0/C0/N0/RC/V7/R0",
+      "assertion": {
+        "kind": "filterLink",
+        "record": "policy/9",
+        "slot": "L0/C0/N0/F1"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V7/R0",
+          "field": "metadata.filter_metadata.merge.TrafficPolicy.gateway.kgateway.dev",
+          "object": {
+            "group": "gateway.kgateway.dev",
+            "kind": "TrafficPolicy",
+            "namespace": "demo",
+            "name": "tp-fault"
+          }
+        },
+        {
+          "kind": "table",
+          "subject": "L0/C0/N0/F1",
+          "field": "policy field table v2.5.2: faultInjection"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/65",
       "subject": "L0/C0/N0/RC/V8",
       "assertion": {
         "kind": "listenerSource",
@@ -4468,7 +4671,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/59",
+      "id": "kgateway/66",
       "subject": "L0/C0/N0/RC/V8",
       "assertion": {
         "kind": "hostSource",
@@ -4485,7 +4688,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/60",
+      "id": "kgateway/67",
       "subject": "L0/C0/N0/RC/V8/R0",
       "assertion": {
         "kind": "routeSource",
@@ -4516,7 +4719,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/61",
+      "id": "kgateway/68",
       "subject": "L0/C0/N0/RC/V8/R0",
       "assertion": {
         "kind": "backendSource",
@@ -4543,7 +4746,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/62",
+      "id": "kgateway/69",
       "ref": "policy/10",
       "subject": "L0/C0/N0/RC/V8/R0",
       "assertion": {
@@ -4574,7 +4777,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/63",
+      "id": "kgateway/70",
       "subject": "L0/C0/N0/RC/V9",
       "assertion": {
         "kind": "listenerSource",
@@ -4591,7 +4794,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/64",
+      "id": "kgateway/71",
       "subject": "L0/C0/N0/RC/V9",
       "assertion": {
         "kind": "hostSource",
@@ -4608,7 +4811,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/65",
+      "id": "kgateway/72",
       "subject": "L0/C0/N0/RC/V9/R0",
       "assertion": {
         "kind": "routeSource",
@@ -4639,7 +4842,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/66",
+      "id": "kgateway/73",
       "subject": "L0/C0/N0/RC/V9/R0",
       "assertion": {
         "kind": "backendSource",
@@ -4666,7 +4869,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/67",
+      "id": "kgateway/74",
       "ref": "policy/11",
       "subject": "L0/C0/N0/RC/V9/R0",
       "assertion": {
@@ -4697,7 +4900,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/68",
+      "id": "kgateway/75",
       "subject": "L0/C0/N0/RC/V10",
       "assertion": {
         "kind": "listenerSource",
@@ -4714,7 +4917,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/69",
+      "id": "kgateway/76",
       "subject": "L0/C0/N0/RC/V10",
       "assertion": {
         "kind": "hostSource",
@@ -4731,7 +4934,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/70",
+      "id": "kgateway/77",
       "subject": "L0/C0/N0/RC/V10/R0",
       "assertion": {
         "kind": "routeSource",
@@ -4762,7 +4965,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/71",
+      "id": "kgateway/78",
       "subject": "L0/C0/N0/RC/V10/R0",
       "assertion": {
         "kind": "backendSource",
@@ -4789,7 +4992,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/72",
+      "id": "kgateway/79",
       "ref": "policy/12",
       "subject": "L0/C0/N0/RC/V10/R0",
       "assertion": {
@@ -4820,7 +5023,36 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/73",
+      "id": "kgateway/80",
+      "subject": "L0/C0/N0/RC/V10/R0",
+      "assertion": {
+        "kind": "filterLink",
+        "record": "policy/12",
+        "slot": "L0/C0/N0/F6"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V10/R0",
+          "field": "metadata.filter_metadata.merge.TrafficPolicy.gateway.kgateway.dev",
+          "object": {
+            "group": "gateway.kgateway.dev",
+            "kind": "TrafficPolicy",
+            "namespace": "demo",
+            "name": "tp-oauth2"
+          }
+        },
+        {
+          "kind": "table",
+          "subject": "L0/C0/N0/F6",
+          "field": "policy field table v2.5.2: oidc"
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/81",
       "subject": "L0/C0/N0/RC/V11",
       "assertion": {
         "kind": "listenerSource",
@@ -4837,7 +5069,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/74",
+      "id": "kgateway/82",
       "subject": "L0/C0/N0/RC/V11",
       "assertion": {
         "kind": "hostSource",
@@ -4854,7 +5086,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/75",
+      "id": "kgateway/83",
       "subject": "L0/C0/N0/RC/V11/R0",
       "assertion": {
         "kind": "routeSource",
@@ -4885,7 +5117,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/76",
+      "id": "kgateway/84",
       "subject": "L0/C0/N0/RC/V11/R0",
       "assertion": {
         "kind": "backendSource",
@@ -4912,7 +5144,7 @@
       "module": "kgateway"
     },
     {
-      "id": "kgateway/77",
+      "id": "kgateway/85",
       "ref": "policy/13",
       "subject": "L0/C0/N0/RC/V11/R0",
       "assertion": {
@@ -4938,6 +5170,35 @@
             "namespace": "demo",
             "name": "tp-rbac"
           }
+        }
+      ],
+      "module": "kgateway"
+    },
+    {
+      "id": "kgateway/86",
+      "subject": "L0/C0/N0/RC/V11/R0",
+      "assertion": {
+        "kind": "filterLink",
+        "record": "policy/13",
+        "slot": "L0/C0/N0/F10"
+      },
+      "certainty": "inferred",
+      "evidence": [
+        {
+          "kind": "metadata",
+          "subject": "L0/C0/N0/RC/V11/R0",
+          "field": "metadata.filter_metadata.merge.TrafficPolicy.gateway.kgateway.dev",
+          "object": {
+            "group": "gateway.kgateway.dev",
+            "kind": "TrafficPolicy",
+            "namespace": "demo",
+            "name": "tp-rbac"
+          }
+        },
+        {
+          "kind": "table",
+          "subject": "L0/C0/N0/F10",
+          "field": "policy field table v2.5.2: rbac"
         }
       ],
       "module": "kgateway"

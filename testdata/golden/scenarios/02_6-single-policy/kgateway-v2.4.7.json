@@ -783,7 +783,7 @@
         {
           "kind": "table",
           "subject": "L0/C0/N0/F0",
-          "field": "policy field table v2.5.1: cors"
+          "field": "policy field table v2.5.2: cors"
         }
       ],
       "module": "kgateway"

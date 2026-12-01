@@ -10,21 +10,31 @@ import (
 
 // PolicyTableVersion is the kgateway version the policy field table was
 // checked against (R14). Each entry cites its source; re-read them at every bump.
-const PolicyTableVersion = "v2.5.1"
+const PolicyTableVersion = "v2.5.2"
 
-// policyFilterKinds maps a TrafficPolicy field to the Envoy filter kind it
-// configures (pkg/kgateway/extensions2/plugins/trafficpolicy).
+// policyFilterKinds maps a TrafficPolicy merge field to the Envoy filter kind
+// it configures (pkg/kgateway/extensions2/plugins/trafficpolicy). Merge names
+// can differ from spec names: oauth2 records as "oidc".
 var policyFilterKinds = map[string]string{
-	"extAuth":          "ext_authz",       // extauth_policy.go
-	"extProc":          "ext_proc",        // extproc_policy.go
-	"rateLimit.global": "ratelimit",       // global_rate_limit_policy.go
-	"rateLimit.local":  "local_ratelimit", // local_rate_limit_policy.go
-	"cors":             "cors",            // cors_policy.go
+	"extAuth":          "ext_authz",       // extauth_policy.go:203
+	"extProc":          "ext_proc",        // extproc_policy.go:211
+	"rateLimit.global": "ratelimit",       // global_rate_limit_plugin.go:205
+	"rateLimit.local":  "local_ratelimit", // local_rate_limit_plugin.go:143
+	"cors":             "cors",            // cors_policy.go:56
 	"headerModifiers":  "header_mutation", // header_modifiers.go:93, traffic_policy_plugin.go:668
+	"compression":      "compressor",      // compression.go:163, one filter per codec
+	"decompression":    "decompressor",    // compression.go:258
+	"oidc":             "oauth2",          // oauth2.go:553
+	"csrf":             "csrf",            // csrf_policy.go:53
+	"buffer":           "buffer",          // buffer.go:123
+	"rbac":             "rbac",            // rbac.go:64
+	"apiKeyAuth":       "api_key_auth",    // api_key_auth.go:304
+	"basicAuth":        "basic_auth",      // basic_auth_policy.go:78
+	"faultInjection":   "fault",           // fault_injection.go:104
 }
 
 // globalDisable maps a field to the helper filter kgateway enables per route
-// when a policy turns that feature off (extauth_policy.go, extproc_policy.go).
+// when a policy turns that feature off (extauth_policy.go:189, extproc_policy.go:204).
 var globalDisable = map[string]string{
 	"extAuth": "global_disable/ext_auth",
 	"extProc": "global_disable/ext_proc",

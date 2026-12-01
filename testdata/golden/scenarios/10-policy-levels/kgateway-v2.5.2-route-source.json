@@ -1255,7 +1255,7 @@
         {
           "kind": "table",
           "subject": "L0/C0/N0/F2",
-          "field": "policy field table v2.5.1: headerModifiers"
+          "field": "policy field table v2.5.2: headerModifiers"
         }
       ],
       "module": "kgateway"
@@ -1284,7 +1284,7 @@
         {
           "kind": "table",
           "subject": "L0/C0/N0/F1",
-          "field": "policy field table v2.5.1: rateLimit.local"
+          "field": "policy field table v2.5.2: rateLimit.local"
         }
       ],
       "module": "kgateway"
@@ -1313,7 +1313,7 @@
         {
           "kind": "table",
           "subject": "L0/C0/N0/F0",
-          "field": "policy field table v2.5.1: cors"
+          "field": "policy field table v2.5.2: cors"
         }
       ],
       "module": "kgateway"
@@ -1342,7 +1342,7 @@
         {
           "kind": "table",
           "subject": "L0/C0/N0/F0",
-          "field": "policy field table v2.5.1: cors"
+          "field": "policy field table v2.5.2: cors"
         }
       ],
       "module": "kgateway"
@@ -1371,7 +1371,7 @@
         {
           "kind": "table",
           "subject": "L0/C0/N0/F1",
-          "field": "policy field table v2.5.1: rateLimit.local"
+          "field": "policy field table v2.5.2: rateLimit.local"
         }
       ],
       "module": "kgateway"
@@ -1400,7 +1400,7 @@
         {
           "kind": "table",
           "subject": "L0/C0/N0/F0",
-          "field": "policy field table v2.5.1: cors"
+          "field": "policy field table v2.5.2: cors"
         }
       ],
       "module": "kgateway"
@@ -1429,7 +1429,7 @@
         {
           "kind": "table",
           "subject": "L0/C0/N0/F1",
-          "field": "policy field table v2.5.1: rateLimit.local"
+          "field": "policy field table v2.5.2: rateLimit.local"
         }
       ],
       "module": "kgateway"
@@ -1697,7 +1697,7 @@
         {
           "kind": "table",
           "subject": "L1/C0/N0/F0",
-          "field": "policy field table v2.5.1: cors"
+          "field": "policy field table v2.5.2: cors"
         }
       ],
       "module": "kgateway"
@@ -1726,7 +1726,7 @@
         {
           "kind": "table",
           "subject": "L1/C0/N0/F1",
-          "field": "policy field table v2.5.1: rateLimit.local"
+          "field": "policy field table v2.5.2: rateLimit.local"
         }
       ],
       "module": "kgateway"
@@ -1755,7 +1755,7 @@
         {
           "kind": "table",
           "subject": "L1/C0/N0/F0",
-          "field": "policy field table v2.5.1: cors"
+          "field": "policy field table v2.5.2: cors"
         }
       ],
       "module": "kgateway"
@@ -1784,7 +1784,7 @@
         {
           "kind": "table",
           "subject": "L1/C0/N0/F1",
-          "field": "policy field table v2.5.1: rateLimit.local"
+          "field": "policy field table v2.5.2: rateLimit.local"
         }
       ],
       "module": "kgateway"

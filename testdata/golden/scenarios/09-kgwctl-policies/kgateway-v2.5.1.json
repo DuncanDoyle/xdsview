@@ -1271,7 +1271,7 @@
         {
           "kind": "table",
           "subject": "L0/C0/N0/F1",
-          "field": "policy field table v2.5.1: extAuth"
+          "field": "policy field table v2.5.2: extAuth"
         }
       ],
       "module": "kgateway"
@@ -1300,7 +1300,7 @@
         {
           "kind": "table",
           "subject": "L0/C0/N0/F2",
-          "field": "policy field table v2.5.1: rateLimit.local"
+          "field": "policy field table v2.5.2: rateLimit.local"
         }
       ],
       "module": "kgateway"
@@ -1329,7 +1329,7 @@
         {
           "kind": "table",
           "subject": "L0/C0/N0/F3",
-          "field": "policy field table v2.5.1: transformation"
+          "field": "policy field table v2.5.2: transformation"
         }
       ],
       "module": "kgateway"
@@ -1512,7 +1512,7 @@
         {
           "kind": "table",
           "subject": "L0/C0/N0/F0",
-          "field": "policy field table v2.5.1: extAuth"
+          "field": "policy field table v2.5.2: extAuth"
         }
       ],
       "module": "kgateway"

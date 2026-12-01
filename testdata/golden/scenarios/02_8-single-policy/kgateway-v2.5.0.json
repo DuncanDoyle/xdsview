@@ -811,7 +811,7 @@
         {
           "kind": "table",
           "subject": "L0/C0/N0/F0",
-          "field": "policy field table v2.5.1: rateLimit.global"
+          "field": "policy field table v2.5.2: rateLimit.global"
         }
       ],
       "module": "kgateway"

@@ -11,7 +11,7 @@ listener~8080 [::]:8080 · active · port 8080 (inferred)
 ├─ vhost listener~8080~apikey_example_com [apikey.example.com] · port 8080 (inferred)
 │  └─ route / (prefix) · HTTPRoute demo/route-apikey · rule 0 · match 0
 │     filters (request order):
-│       1 envoy.filters.http.api_key_auth  enabled by route
+│       1 envoy.filters.http.api_key_auth  enabled by route · TrafficPolicy demo/tp-apikey (apiKeyAuth, inferred)
 │       2 envoy.filters.http.rbac          on
 │       3 envoy.filters.http.router        on
 │     not run: global_disable/jwt (off), envoy.filters.http.fault (off), dynamic_modules/http-acl (off), envoy.filters.http.compressor.brotli (off), envoy.filters.http.decompressor (off), envoy.filters.http.compressor (off), envoy.filters.http.oauth2/demo/oauth2-test (off), envoy.filters.http.basic_auth (off), jwt/demo/jwt-test (off), envoy.filters.http.buffer (off), envoy.filters.http.csrf (off)
@@ -20,7 +20,7 @@ listener~8080 [::]:8080 · active · port 8080 (inferred)
 ├─ vhost listener~8080~basic_example_com [basic.example.com] · port 8080 (inferred)
 │  └─ route / (prefix) · HTTPRoute demo/route-basic · rule 0 · match 0
 │     filters (request order):
-│       1 envoy.filters.http.basic_auth  enabled by route
+│       1 envoy.filters.http.basic_auth  enabled by route · TrafficPolicy demo/tp-basic (basicAuth, inferred)
 │       2 envoy.filters.http.rbac        on
 │       3 envoy.filters.http.router      on
 │     not run: global_disable/jwt (off), envoy.filters.http.fault (off), dynamic_modules/http-acl (off), envoy.filters.http.compressor.brotli (off), envoy.filters.http.decompressor (off), envoy.filters.http.compressor (off), envoy.filters.http.oauth2/demo/oauth2-test (off), envoy.filters.http.api_key_auth (off), jwt/demo/jwt-test (off), envoy.filters.http.buffer (off), envoy.filters.http.csrf (off)
@@ -30,7 +30,7 @@ listener~8080 [::]:8080 · active · port 8080 (inferred)
 │  └─ route / (prefix) · HTTPRoute demo/route-buffer · rule 0 · match 0
 │     filters (request order):
 │       1 envoy.filters.http.rbac    on
-│       2 envoy.filters.http.buffer  enabled by route
+│       2 envoy.filters.http.buffer  enabled by route · TrafficPolicy demo/tp-buffer (buffer, inferred)
 │       3 envoy.filters.http.router  on
 │     not run: global_disable/jwt (off), envoy.filters.http.fault (off), dynamic_modules/http-acl (off), envoy.filters.http.compressor.brotli (off), envoy.filters.http.decompressor (off), envoy.filters.http.compressor (off), envoy.filters.http.oauth2/demo/oauth2-test (off), envoy.filters.http.api_key_auth (off), envoy.filters.http.basic_auth (off), jwt/demo/jwt-test (off), envoy.filters.http.csrf (off)
 │     policies: TrafficPolicy demo/tp-buffer (buffer)
@@ -48,8 +48,8 @@ listener~8080 [::]:8080 · active · port 8080 (inferred)
 ├─ vhost listener~8080~compression_example_com [compression.example.com] · port 8080 (inferred)
 │  └─ route / (prefix) · HTTPRoute demo/route-compression · rule 0 · match 0
 │     filters (request order):
-│       1 envoy.filters.http.decompressor  enabled by route
-│       2 envoy.filters.http.compressor    enabled by route
+│       1 envoy.filters.http.decompressor  enabled by route · TrafficPolicy demo/tp-compression (decompression, inferred)
+│       2 envoy.filters.http.compressor    enabled by route · TrafficPolicy demo/tp-compression (compression, inferred)
 │       3 envoy.filters.http.rbac          on
 │       4 envoy.filters.http.router        on
 │     not run: global_disable/jwt (off), envoy.filters.http.fault (off), dynamic_modules/http-acl (off), envoy.filters.http.compressor.brotli (off), envoy.filters.http.oauth2/demo/oauth2-test (off), envoy.filters.http.api_key_auth (off), envoy.filters.http.basic_auth (off), jwt/demo/jwt-test (off), envoy.filters.http.buffer (off), envoy.filters.http.csrf (off)
@@ -59,7 +59,7 @@ listener~8080 [::]:8080 · active · port 8080 (inferred)
 │  └─ route / (prefix) · HTTPRoute demo/route-csrf · rule 0 · match 0
 │     filters (request order):
 │       1 envoy.filters.http.rbac    on
-│       2 envoy.filters.http.csrf    enabled by route
+│       2 envoy.filters.http.csrf    enabled by route · TrafficPolicy demo/tp-csrf (csrf, inferred)
 │       3 envoy.filters.http.router  on
 │     not run: global_disable/jwt (off), envoy.filters.http.fault (off), dynamic_modules/http-acl (off), envoy.filters.http.compressor.brotli (off), envoy.filters.http.decompressor (off), envoy.filters.http.compressor (off), envoy.filters.http.oauth2/demo/oauth2-test (off), envoy.filters.http.api_key_auth (off), envoy.filters.http.basic_auth (off), jwt/demo/jwt-test (off), envoy.filters.http.buffer (off)
 │     policies: TrafficPolicy demo/tp-csrf (csrf)
@@ -67,7 +67,7 @@ listener~8080 [::]:8080 · active · port 8080 (inferred)
 ├─ vhost listener~8080~fault_example_com [fault.example.com] · port 8080 (inferred)
 │  └─ route / (prefix) · HTTPRoute demo/route-fault · rule 0 · match 0
 │     filters (request order):
-│       1 envoy.filters.http.fault   enabled by route
+│       1 envoy.filters.http.fault   enabled by route · TrafficPolicy demo/tp-fault (faultInjection, inferred)
 │       2 envoy.filters.http.rbac    on
 │       3 envoy.filters.http.router  on
 │     not run: global_disable/jwt (off), dynamic_modules/http-acl (off), envoy.filters.http.compressor.brotli (off), envoy.filters.http.decompressor (off), envoy.filters.http.compressor (off), envoy.filters.http.oauth2/demo/oauth2-test (off), envoy.filters.http.api_key_auth (off), envoy.filters.http.basic_auth (off), jwt/demo/jwt-test (off), envoy.filters.http.buffer (off), envoy.filters.http.csrf (off)
@@ -94,7 +94,7 @@ listener~8080 [::]:8080 · active · port 8080 (inferred)
 ├─ vhost listener~8080~oauth2_example_com [oauth2.example.com] · port 8080 (inferred)
 │  └─ route / (prefix) · HTTPRoute demo/route-oauth2 · rule 0 · match 0
 │     filters (request order):
-│       1 envoy.filters.http.oauth2/demo/oauth2-test  enabled by route
+│       1 envoy.filters.http.oauth2/demo/oauth2-test  enabled by route · TrafficPolicy demo/tp-oauth2 (oidc, inferred)
 │       2 envoy.filters.http.rbac                     on
 │       3 envoy.filters.http.router                   on
 │     not run: global_disable/jwt (off), envoy.filters.http.fault (off), dynamic_modules/http-acl (off), envoy.filters.http.compressor.brotli (off), envoy.filters.http.decompressor (off), envoy.filters.http.compressor (off), envoy.filters.http.api_key_auth (off), envoy.filters.http.basic_auth (off), jwt/demo/jwt-test (off), envoy.filters.http.buffer (off), envoy.filters.http.csrf (off)
@@ -103,7 +103,7 @@ listener~8080 [::]:8080 · active · port 8080 (inferred)
 └─ vhost listener~8080~rbac_example_com [rbac.example.com] · port 8080 (inferred)
    └─ route / (prefix) · HTTPRoute demo/route-rbac · rule 0 · match 0
       filters (request order):
-        1 envoy.filters.http.rbac    on · configured by route
+        1 envoy.filters.http.rbac    on · configured by route · TrafficPolicy demo/tp-rbac (rbac, inferred)
         2 envoy.filters.http.router  on
       not run: global_disable/jwt (off), envoy.filters.http.fault (off), dynamic_modules/http-acl (off), envoy.filters.http.compressor.brotli (off), envoy.filters.http.decompressor (off), envoy.filters.http.compressor (off), envoy.filters.http.oauth2/demo/oauth2-test (off), envoy.filters.http.api_key_auth (off), envoy.filters.http.basic_auth (off), jwt/demo/jwt-test (off), envoy.filters.http.buffer (off), envoy.filters.http.csrf (off)
       policies: TrafficPolicy demo/tp-rbac (rbac)

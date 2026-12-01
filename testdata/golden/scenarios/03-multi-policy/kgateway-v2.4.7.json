@@ -1060,7 +1060,7 @@
         {
           "kind": "table",
           "subject": "L0/C0/N0/F1",
-          "field": "policy field table v2.5.1: cors"
+          "field": "policy field table v2.5.2: cors"
         }
       ],
       "module": "kgateway"
@@ -1089,7 +1089,7 @@
         {
           "kind": "table",
           "subject": "L0/C0/N0/F2",
-          "field": "policy field table v2.5.1: extAuth"
+          "field": "policy field table v2.5.2: extAuth"
         }
       ],
       "module": "kgateway"
@@ -1118,7 +1118,7 @@
         {
           "kind": "table",
           "subject": "L0/C0/N0/F3",
-          "field": "policy field table v2.5.1: rateLimit.global"
+          "field": "policy field table v2.5.2: rateLimit.global"
         }
       ],
       "module": "kgateway"
