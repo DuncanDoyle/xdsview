@@ -144,6 +144,15 @@ One contract break, then core correctness (D-020).
 - Tests run on the recordings; a hand-built dump stays only for input Envoy cannot produce.
 - Sub-phase 11.1 fixed the two ECDS defects the recordings showed: HTTP filters from ECDS resolve next to network filters from ECDS, and an ambiguous row says so.
 
+### Phase 12 — Remaining kgateway Policy Fields (#30)
+**Status:** Implemented; Codex round 4 pending. Release `v0.9.0` by the coordinating session.
+**Docs:** `docs/phases/phase-12/`
+**Issue:** #30 (stays open for the unrecorded cases)
+
+- Scenario 11 records the unmapped TrafficPolicy fields on kgateway v2.5.2.
+- The kgateway module links `compression`, `decompression`, `oidc`, `csrf`, `buffer`, `rbac`, `apiKeyAuth`, `basicAuth`, `faultInjection`, `jwt` and `httpACL` to their filters; the oauth2 slot names its GatewayExtension.
+- A record that matches several filters on one route (two-codec compression) stays unplaced; #34 tracks linking it.
+
 ### Standing — Support a new kgateway minor or Envoy release
 **Starts:** when the program or a consumer moves to a new kgateway minor or Envoy release (program P-012).
 
@@ -210,3 +219,4 @@ The recordings in `testdata/scenarios/` come from `hack/record-dumps.sh <version
 | 08-named-rules | Rules named `a`, `a-b`, `a-matcher-b` | Yes |
 | 09-kgwctl-policies | kgwctl's proxy fixtures: transformation, ext auth, local rate limit; ext auth disabled per route | v2.5.1 only |
 | 10-policy-levels | TrafficPolicies on a Gateway, a listener and an HTTPRoute; route-source metadata on | v2.5.2 only |
+| 11-policy-fields | One TrafficPolicy per filter-backed field (jwt, compression, oauth2, csrf, buffer, rbac, API key, basic auth, fault, ACL); route-source metadata on | v2.5.2 only |

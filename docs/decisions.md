@@ -233,7 +233,7 @@ Append-only. Newest at the bottom. Supersede, don't edit.
 - A small xDS server instead of files: rejected, a new dependency for no case that needs it.
 
 **Consequences:**
-- The recordings showed two ECDS defects no hand-built dump could (phase 11 design §5, F1 and F2); sub-phase 11.1 fixed them. The ECDS section map is trusted only when the dump shows every subscription that could own an entry; anything that may hide one keeps it unknown (fail-closed). A filter chain draining after an in-place update is not in the dump; that case waits on the owner.
+- The recordings showed two ECDS defects no hand-built dump could (phase 11 design §5, F1 and F2); sub-phase 11.1 fixed them. The ECDS section map is trusted only when the dump shows every subscription that could own an entry; anything that may hide one keeps it unknown (fail-closed). A filter chain draining after an in-place update is not in the dump, so for one drain window its ECDS subscription can own the entry the section map attaches. The owner accepted this as a documented limit (2026-12-01).
 - The owner kept the replacement: the six recordable hand-built dumps are gone; four stay, each with its reason.
 
 ## D-026 — Remaining kgateway policy fields: name checks, one slot per record (2026-12-01, phase 12)
@@ -250,5 +250,5 @@ Append-only. Newest at the bottom. Supersede, don't edit.
 
 **Consequences:**
 - More `FilterLink` claims; no API or contract change. Outside scenario 11, JSON goldens with links change only in the table version string; scenario 11's goldens gain the new links and the oauth2 extension claim.
-- Numbered D-026 because Phase 11's branch adds D-025.
+- #30 stays open for the unrecorded cases (owner, 2026-12-01).
 - Not recorded, so not mapped: oauth2's JWT slot, the `*_enabled` auth-metadata helpers, `basicAuth`/`apiKeyAuth` disable entries.

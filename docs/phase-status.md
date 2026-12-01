@@ -1,48 +1,48 @@
 # Phase status
 
 ## Phase
-Phase: 11 — Recorded standalone-Envoy dumps (A8)
-Base: ceaba59981acd6a56db6a161e2b4695cbb0f1dd8
+Phase: 12 — Remaining kgateway policy fields (#30)
+Base: ceaba59981acd6a56db6a161e2b4695cbb0f1dd8 (rebased onto `066266e`, `v0.8.1`)
 Author: anthropic (claude-opus-5-5)
 Advisory: none
-Docs: docs/phases/phase-11/
-Status: complete (2026-12-01). Release: owner said go; the coordinating session merges to `main` and tags `v0.8.1`.
+Docs: docs/phases/phase-12/
+Status: implemented on `duncandoyle/policyFields`; Codex round 4 pending. Release: owner said go; the coordinating session merges to `main` and tags `v0.9.0`.
 
 ### Queue
-- [x] Q0 Feasibility spike: stock Envoy 1.38.7 and 1.39.6 with file-based LDS and ECDS; findings F1–F5 in design §5
-- [x] Q1 Design + plan Codex review, triage — reviews/design-codex.md: 1 P1, 4 P2, 1 P3, all accepted; design r2
+- [x] Q0 Scenario 11: each unmapped TrafficPolicy field recorded on kgateway v2.5.2 in kind; decompressor added to the sides table
+- [x] Q1 Design + plan Codex review, triage — reviews/design-codex.md: 2 P1, 3 P2, 2 P3, all accepted; design r2 (multi-slot links deferred to #34)
 - [x] Q2 Owner approves design r2 (2026-12-01)
-- [x] Q3 Plan steps 1–3: `hack/record-envoy.sh`; seven cases on 1.38.7 and 1.39.6, each recorded twice and compared; every recordable-case assertion runs on both recordings; new goldens (design §9)
-- [x] Q3b Plan step 4 docs: D-025, roadmap, design §9
-- [x] Q3c Replace the recordable hand-built dumps (six) and their goldens; `testdata/fixtures/README.md`. Separate last commit: the owner decides whether to keep it
-- [x] Q4 Codex phase review, triage — r1 `reviews/phase-codex.md`: 3 P1, 5 P2, 1 P3, all accepted and fixed; r2 `reviews/phase-r2-codex.md`: 2 P1, 3 P2, 1 P3, all accepted and fixed; r3 `reviews/phase-r3-codex.md`: 3 P1, 2 P2; 1 P1 rejected (publish window, git restores), the rest fixed; r4 `reviews/phase-r4-codex.md`: 2 P1, 1 P2, all fixed; r5 `reviews/phase-r5-codex.md`: 2 P1, both fixed; r6 `reviews/phase-r6-codex.md`: 3 P1, 2 fixed, 1 rejected (token collision); r7 `reviews/phase-r7-codex.md`: no P1, 1 P2 fixed, 1 P3 deferred. Loop stopped; two rejected P1s (r3 #1 publish window, r6 #1 token collision) await the owner
-- [x] Q5 (P3 correctness) F1: HTTP ECDS filters unresolved (fail-closed) when a non-HCM network ECDS subscription exists — sub-phase 11.1 (`89e55b4`, review fixes `ea8e76b`, `e8640a0`, `920b3d6`): network ECDS subscriptions were not counted, so the section map stayed unknown; now counted as `ecds_filter_network`, with the map kept unknown when a subscription may be hidden
-- [x] Q6 (P3 correctness) F2: row text says "no ECDS config in this dump" for an ambiguous one — sub-phase 11.1 (`89e55b4`): one fixed text for every unresolved filter; an `ecds-ambiguous` one now says its config is in the dump but not known to be its
+- [x] Q3 Plan steps 1–5: nine fields by kind; `jwt` and `httpACL` name checks; oauth2 GatewayExtension; exclusion list removed; `PolicyTableVersion` v2.5.2; 17 goldens outside scenario 11 change in the version string only
+- [x] Q4 Codex phase review, triage — r1 `reviews/phase-codex.md`: 2 P1, 3 P2, 2 P3; r2 `reviews/phase-r2-codex.md`: 1 P1, 1 P2, 2 P3; r3 `reviews/phase-r3-codex.md`: 1 P1, 1 P2; all accepted and fixed. Rounds 2–3 drifted to helper shapes kgateway doesn't emit
+- [ ] Q5 Codex round 4 on the r3 fix and the rebase resolutions ← CURRENT
 
 ### Exit gates
-- [x] tests/vet pass (observed, 2026-12-01, at the close)
+- [x] tests/vet pass (observed, 2026-12-01, after the rebase)
 - [x] all queue items done or deferred
 - [x] design+plan cross-model review + triage: reviews/design-codex.md
-- [x] phase cross-model review + triage: reviews/phase-codex.md, phase-r2 … phase-r7-codex.md
-- [x] decisions.md / design / plan in sync with code (D-025; design §6 and §9 as built)
-- [x] phase-11-complete.md and phase-11.1-complete.md written, roadmap updated, queue closed
+- [ ] phase cross-model review + triage: reviews/phase-codex.md, phase-r2 … phase-r4-codex.md
+- [x] decisions.md / design / plan in sync with code (D-026; design R2/R3 amended in the fix rounds)
+- [ ] phase-12-complete.md written, roadmap updated, queue closed
 
 ## Sub-phase
-none (11.1 closed: `phase-11.1-complete.md`)
+none
 
 ## Program
 Program file: https://github.com/DuncanDoyle/kgateway-tooling/blob/main/program.md
 Waiting on: nothing.
-Consumers: no edge changes; `v0.8.1` is a parser and render bug fix (F1, F2) for every consumer. E16 (`v0.8.0`): kgwctl Phase 4c.3. E15 (`v0.7.3`): kgwctl `proxy routes`, kgwctl Phase 6 via E7, Snellius Phase 12. E6, E11, E13 available.
+Consumers: no edge changes; `v0.9.0` adds kgateway filter links (more `FilterLink` claims, link evidence names v2.5.2) for E15 consumers; `v0.8.1` is a parser and render bug fix (F1, F2) for every consumer. E16 (`v0.8.0`): kgwctl Phase 4c.3. E15 (`v0.7.3`): kgwctl `proxy routes`, kgwctl Phase 6 via E7, Snellius Phase 12. E6, E11, E13 available.
 
 ## Carry-over (for later phases)
-- ECDS join during a filter-chain drain (11.1 review #2b): a filter chain draining after an in-place update isn't in the dump, so its ECDS subscription can own the only entry the section map attaches. Pre-existing since Phase 9; one drain window. Owner decides: accept as a documented limit, or stop resolving section-mapped ECDS configs.
 - A4 (cross-module filter links) and E4 (sealed assertion kinds): owner decides, tracked in the program.
 - #26 (P2) kube source: cancellation through an API-server proxy, not a requirement (owner, 2026-11-05).
-- #30: the remaining kgateway policy fields.
+- #30 (stays open): fields kgateway writes only in shapes no recording shows yet: oauth2's JWT slot, the `*_enabled` auth-metadata helpers, the `basicAuth`/`apiKeyAuth` disable entries. Map once a dump shows them (owner, 2026-12-01).
+- #34: link one policy field to several filters (two-codec compression); the consumer passes the policy spec in, and the kgateway module compares.
 - Phase 7 deferred (D-011): resumes only on a named convergence question from the program.
 
 ## Notes
+- 2026-12-01: owner accepted the ECDS filter-chain drain gap (11.1 review #2b) as a documented limit: a chain draining after an in-place update isn't in the dump, so for one drain window its ECDS subscription can own the entry the section map attaches. Removed from the carry-over; D-025 says so.
+- 2026-12-01: owner said go on Phase 12: Codex round 4, release `v0.9.0` (the coordinating session merges and tags), unrecorded cases left on #30. Branch `duncandoyle/policyFields` rebased onto `066266e` (`v0.8.1`); D-025 stays Phase 11's, Phase 12's is D-026. Tests and goldens unchanged by the rebase.
+- 2026-12-01: Phase 12 (#30) on `duncandoyle/policyFields`: scenario 11 recorded on kgateway v2.5.2; owner approved design r2; plan steps 1–5 done; Codex phase rounds 1–3 fixed (rounds 2–3 drifted to helper shapes kgateway doesn't emit). Two-codec compression stays unplaced (#34).
 - 2026-12-01: sub-phase 11.1 and Phase 11 closed on `duncandoyle/plainEnvoy`, local only. 11.1: four Codex rounds; round 1 #2b (filter-chain drain) deferred to the owner, round 3 #1 kept as a fail-closed limit after its fix was reverted in round 4. Release step: owner said go; the coordinating session merges, pushes and tags `v0.8.1`, then the program and consumer notices.
 - 2026-12-01: owner decisions, all as recommended: keep the replacement commit; agrees with rejecting r3 #1 and r6 #1; sub-phase 11.1 approved (F1: resolve HTTP ECDS only when no network subscription can deliver an HCM; F2: row text consistent with the warning); release after 11.1: owner said go, the coordinating session merges to main and tags v0.8.1. This session stops at local commits.
 - 2026-12-01: plan steps 1–4 done on `duncandoyle/plainEnvoy`, not pushed. The replacement of the hand-built dumps is the last commit and can be dropped; every commit before it passes go vet and go test on its own. Codex phase review: seven rounds, the last with no P1 or P2.
