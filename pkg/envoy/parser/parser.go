@@ -232,32 +232,49 @@ func (p *parse) warn(subject model.ID, code, format string, args ...any) {
 
 // stableErrText returns err's text with a JSON type error written from its
 // fields, since encoding/json's own wording differs between Go releases.
+// Array indices are dropped from the field path: only newer releases add them.
+// Every error the parser warns about wraps its cause with %w or is the cause.
 func stableErrText(err error) string {
 	var ute *json.UnmarshalTypeError
-	if !errors.As(err, &ute) || ute.Field == "" {
+	if !errors.As(err, &ute) || ute.Type == nil {
 		return err.Error()
 	}
-	t := ute.Type
+	var path []string
+	for _, seg := range strings.Split(ute.Field, ".") {
+		if seg != "" && strings.Trim(seg, "0123456789") != "" {
+			path = append(path, seg)
+		}
+	}
+	at := ""
+	if len(path) > 0 {
+		at = "field " + strings.Join(path, ".") + ": "
+	}
+	stable := fmt.Sprintf("json: %sgot a JSON %s, want %s", at, ute.Value, jsonKind(ute.Type))
+	return strings.Replace(err.Error(), ute.Error(), stable, 1)
+}
+
+// jsonKind names the JSON value a Go type decodes from.
+func jsonKind(t reflect.Type) string {
 	for t.Kind() == reflect.Pointer {
 		t = t.Elem()
 	}
-	want := "a " + t.Kind().String()
 	switch t.Kind() {
 	case reflect.Slice, reflect.Array:
-		want = "an array"
+		return "an array"
 	case reflect.Struct, reflect.Map:
-		want = "an object"
+		return "an object"
 	case reflect.String:
-		want = "a string"
+		return "a string"
 	case reflect.Bool:
-		want = "a boolean"
+		return "a boolean"
 	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
-		reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64,
-		reflect.Float32, reflect.Float64:
-		want = "a number"
+		reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+		return "an integer"
+	case reflect.Float32, reflect.Float64:
+		return "a number"
+	default:
+		return "a JSON value"
 	}
-	stable := fmt.Sprintf("json: field %s: got a JSON %s, want %s", ute.Field, ute.Value, want)
-	return strings.Replace(err.Error(), ute.Error(), stable, 1)
 }
 
 // routeSection adds the static and dynamic entries of one RoutesConfigDump
