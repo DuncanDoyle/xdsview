@@ -232,23 +232,15 @@ func (p *parse) warn(subject model.ID, code, format string, args ...any) {
 
 // stableErrText returns err's text with a JSON type error written from its
 // fields, since encoding/json's own wording differs between Go releases.
-// Only the last field name is kept, in lower case: releases differ in array
-// indices, outer fields and key case earlier in the path.
+// The field path is left out: releases build it differently. For a value with
+// several errors, releases can still report a different one.
 // Every error the parser warns about wraps its cause with %w or is the cause.
 func stableErrText(err error) string {
 	var ute *json.UnmarshalTypeError
 	if !errors.As(err, &ute) || ute.Type == nil {
 		return err.Error()
 	}
-	at := ""
-	segs := strings.Split(ute.Field, ".")
-	for i := len(segs) - 1; i >= 0; i-- {
-		if segs[i] != "" && strings.Trim(segs[i], "0123456789") != "" {
-			at = "field " + strings.ToLower(segs[i]) + ": "
-			break
-		}
-	}
-	stable := fmt.Sprintf("json: %sgot a JSON %s, want %s", at, ute.Value, jsonKind(ute.Type))
+	stable := fmt.Sprintf("json: got a JSON %s, want %s", ute.Value, jsonKind(ute.Type))
 	return strings.Replace(err.Error(), ute.Error(), stable, 1)
 }
 

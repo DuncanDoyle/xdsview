@@ -44,17 +44,19 @@ func TestStableErrText(t *testing.T) {
 		want     string
 	}{
 		{"named field", `{"route_config":{"virtual_hosts":1}}`, func() any { return &doc{} },
-			"json: field virtual_hosts: got a JSON number, want an array"},
+			"json: got a JSON number, want an array"},
 		{"inside an array", `{"route_config":{"virtual_hosts":[{"domains":1}]}}`, func() any { return &doc{} },
-			"json: field domains: got a JSON number, want an array"},
+			"json: got a JSON number, want an array"},
 		{"key in other case", `{"ROUTE_CONFIG":{"Virtual_Hosts":1}}`, func() any { return &doc{} },
-			"json: field virtual_hosts: got a JSON number, want an array"},
+			"json: got a JSON number, want an array"},
 		{"custom unmarshaler", `{"inner":{"port_value":"x"}}`, func() any { return &outer{} },
-			"json: field port_value: got a JSON string, want an integer"},
+			"json: got a JSON string, want an integer"},
+		{"custom unmarshaler, no inner field", `{"inner":[]}`, func() any { return &outer{} },
+			"json: got a JSON array, want an object"},
 		{"no field", `[]`, func() any { return &doc{} },
 			"json: got a JSON array, want an object"},
 		{"integer field", `{"port_value":1.5}`, func() any { return &port{} },
-			"json: field port_value: got a JSON number 1.5, want an integer"},
+			"json: got a JSON number 1.5, want an integer"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
