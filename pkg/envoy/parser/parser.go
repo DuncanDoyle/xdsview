@@ -216,6 +216,11 @@ type batch struct {
 
 // warn records a warning. One that skips something makes the current section partial.
 func (p *parse) warn(subject model.ID, code, format string, args ...any) {
+	for i, a := range args {
+		if err, ok := a.(error); ok {
+			args[i] = stableErrText(err)
+		}
+	}
 	p.warnings = append(p.warnings, model.Warning{Subject: subject, Code: code, Message: fmt.Sprintf(format, args...)})
 	switch code {
 	case model.WarnSectionSkipped, model.WarnListenerSkipped, model.WarnRouteConfigSkipped, model.WarnHCMSkipped, model.WarnECDSSkipped:
@@ -223,6 +228,36 @@ func (p *parse) warn(subject model.ID, code, format string, args ...any) {
 			p.sections[p.at].Status = model.CoveragePartial
 		}
 	}
+}
+
+// stableErrText returns err's text with a JSON type error written from its
+// fields, since encoding/json's own wording differs between Go releases.
+func stableErrText(err error) string {
+	var ute *json.UnmarshalTypeError
+	if !errors.As(err, &ute) || ute.Field == "" {
+		return err.Error()
+	}
+	t := ute.Type
+	for t.Kind() == reflect.Pointer {
+		t = t.Elem()
+	}
+	want := "a " + t.Kind().String()
+	switch t.Kind() {
+	case reflect.Slice, reflect.Array:
+		want = "an array"
+	case reflect.Struct, reflect.Map:
+		want = "an object"
+	case reflect.String:
+		want = "a string"
+	case reflect.Bool:
+		want = "a boolean"
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
+		reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64,
+		reflect.Float32, reflect.Float64:
+		want = "a number"
+	}
+	stable := fmt.Sprintf("json: field %s: got a JSON %s, want %s", ute.Field, ute.Value, want)
+	return strings.Replace(err.Error(), ute.Error(), stable, 1)
 }
 
 // routeSection adds the static and dynamic entries of one RoutesConfigDump
