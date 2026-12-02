@@ -132,7 +132,7 @@
   "warnings": [
     {
       "code": "route-config-skipped",
-      "message": "skipped route config \"broken\": json: field route_config.virtual_hosts: got a JSON number, want an array"
+      "message": "skipped route config \"broken\": json: field virtual_hosts: got a JSON number, want an array"
     }
   ]
 }

@@ -6,6 +6,20 @@ import (
 	"testing"
 )
 
+// customPort decodes through its own UnmarshalJSON, like rawListenerBody.
+type customPort struct{ PortValue uint32 }
+
+func (c *customPort) UnmarshalJSON(b []byte) error {
+	var v struct {
+		PortValue uint32 `json:"port_value"`
+	}
+	if err := json.Unmarshal(b, &v); err != nil {
+		return err
+	}
+	c.PortValue = v.PortValue
+	return nil
+}
+
 // TestStableErrText checks the wording of JSON type errors in warnings. Each
 // case must read the same on every supported Go release.
 func TestStableErrText(t *testing.T) {
@@ -21,15 +35,22 @@ func TestStableErrText(t *testing.T) {
 	type port struct {
 		PortValue uint32 `json:"port_value"`
 	}
+	type outer struct {
+		Inner customPort `json:"inner"`
+	}
 	cases := []struct {
 		name, in string
 		into     func() any
 		want     string
 	}{
 		{"named field", `{"route_config":{"virtual_hosts":1}}`, func() any { return &doc{} },
-			"json: field route_config.virtual_hosts: got a JSON number, want an array"},
+			"json: field virtual_hosts: got a JSON number, want an array"},
 		{"inside an array", `{"route_config":{"virtual_hosts":[{"domains":1}]}}`, func() any { return &doc{} },
-			"json: field route_config.virtual_hosts.domains: got a JSON number, want an array"},
+			"json: field domains: got a JSON number, want an array"},
+		{"key in other case", `{"ROUTE_CONFIG":{"Virtual_Hosts":1}}`, func() any { return &doc{} },
+			"json: field virtual_hosts: got a JSON number, want an array"},
+		{"custom unmarshaler", `{"inner":{"port_value":"x"}}`, func() any { return &outer{} },
+			"json: field port_value: got a JSON string, want an integer"},
 		{"no field", `[]`, func() any { return &doc{} },
 			"json: got a JSON array, want an object"},
 		{"integer field", `{"port_value":1.5}`, func() any { return &port{} },

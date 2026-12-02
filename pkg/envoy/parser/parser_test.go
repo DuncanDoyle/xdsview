@@ -487,7 +487,7 @@ func TestParse_JSONTypeErrorWording(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse failed: %v", err)
 	}
-	const want = `skipped route config "broken": json: field route_config.virtual_hosts: got a JSON number, want an array`
+	const want = `skipped route config "broken": json: field virtual_hosts: got a JSON number, want an array`
 	var got []string
 	for _, w := range snap.Warnings {
 		if w.Message == want {
