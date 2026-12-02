@@ -51,6 +51,8 @@ func TestStableErrText(t *testing.T) {
 			"json: got a JSON number, want an array"},
 		{"custom unmarshaler", `{"inner":{"port_value":"x"}}`, func() any { return &outer{} },
 			"json: got a JSON string, want an integer"},
+		{"key matched by Unicode case folding", `{"route_config":{"virtual_hoſts":1}}`, func() any { return &doc{} },
+			"json: got a JSON number, want an array"},
 		{"custom unmarshaler, no inner field", `{"inner":[]}`, func() any { return &outer{} },
 			"json: got a JSON array, want an object"},
 		{"no field", `[]`, func() any { return &doc{} },
