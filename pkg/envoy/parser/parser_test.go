@@ -475,3 +475,25 @@ func TestParse_TrailingData(t *testing.T) {
 		}
 	}
 }
+
+// TestParse_JSONTypeErrorWording checks that a skipped route config's warning
+// reads the same on every Go release: encoding/json's own wording differs.
+func TestParse_JSONTypeErrorWording(t *testing.T) {
+	data, err := os.ReadFile("../../../testdata/fixtures/coverage/envoy/config_dump.json")
+	if err != nil {
+		t.Fatalf("reading fixture: %v", err)
+	}
+	snap, err := parser.Parse(bytes.NewReader(data), parser.Options{})
+	if err != nil {
+		t.Fatalf("parse failed: %v", err)
+	}
+	const want = `skipped route config "broken": json: got a JSON number, want an array`
+	var got []string
+	for _, w := range snap.Warnings {
+		if w.Message == want {
+			return
+		}
+		got = append(got, w.Message)
+	}
+	t.Fatalf("no warning %q; got %q", want, got)
+}

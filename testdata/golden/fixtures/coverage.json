@@ -132,7 +132,7 @@
   "warnings": [
     {
       "code": "route-config-skipped",
-      "message": "skipped route config \"broken\": json: cannot unmarshal number into Go struct field .route_config.virtual_hosts of type []parser.rawVirtualHost"
+      "message": "skipped route config \"broken\": json: got a JSON number, want an array"
     }
   ]
 }

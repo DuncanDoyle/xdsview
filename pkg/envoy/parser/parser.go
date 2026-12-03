@@ -216,12 +216,55 @@ type batch struct {
 
 // warn records a warning. One that skips something makes the current section partial.
 func (p *parse) warn(subject model.ID, code, format string, args ...any) {
+	for i, a := range args {
+		if err, ok := a.(error); ok {
+			args[i] = stableErrText(err)
+		}
+	}
 	p.warnings = append(p.warnings, model.Warning{Subject: subject, Code: code, Message: fmt.Sprintf(format, args...)})
 	switch code {
 	case model.WarnSectionSkipped, model.WarnListenerSkipped, model.WarnRouteConfigSkipped, model.WarnHCMSkipped, model.WarnECDSSkipped:
 		if p.at >= 0 && p.at < len(p.sections) && p.sections[p.at].Status == model.CoverageParsed {
 			p.sections[p.at].Status = model.CoveragePartial
 		}
+	}
+}
+
+// stableErrText returns err's text with a JSON type error written from its
+// fields, since encoding/json's own wording differs between Go releases.
+// The field path is left out: releases build it differently. For a value with
+// several errors, releases can still report a different one.
+// Every error the parser warns about wraps its cause with %w or is the cause.
+func stableErrText(err error) string {
+	var ute *json.UnmarshalTypeError
+	if !errors.As(err, &ute) || ute.Type == nil {
+		return err.Error()
+	}
+	stable := fmt.Sprintf("json: got a JSON %s, want %s", ute.Value, jsonKind(ute.Type))
+	return strings.Replace(err.Error(), ute.Error(), stable, 1)
+}
+
+// jsonKind names the JSON value a Go type decodes from.
+func jsonKind(t reflect.Type) string {
+	for t.Kind() == reflect.Pointer {
+		t = t.Elem()
+	}
+	switch t.Kind() {
+	case reflect.Slice, reflect.Array:
+		return "an array"
+	case reflect.Struct, reflect.Map:
+		return "an object"
+	case reflect.String:
+		return "a string"
+	case reflect.Bool:
+		return "a boolean"
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
+		reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+		return "an integer"
+	case reflect.Float32, reflect.Float64:
+		return "a number"
+	default:
+		return "a JSON value"
 	}
 }
 
