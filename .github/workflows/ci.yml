@@ -1,0 +1,35 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        run: |
+          files=$(git ls-files '*.go')
+          [ -n "$files" ] || { echo "no Go files listed"; exit 1; }
+          unformatted=$(gofmt -l $files)
+          if [ -n "$unformatted" ]; then echo "$unformatted"; exit 1; fi
+      - name: go vet
+        run: go vet ./...
+      - name: go test
+        run: go test ./...
+      # The hygiene test skips without git; in CI a skip must fail the job.
+      - name: hygiene test ran
+        run: |
+          out=$(go test -count=1 -run '^TestHygiene_NoLocalPathsOrEditionNames$' -v .)
+          echo "$out"
+          echo "$out" | grep -q -- '--- PASS: TestHygiene_NoLocalPathsOrEditionNames '
