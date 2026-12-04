@@ -1,36 +1,35 @@
 # Phase status
 
 ## Phase
-Phase: 12 — Remaining kgateway policy fields (#30)
-Base: ceaba59981acd6a56db6a161e2b4695cbb0f1dd8 (rebased onto `066266e`, `v0.8.1`)
+Phase: 13 — Uncounted listeners (#35, E16)
+Base: bcb32b75d981eae6a580cf6d5c758c67d895715c
 Author: anthropic (claude-opus-5-5)
 Advisory: none
-Docs: docs/phases/phase-12/
-Status: complete (2026-12-01). Release: owner said go; the coordinating session merges to `main` and tags `v0.9.0`.
+Docs: docs/phases/phase-13/
+Status: design r1, branch `duncandoyle/listenersUncounted` (local)
 
 ### Queue
-- [x] Q0 Scenario 11: each unmapped TrafficPolicy field recorded on kgateway v2.5.2 in kind; decompressor added to the sides table
-- [x] Q1 Design + plan Codex review, triage — reviews/design-codex.md: 2 P1, 3 P2, 2 P3, all accepted; design r2 (multi-slot links deferred to #34)
-- [x] Q2 Owner approves design r2 (2026-12-01)
-- [x] Q3 Plan steps 1–5: nine fields by kind; `jwt` and `httpACL` name checks; oauth2 GatewayExtension; exclusion list removed; `PolicyTableVersion` v2.5.2; 17 goldens outside scenario 11 change in the version string only
-- [x] Q4 Codex phase review, triage — r1 `reviews/phase-codex.md`: 2 P1, 3 P2, 2 P3; r2 `reviews/phase-r2-codex.md`: 1 P1, 1 P2, 2 P3; r3 `reviews/phase-r3-codex.md`: 1 P1, 1 P2; all accepted and fixed. Rounds 2–3 drifted to helper shapes kgateway doesn't emit
-- [x] Q5 Codex round 4 on the r3 fix and the rebase — `reviews/phase-r4-codex.md`: 2 P2 (record consistency), both fixed; no code regression; round 5 `reviews/phase-r5-codex.md` on those doc fixes
+- [ ] Q1 Design + plan Codex review, triage ← CURRENT
+- [ ] Q2 Owner approves the design
+- [ ] Q3 Plan steps 1–3: tests, field, docs
+- [ ] Q4 Codex phase review, triage
+- [ ] Q5 Close; release `v0.10.0` through the release gate
 
 ### Exit gates
-- [x] tests/vet pass (observed, 2026-12-01, after the rebase)
-- [x] all queue items done or deferred
-- [x] design+plan cross-model review + triage: reviews/design-codex.md
-- [x] phase cross-model review + triage: reviews/phase-codex.md, phase-r2 … phase-r5-codex.md
-- [x] decisions.md / design / plan in sync with code (D-026; design R2/R3 amended in the fix rounds)
-- [x] phase-12-complete.md written, roadmap updated, queue closed
+- [ ] tests/vet pass
+- [ ] all queue items done or deferred
+- [ ] design+plan cross-model review + triage
+- [ ] phase cross-model review + triage
+- [ ] decisions.md / design / plan in sync with code
+- [ ] phase-13-complete.md written, roadmap updated, queue closed
 
 ## Sub-phase
 none
 
 ## Program
 Program file: https://github.com/DuncanDoyle/kgateway-tooling/blob/main/program.md
-Waiting on: nothing.
-Consumers: no edge changes; `v0.9.0` adds kgateway filter links (more `FilterLink` claims, link evidence names v2.5.2) for E15 consumers; `v0.8.1` is a parser and render bug fix (F1, F2) for every consumer. E16 (`v0.8.0`): kgwctl Phase 4c.3. E15 (`v0.7.3`): kgwctl `proxy routes`, kgwctl Phase 6 via E7, Snellius Phase 12. E6, E11, E13 available.
+Waiting on: nothing. Open `cross-repo` here: #35 (this phase), #34.
+Consumers: Phase 13 answers kgwctl's #35 (E16, additive); earlier: `v0.9.0` adds kgateway filter links (more `FilterLink` claims, link evidence names v2.5.2) for E15 consumers; `v0.8.1` is a parser and render bug fix (F1, F2) for every consumer. E16 (`v0.8.0`): kgwctl Phase 4c.3. E15 (`v0.7.3`): kgwctl `proxy routes`, kgwctl Phase 6 via E7, Snellius Phase 12. E6, E11, E13 available.
 
 ## Carry-over (for later phases)
 - A4 (cross-module filter links) and E4 (sealed assertion kinds): owner decides, tracked in the program.
