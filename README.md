@@ -6,35 +6,37 @@ The repo also ships `krp` (Kgateway Route Printer), a CLI built on the library. 
 
 Kgateway translates Kubernetes [Gateway API](https://gateway-api.sigs.k8s.io/) resources (Gateway, HTTPRoute, TrafficPolicy, etc.) into Envoy configuration. Understanding the exact filter chain that processes your traffic — including filter ordering, applied policies, and backend routing — is difficult without digging through raw JSON config dumps. `krp` makes this visible.
 
-> **Status:** Active development — Phases 1–6 complete. See [docs/roadmap.md](docs/roadmap.md).
+> **Status:** Active development, with tagged releases (pre-1.0, so a minor version can break the Go API; `docs/decisions.md` says when). See [docs/roadmap.md](docs/roadmap.md) for the phases.
 
 ---
 
 ## Features
 
-**Phase 1 (complete) — Envoy Config Viewer**
-- Parse a live or file-based Envoy config dump
-- Visualize the complete configuration: listeners, filter chains, HTTP filter pipeline, virtual hosts, routes, and backend clusters
-- Auto port-forward to the gateway-proxy pod (no manual setup needed)
-
-**Phase 2 (complete) — HTTPRoute Selector**
-- Filter the rendered output to routes belonging to a specific HTTPRoute (`--route`, `--route-ns`)
-- Optionally narrow to a single rule within the HTTPRoute (`--rule`, by index or name)
-- Label routes, filters and policies with the Gateway API objects that produced them
-- Port-forward to any Deployment pod via `--deployment` (alternative to `--gateway`)
-
-**Planned**
-- Phase 3: Expand individual filters to see their typed configuration
-- Phase 4: Correlate Envoy filters back to the originating K8S Gateway API resources (Gateway, HTTPRoute, TrafficPolicy, EKTP)
-- Phase 5: Interactive detail view with side-by-side Envoy config + K8S manifest
+- Parse a live or file-based Envoy config dump: listeners, filter chains, the HTTP filter pipeline, virtual hosts, routes and backend clusters
+- Each route's effective HTTP filter chain, in request and response order
+- Label routes, filters and policies with the Gateway API objects that produced them, each with how it was derived (`exact`, `inferred`, `ambiguous`)
+- Show only the routes of one HTTPRoute (`--route`, `--route-ns`), or one rule (`--rule`)
+- Port-forward to the proxy pod of a Gateway (`--gateway`) or Deployment (`--deployment`)
+- Versioned JSON output (`-o json`) and an interactive view (`-i`) that expands each filter's config
+- Listener state and Envoy's errors; what the parser skipped or ignored, per section
 
 ---
 
 ## Installation
 
-> **Note:** The module is not yet published. Install by building from source.
+The library:
 
-Build from source:
+```bash
+go get github.com/DuncanDoyle/xdsview@latest
+```
+
+The `krp` CLI:
+
+```bash
+go install github.com/DuncanDoyle/xdsview/cmd/krp@latest
+```
+
+Or build from source:
 
 ```bash
 git clone https://github.com/DuncanDoyle/xdsview.git
@@ -275,7 +277,7 @@ Each chain entry carries its slot ID; `Runs`, `Request` and `Response` are `yes`
 
 ## Testdata Scenarios
 
-`testdata/scenarios/` holds Kubernetes manifests and Envoy config dumps recorded on OSS kgateway v2.4.7 and v2.5.0 (`envoy/kgateway-<version>/`). `testdata/standalone/` holds dumps recorded from a stock Envoy with no control plane (`hack/record-envoy.sh`), for config no kgateway recording has, such as router upstream filters and ECDS. `testdata/fixtures/` holds hand-built dumps. `testdata/golden/` holds the expected CLI output for all of them. See the Test Scenarios table in [docs/roadmap.md](docs/roadmap.md).
+`testdata/scenarios/` holds Kubernetes manifests and Envoy config dumps recorded on OSS kgateway v2.4.7 to v2.5.2 (`envoy/kgateway-<version>/`; most scenarios on v2.4.7 and v2.5.0). `testdata/standalone/` holds dumps recorded from a stock Envoy with no control plane (`hack/record-envoy.sh`), for config no kgateway recording has, such as router upstream filters and ECDS. `testdata/fixtures/` holds hand-built dumps. `testdata/golden/` holds the expected CLI output for all of them. See the Test Scenarios table in [docs/roadmap.md](docs/roadmap.md).
 
 Re-record the OSS corpus on a throwaway kind cluster (needs Docker, kind, Helm, kubectl, jq):
 
