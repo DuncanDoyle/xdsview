@@ -13,7 +13,7 @@ Status: design r2 awaiting owner approval; branch `duncandoyle/listenersUncounte
 - [ ] Q2 Owner approves design r2 (owner away: implemented on the local branch meanwhile)
 - [x] Q3 Plan steps 1–3: tests (fail before the change, pass after), `Coverage.SkippedListenersUnknown`, fixture `listener-list-unreadable`, README, D-027; no existing golden changes
 - [x] Q4 Codex phase review, triage — reviews/phase-codex.md: 3 P2, 2 P3; r2 `reviews/phase-r2-codex.md`: 2 P2 (docs); all accepted and fixed
-- [ ] Q5 Close (after owner approves design r2); program E16 line; release `v0.10.0` through the release gate ← CURRENT
+- [ ] Q5 Close (after owner approves design r2); program: E16 edge status and the xdsview contract row, before the tag proposal; release `v0.10.0` through the release gate ← CURRENT
 
 ### Exit gates
 - [ ] tests/vet pass

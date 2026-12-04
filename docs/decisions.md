@@ -256,7 +256,7 @@ Append-only. Newest at the bottom. Supersede, don't edit.
 ## D-027 — Skipped listeners unknown (2026-12-04, phase 13)
 **Context:** #35 (kgwctl, E16). kgwctl `bundle analyze` counts `listener-skipped` warnings as the number of skipped listeners. When a whole listener list can't be read, no warning counts its entries, and kgwctl could tell only by matching the `skipped ListenersConfigDump` warning text.
 **Decision:** (design r2; owner approval pending)
-1. `Coverage.SkippedListenersUnknown` is true when `dynamic_listeners` or `static_listeners` of the section at `Coverage.Listeners` is present but not a list. Omitted, `null` and empty lists stay empty and leave it false.
+1. `Coverage.SkippedListenersUnknown` is true when `dynamic_listeners` or `static_listeners` of the section at `Coverage.Listeners` is present but not a list. Omitted, `null` and empty lists stay empty and never set it.
 2. Single skipped entries, `null` entries included, leave it false: each has its own warning.
 3. It covers only the section the parser used (D-024). Whether that section is the right evidence (a later section with an unreadable `@type` may have been a newer one) stays the consumer's call from `Coverage.Sections`.
 
