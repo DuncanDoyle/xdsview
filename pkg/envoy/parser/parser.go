@@ -16,6 +16,8 @@
 // [model.Coverage.Listeners] is its position. Each listener entry decodes on
 // its own: one that doesn't, or a null or empty one, is skipped with a
 // dump-wide [model.WarnListenerSkipped] warning naming its would-be ID.
+// A listener list that can't be read sets
+// [model.Coverage.SkippedListenersUnknown]: no warning counts its entries.
 // [Options.ListenersOnly] reads listeners and filter chains only.
 //
 // # Occurrence IDs
@@ -158,6 +160,7 @@ func Parse(r io.Reader, opts Options) (*model.Snapshot, error) {
 	}
 	snapshot.Coverage.Sections = p.sections
 	snapshot.Coverage.Listeners = listenersAt
+	snapshot.Coverage.SkippedListenersUnknown = p.listsUnread
 	snapshot.Warnings = p.warnings
 	return snapshot, nil
 }
@@ -185,6 +188,7 @@ type parse struct {
 
 	listenersOnly  bool // Options.ListenersOnly: no HCM is read
 	listenersLost  bool // a listener entry or list was skipped
+	listsUnread    bool // a listener list of the used section could not be read
 	workersStarted bool // a dynamic listener is active, so static listeners serve
 	ecdsSkipped    bool // an ECDS entry, or a section that may hold one, was skipped
 	ecdsLost       bool // a section that may be an EcdsConfigDump was skipped
@@ -354,6 +358,7 @@ func (p *parse) listenerEntries(raw json.RawMessage) (dynamic []listenerEntry[ra
 	if err := json.Unmarshal(raw, &ld); err != nil {
 		p.warn("", model.WarnSectionSkipped, "skipped ListenersConfigDump: %v", err)
 		p.listenersLost = true
+		p.listsUnread = true // not reachable: the @type probe passed and the fields are raw JSON
 		return nil, nil, 0
 	}
 	dyn := p.listenerList("ListenersConfigDump", ld.DynamicListeners)
@@ -393,6 +398,7 @@ func (p *parse) listenerList(label string, raw json.RawMessage) []json.RawMessag
 	if err := json.Unmarshal(raw, &entries); err != nil {
 		p.warn("", model.WarnSectionSkipped, "skipped %s: %v", label, err)
 		p.listenersLost = true
+		p.listsUnread = true
 		return nil
 	}
 	return entries

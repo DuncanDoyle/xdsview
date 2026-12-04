@@ -26,6 +26,10 @@ type Coverage struct {
 	// Listeners is the position in Sections of the listener section the
 	// listeners came from (the last one), or -1 when there is none.
 	Listeners int `json:"listeners"`
+	// SkippedListenersUnknown is true when a listener list in the section at
+	// Listeners could not be read, so the number of skipped listeners is
+	// unknown: listener-skipped warnings count only single entries.
+	SkippedListenersUnknown bool `json:"skippedListenersUnknown,omitempty"`
 }
 
 // SectionCoverage is one config dump section and what the parser did with it.

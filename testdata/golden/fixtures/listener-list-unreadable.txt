@@ -1,0 +1,2 @@
+admin 0.0.0.0:19000 · active · static
+└─ network filters: envoy.filters.network.tcp_proxy · no HTTP connection manager
