@@ -1,19 +1,19 @@
-# Phase 13 — Uncounted Listeners: design
+# Phase 13 — Skipped Listeners Unknown: design
 
 Issue: [#35](https://github.com/DuncanDoyle/xdsview/issues/35) (from kgwctl, program edge E16). Base: `bcb32b7`.
 
-Status: r1, for review.
+Status: r2, after the Codex design review (`reviews/design-codex.md`).
 
 ## 1. Goal
 
-A consumer can tell from the snapshot, without reading warning text, that listeners may be missing that no warning counts. kgwctl `bundle analyze` then reports its skipped-listener count as unknown (`null`) instead of exact, and marks the listener evidence incomplete.
+A consumer can tell from the snapshot, without reading warning text, that the number of skipped listeners is unknown. kgwctl `bundle analyze` then reports its skipped count as `null` instead of exact, and marks the listener evidence incomplete.
 
 ## 2. Requirements
 
-- **R1.** The snapshot carries one boolean: listeners may be missing that no `listener-skipped` warning counts.
-- **R2.** It is true when the used listener section can't be decoded, or its `dynamic_listeners` or `static_listeners` field can't be read as a list.
-- **R3.** It stays false when only single entries are skipped: each has its own `listener-skipped` warning, so the count is exact.
-- **R4.** It is true when the dump has no readable listener section and some section's `@type` can't be read: that section may have been the listener section.
+- **R1.** The snapshot carries one boolean: in the listener section the parser used, listeners may be missing that no `listener-skipped` warning counts.
+- **R2.** It is true when that section's `dynamic_listeners` or `static_listeners` is present but can't be read as a list. An omitted list, `null` and `[]` stay empty lists, as today, and leave it false.
+- **R3.** It stays false when only single entries are skipped, `null` entries included: each has its own `listener-skipped` warning, so the count is exact.
+- **R4.** It covers only the section `Coverage.Listeners` names. Which section counts as the listener section (an unreadable `@type`, an earlier section that D-024 ignores) stays the consumer's call from `Coverage.Sections`, as kgwctl does today.
 - **R5.** It works the same with and without `Options.ListenersOnly`.
 - **R6.** Additive: no existing field, warning code or message changes; `schemaVersion` stays `v1alpha2`. kgwctl's prefix match keeps working until it moves to the field.
 
@@ -25,15 +25,14 @@ A consumer can tell from the snapshot, without reading warning text, that listen
 type Coverage struct {
 	Sections  []SectionCoverage `json:"sections,omitempty"`
 	Listeners int               `json:"listeners"`
-	// ListenersUncounted is true when listeners may be missing that no
-	// listener-skipped warning counts: the used listener section, or one of
-	// its lists, could not be read, or no listener section was found and a
-	// section's @type could not be read.
-	ListenersUncounted bool `json:"listenersUncounted,omitempty"`
+	// SkippedListenersUnknown is true when a listener list in the section
+	// at Listeners could not be read, so the number of skipped listeners is
+	// unknown: listener-skipped warnings count only single entries.
+	SkippedListenersUnknown bool `json:"skippedListenersUnknown,omitempty"`
 }
 ```
 
-The name says what a consumer does with it: the listener count is not known. "Lost" (the issue's word) suggests listeners existed and vanished; the parser doesn't know that.
+The name says what is unknown: the skipped count, not whether a listener section exists. "Lost" (the issue's word) suggests listeners existed and vanished; the parser doesn't know that.
 
 `omitempty` keeps every existing golden unchanged except dumps where it is true. `model.Prune` copies `Coverage` whole, so a pruned snapshot keeps it.
 
@@ -41,32 +40,31 @@ The name says what a consumer does with it: the listener count is not known. "Lo
 
 | Case | Today | After |
 |---|---|---|
-| Used listener section fails to decode (`listenerEntries`) | `section-skipped` warning, `listenersLost` | also `ListenersUncounted` |
-| A list field is not an array (`listenerList`) | `section-skipped` warning, `listenersLost` | also `ListenersUncounted` |
-| One entry skipped (`skipListener`) | `listener-skipped` warning, `listenersLost` | unchanged, flag stays false |
-| No listener section; a section's `@type` unreadable | `section-skipped` warning | also `ListenersUncounted` |
-| An earlier listener section, `ignored` (D-024) | not decoded | unchanged: only the used section counts |
+| A list field is present but not an array (`listenerList`) | `section-skipped` warning, `listenersLost` | also the flag |
+| The used section fails to decode (`listenerEntries`) | `section-skipped` warning, `listenersLost` | also the flag. Not reachable today: the section passed the `@type` probe and its fields are raw JSON. Kept as a guard |
+| One entry skipped, `null` entries too (`skipListener`) | `listener-skipped` warning, `listenersLost` | unchanged, flag false |
+| A list omitted, `null` or `[]` | empty list | unchanged, flag false |
+| An HCM skipped (full mode) | `hcm-skipped`, section `partial`, listener kept | unchanged, flag false |
+| An earlier listener section, or a section with an unreadable `@type` | `ignored` / `section-skipped` | unchanged, flag false (R4) |
 
 The internal `listenersLost` stays as it is: it also covers single skipped entries, which is what the ECDS map needs (D-024 rule 4).
 
-R4 sets the flag only when `Coverage.Listeners` is -1. When a readable listener section exists, an unreadable section is not counted: Envoy writes one `ListenersConfigDump`, and a dump with two is already outside what Envoy produces (D-024 keeps the last).
-
 ### 3.3 Consumers
 
-- krp `-o json`: `snapshot.coverage.listenersUncounted` appears when true. README's JSON table names it.
+- krp `-o json`: `snapshot.coverage.skippedListenersUnknown` appears when true. README's JSON table names it.
 - Text and TUI output: unchanged; the existing warning already prints.
-- kgwctl: reads `snap.Coverage.ListenersUncounted`. Its prefix match is no longer needed, but keeps working (R6).
+- kgwctl: reads `snap.Coverage.SkippedListenersUnknown` instead of matching `skipped ListenersConfigDump`, and keeps its own section-choice check.
 
 ## 4. Out of scope
 
-- A count of the lost entries: unknowable.
+- A count of the missing entries: unknowable.
+- Deciding which section is the listener section beyond D-024.
 - Renaming `listenersLost` or changing ECDS or provenance behaviour.
 - Flags for other sections (routes, ECDS): no consumer asks; their partial status and gaps already exist.
 
 ## 5. Risks
 
-- R4 is fail-safe: a dump with an unreadable section and no listener section may truly have had no listeners. The flag then says "unknown", which is the honest answer.
-- A consumer that treats any `section-skipped` warning as a lost list over-reports today; the field fixes that, it doesn't change it.
+- A dump with both a broken list and skipped entries in the other list: the warnings count some skips, the flag says the total is unknown. The design doc and the field comment say the flag wins.
 
 ## 6. Release
 

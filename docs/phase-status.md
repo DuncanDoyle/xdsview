@@ -1,16 +1,16 @@
 # Phase status
 
 ## Phase
-Phase: 13 — Uncounted listeners (#35, E16)
+Phase: 13 — Skipped listeners unknown (#35, E16)
 Base: bcb32b75d981eae6a580cf6d5c758c67d895715c
 Author: anthropic (claude-opus-5-5)
 Advisory: none
 Docs: docs/phases/phase-13/
-Status: design r1, branch `duncandoyle/listenersUncounted` (local)
+Status: design r2 awaiting owner approval; branch `duncandoyle/listenersUncounted` (local)
 
 ### Queue
-- [ ] Q1 Design + plan Codex review, triage ← CURRENT
-- [ ] Q2 Owner approves the design
+- [x] Q1 Design + plan Codex review, triage — reviews/design-codex.md: 3 P2, 1 P3, all accepted; design r2 (R4 scoped to the used section, renamed `SkippedListenersUnknown`)
+- [ ] Q2 Owner approves design r2 ← CURRENT (owner away: implementing on the local branch meanwhile)
 - [ ] Q3 Plan steps 1–3: tests, field, docs
 - [ ] Q4 Codex phase review, triage
 - [ ] Q5 Close; release `v0.10.0` through the release gate
@@ -18,7 +18,7 @@ Status: design r1, branch `duncandoyle/listenersUncounted` (local)
 ### Exit gates
 - [ ] tests/vet pass
 - [ ] all queue items done or deferred
-- [ ] design+plan cross-model review + triage
+- [x] design+plan cross-model review + triage: reviews/design-codex.md
 - [ ] phase cross-model review + triage
 - [ ] decisions.md / design / plan in sync with code
 - [ ] phase-13-complete.md written, roadmap updated, queue closed
