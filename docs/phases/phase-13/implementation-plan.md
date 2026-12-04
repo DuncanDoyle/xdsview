@@ -23,7 +23,9 @@ Rules:
 2. **Implement.** `model.Coverage.SkippedListenersUnknown`; set in `listenerList` and `listenerEntries`.
 3. **Docs.** README JSON table; `parser` package doc next to `Coverage.Listeners`; D-027 in `decisions.md`.
 4. **Codex phase review**, triage, fix rounds.
-5. **Close.** `phase-13-complete.md`, roadmap, phase status. Release `v0.10.0` through the release gate (owner approves), then notify kgwctl and the program.
+5. **Close.** `phase-13-complete.md`, roadmap, phase status.
+6. **Program.** The E16 contract line in `program.md` (through the program session) names `Coverage.SkippedListenersUnknown`, before the tag is proposed.
+7. **Release.** `v0.10.0` through the release gate (owner approves). After the tag and its checks, a `cross-repo` notice to kgwctl naming E16.
 
 ## Files
 

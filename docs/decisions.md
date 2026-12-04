@@ -258,12 +258,13 @@ Append-only. Newest at the bottom. Supersede, don't edit.
 **Decision:** (design r2; owner approval pending)
 1. `Coverage.SkippedListenersUnknown` is true when `dynamic_listeners` or `static_listeners` of the section at `Coverage.Listeners` is present but not a list. Omitted, `null` and empty lists stay empty and leave it false.
 2. Single skipped entries, `null` entries included, leave it false: each has its own warning.
-3. It covers only the used section. Which section is the listener section (an unreadable `@type`, an earlier section D-024 ignores) stays the consumer's call from `Coverage.Sections`.
+3. It covers only the section the parser used (D-024). Whether that section is the right evidence (a later section with an unreadable `@type` may have been a newer one) stays the consumer's call from `Coverage.Sections`.
 
 **Alternatives:**
 - Set it also when no listener section was found and a section's `@type` is unreadable: rejected in the design review. It mixes skip counting with section choice, which kgwctl already handles.
 - Expose the internal `listenersLost`: rejected, it is also true for single skipped entries, which the warnings count exactly.
 
 **Consequences:**
-- Additive in Go and JSON (`omitempty`); `schemaVersion` stays `v1alpha2`; no existing golden changes.
+- Additive in JSON (`omitempty`); `schemaVersion` stays `v1alpha2`; no existing golden changes. Source-compatible in Go for keyed struct literals only: an unkeyed `model.Coverage` literal no longer compiles.
+- With the flag set, `listener-skipped` warnings are a lower bound, not the total.
 - kgwctl can drop its warning-text match.

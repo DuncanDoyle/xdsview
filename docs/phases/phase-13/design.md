@@ -68,4 +68,6 @@ The internal `listenersLost` stays as it is: it also covers single skipped entri
 
 ## 6. Release
 
-Additive minor `v0.10.0` with the unreleased warning-text fix (#36), CI (#37) and a README refresh, through the release gate. Then a `cross-repo` notice to kgwctl naming E16, and the program file line.
+1. At phase close, the E16 contract line in the program file names the field (through the program session).
+2. Then the additive minor `v0.10.0`, with the unreleased warning-text fix (#36), CI (#37) and a README refresh, through the release gate.
+3. After the tag and its checks, a `cross-repo` notice to kgwctl naming E16.
