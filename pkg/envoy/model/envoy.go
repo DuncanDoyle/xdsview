@@ -28,7 +28,8 @@ type Coverage struct {
 	Listeners int `json:"listeners"`
 	// SkippedListenersUnknown is true when a listener list in the section at
 	// Listeners could not be read, so the number of skipped listeners is
-	// unknown: listener-skipped warnings count only single entries.
+	// unknown: listener-skipped warnings count only single entries, so with
+	// the flag set they are a lower bound.
 	SkippedListenersUnknown bool `json:"skippedListenersUnknown,omitempty"`
 }
 

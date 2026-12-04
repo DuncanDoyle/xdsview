@@ -16,8 +16,9 @@
 // [model.Coverage.Listeners] is its position. Each listener entry decodes on
 // its own: one that doesn't, or a null or empty one, is skipped with a
 // dump-wide [model.WarnListenerSkipped] warning naming its would-be ID.
-// A listener list that can't be read sets
-// [model.Coverage.SkippedListenersUnknown]: no warning counts its entries.
+// A dynamic_listeners or static_listeners of that section that is present but
+// not a list sets [model.Coverage.SkippedListenersUnknown]: no warning counts
+// its entries, so the total is unknown. Omitted, null and empty lists don't.
 // [Options.ListenersOnly] reads listeners and filter chains only.
 //
 // # Occurrence IDs

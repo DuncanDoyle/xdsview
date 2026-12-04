@@ -12,30 +12,35 @@ import (
 
 // TestSkippedListenersUnknown: the flag is set when a listener list of the used
 // section can't be read, and only then. Single skipped entries are counted by
-// their warnings, so they leave it false.
+// their warnings, so they leave it false. Warnings are unchanged.
 func TestSkippedListenersUnknown(t *testing.T) {
 	badStatic := `{"last_updated": "t0", "listener": "oops"}`
+	sec, skip := model.WarnSectionSkipped, model.WarnListenerSkipped
 	cases := []struct {
 		name      string
 		dump      string
 		want      bool
 		listeners []string
-		skipped   int // listener-skipped warnings
+		codes     []string // every warning code, in order
 	}{
 		{"dynamic list not an array",
-			dumpOf(listenerSection(`42`, `[`+staticListener("s")+`]`)), true, []string{"L0 s"}, 0},
+			dumpOf(listenerSection(`42`, `[`+staticListener("s")+`]`)), true, []string{"L0 s"}, []string{sec}},
 		{"static list not an array",
-			dumpOf(listenerSection(`[`+dynListener("a")+`]`, `"x"`)), true, []string{"L0 a"}, 0},
+			dumpOf(listenerSection(`[`+dynListener("a")+`]`, `"x"`)), true, []string{"L0 a"}, []string{sec}},
 		{"bad list and a skipped entry",
-			dumpOf(listenerSection(`42`, `[`+staticListener("s")+`, `+badStatic+`]`)), true, []string{"L0 s"}, 1},
+			dumpOf(listenerSection(`42`, `[`+staticListener("s")+`, `+badStatic+`]`)), true, []string{"L0 s"}, []string{sec, skip}},
+		{"list lost, no listener left",
+			dumpOf(listenerSection(`42`, `[]`)), true, nil, []string{sec}},
+		{"used last section loses a list, earlier section valid",
+			dumpOf(listenerSection(`[`+dynListener("old")+`]`, `[]`), listenerSection(`5`, `[`+staticListener("s")+`]`)), true, []string{"L0 s"}, []string{sec}},
 		{"skipped and null entries",
-			dumpOf(listenerSection(`[`+dynListener("a")+`, {"name": "b", "active_state": "oops"}, null]`, `[]`)), false, []string{"L0 a"}, 2},
-		{"lists omitted", dumpOf(`{"@type": "` + listenersType + `"}`), false, nil, 0},
-		{"lists null", dumpOf(listenerSection(`null`, `null`)), false, nil, 0},
-		{"lists empty", dumpOf(listenerSection(`[]`, `[]`)), false, nil, 0},
+			dumpOf(listenerSection(`[`+dynListener("a")+`, {"name": "b", "active_state": "oops"}, null]`, `[]`)), false, []string{"L0 a"}, []string{skip, skip}},
+		{"lists omitted", dumpOf(`{"@type": "` + listenersType + `"}`), false, nil, nil},
+		{"lists null", dumpOf(listenerSection(`null`, `null`)), false, nil, nil},
+		{"lists empty", dumpOf(listenerSection(`[]`, `[]`)), false, nil, nil},
 		{"earlier listener section ignored",
-			dumpOf(listenerSection(`42`, `[]`), listenerSection(`[`+dynListener("a")+`]`, `[]`)), false, []string{"L0 a"}, 0},
-		{"unreadable @type, no listener section", dumpOf(`{"@type": 7}`), false, nil, 0},
+			dumpOf(listenerSection(`42`, `[]`), listenerSection(`[`+dynListener("a")+`]`, `[]`)), false, []string{"L0 a"}, nil},
+		{"unreadable @type, no listener section", dumpOf(`{"@type": 7}`), false, nil, []string{sec}},
 	}
 	for _, c := range cases {
 		for _, m := range modes {
@@ -47,8 +52,16 @@ func TestSkippedListenersUnknown(t *testing.T) {
 				if got := listenerIDs(snap); !reflect.DeepEqual(got, c.listeners) {
 					t.Errorf("listeners %v, want %v", got, c.listeners)
 				}
-				if got := len(warningsOf(snap, model.WarnListenerSkipped)); got != c.skipped {
-					t.Errorf("%d listener-skipped warnings, want %d", got, c.skipped)
+				var codes []string
+				for _, w := range snap.Warnings {
+					codes = append(codes, w.Code)
+					// kgwctl matches this prefix until it reads the flag.
+					if c.want && w.Code == sec && !strings.HasPrefix(w.Message, "skipped ListenersConfigDump") {
+						t.Errorf("section-skipped message %q lost its prefix", w.Message)
+					}
+				}
+				if !reflect.DeepEqual(codes, c.codes) {
+					t.Errorf("warning codes %v, want %v", codes, c.codes)
 				}
 			})
 		}
