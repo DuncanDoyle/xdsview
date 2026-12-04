@@ -12,12 +12,12 @@ Kgateway translates Kubernetes [Gateway API](https://gateway-api.sigs.k8s.io/) r
 
 ## Features
 
-- Parse a live or file-based Envoy config dump: listeners, filter chains, the HTTP filter pipeline, virtual hosts, routes and the backend cluster names each route sends to
-- Each route's effective HTTP filter chain, in request order (response order through the Go API)
+- Parse a live or file-based Envoy config dump: listeners, filter chains, the HTTP filter pipeline, virtual hosts, routes and the backend clusters they name
+- Each route's HTTP filter chain as Envoy runs it, in request order (a baseline when weighted backends override filters; response order through the Go API)
 - Label routes, filters and policies with the Gateway API objects that produced them, where the kgateway module can tell, and say how each label was derived
 - Show only the routes of one HTTPRoute (`--route` with `--route-ns`), or one rule of it (`--rule`)
-- Port-forward to the Envoy proxy pod of a Gateway (`--gateway`) or a Deployment (`--deployment`)
-- Versioned JSON output (`-o json`), and an interactive view (`-i`) that expands the config of each route's HTTP filters
+- Port-forward to a Gateway's proxy pod (`--gateway`), or to the first ready pod of a Deployment (`--deployment`)
+- Versioned JSON output (`-o json`), and an interactive view (`-i`) that expands the config of the HTTP connection manager filters on each route
 - Listener state and Envoy's listener update errors; what the parser skipped (warnings) and read, per section (JSON)
 
 ---
