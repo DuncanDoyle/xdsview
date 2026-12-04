@@ -24,7 +24,7 @@ Rules:
 3. **Docs.** README JSON table; `parser` package doc next to `Coverage.Listeners`; D-027 in `decisions.md`.
 4. **Codex phase review**, triage, fix rounds.
 5. **Close.** `phase-13-complete.md`, roadmap, phase status.
-6. **Program.** The E16 contract line in `program.md` (through the program session) names `Coverage.SkippedListenersUnknown`, before the tag is proposed.
+6. **Program.** Through the program session, before the tag is proposed: the E16 edge status and the xdsview row of the contract table name `Coverage.SkippedListenersUnknown` and the coming `v0.10.0`.
 7. **Release.** `v0.10.0` through the release gate (owner approves). After the tag and its checks, a `cross-repo` notice to kgwctl naming E16.
 
 ## Files
