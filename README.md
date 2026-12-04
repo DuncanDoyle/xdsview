@@ -6,25 +6,25 @@ The repo also ships `krp` (Kgateway Route Printer), a CLI built on the library. 
 
 Kgateway translates Kubernetes [Gateway API](https://gateway-api.sigs.k8s.io/) resources (Gateway, HTTPRoute, TrafficPolicy, etc.) into Envoy configuration. Understanding the exact filter chain that processes your traffic — including filter ordering, applied policies, and backend routing — is difficult without digging through raw JSON config dumps. `krp` makes this visible.
 
-> **Status:** Active development, with tagged releases (pre-1.0, so a minor version can break the Go API; `docs/decisions.md` says when). See [docs/roadmap.md](docs/roadmap.md) for the phases.
+> **Status:** Active development, with tagged releases. Pre-1.0: a minor version can break the Go API. See [docs/roadmap.md](docs/roadmap.md) for the phases.
 
 ---
 
 ## Features
 
-- Parse a live or file-based Envoy config dump: listeners, filter chains, the HTTP filter pipeline, virtual hosts, routes and backend clusters
-- Each route's effective HTTP filter chain, in request and response order
-- Label routes, filters and policies with the Gateway API objects that produced them, each with how it was derived (`exact`, `inferred`, `ambiguous`)
-- Show only the routes of one HTTPRoute (`--route`, `--route-ns`), or one rule (`--rule`)
-- Port-forward to the proxy pod of a Gateway (`--gateway`) or Deployment (`--deployment`)
-- Versioned JSON output (`-o json`) and an interactive view (`-i`) that expands each filter's config
-- Listener state and Envoy's errors; what the parser skipped or ignored, per section
+- Parse a live or file-based Envoy config dump: listeners, filter chains, the HTTP filter pipeline, virtual hosts, routes and the backend cluster names each route sends to
+- Each route's effective HTTP filter chain, in request order (response order through the Go API)
+- Label routes, filters and policies with the Gateway API objects that produced them, where the kgateway module can tell, and say how each label was derived
+- Show only the routes of one HTTPRoute (`--route` with `--route-ns`), or one rule of it (`--rule`)
+- Port-forward to the Envoy proxy pod of a Gateway (`--gateway`) or a Deployment (`--deployment`)
+- Versioned JSON output (`-o json`), and an interactive view (`-i`) that expands the config of each route's HTTP filters
+- Listener state and Envoy's listener update errors; what the parser skipped (warnings) and read, per section (JSON)
 
 ---
 
 ## Installation
 
-The library:
+Needs Go 1.26 or later. The library:
 
 ```bash
 go get github.com/DuncanDoyle/xdsview@latest
@@ -277,7 +277,7 @@ Each chain entry carries its slot ID; `Runs`, `Request` and `Response` are `yes`
 
 ## Testdata Scenarios
 
-`testdata/scenarios/` holds Kubernetes manifests and Envoy config dumps recorded on OSS kgateway v2.4.7 to v2.5.2 (`envoy/kgateway-<version>/`; most scenarios on v2.4.7 and v2.5.0). `testdata/standalone/` holds dumps recorded from a stock Envoy with no control plane (`hack/record-envoy.sh`), for config no kgateway recording has, such as router upstream filters and ECDS. `testdata/fixtures/` holds hand-built dumps. `testdata/golden/` holds the expected CLI output for all of them. See the Test Scenarios table in [docs/roadmap.md](docs/roadmap.md).
+`testdata/scenarios/` holds Kubernetes manifests and Envoy config dumps recorded on OSS kgateway v2.4.7 to v2.5.2 (`envoy/kgateway-<version>/`, with a `-route-source` suffix when route-source metadata is on; most scenarios on v2.4.7 and v2.5.0). `testdata/standalone/` holds dumps recorded from a stock Envoy with no control plane (`hack/record-envoy.sh`), for config no kgateway recording has, such as router upstream filters and ECDS. `testdata/fixtures/` holds hand-built dumps. `testdata/golden/` holds the expected CLI output for all of them. See the Test Scenarios table in [docs/roadmap.md](docs/roadmap.md).
 
 Re-record the OSS corpus on a throwaway kind cluster (needs Docker, kind, Helm, kubectl, jq):
 
