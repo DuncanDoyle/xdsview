@@ -10,9 +10,9 @@ Status: design r2 awaiting owner approval; branch `duncandoyle/listenersUncounte
 
 ### Queue
 - [x] Q1 Design + plan Codex review, triage — reviews/design-codex.md: 3 P2, 1 P3, all accepted; design r2 (R4 scoped to the used section, renamed `SkippedListenersUnknown`)
-- [ ] Q2 Owner approves design r2 ← CURRENT (owner away: implementing on the local branch meanwhile)
-- [ ] Q3 Plan steps 1–3: tests, field, docs
-- [ ] Q4 Codex phase review, triage
+- [ ] Q2 Owner approves design r2 (owner away: implemented on the local branch meanwhile)
+- [x] Q3 Plan steps 1–3: tests (fail before the change, pass after), `Coverage.SkippedListenersUnknown`, fixture `listener-list-unreadable`, README, D-027; no existing golden changes
+- [ ] Q4 Codex phase review, triage ← CURRENT
 - [ ] Q5 Close; release `v0.10.0` through the release gate
 
 ### Exit gates
