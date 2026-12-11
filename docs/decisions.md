@@ -252,3 +252,19 @@ Append-only. Newest at the bottom. Supersede, don't edit.
 - More `FilterLink` claims; no API or contract change. Outside scenario 11, JSON goldens with links change only in the table version string; scenario 11's goldens gain the new links and the oauth2 extension claim.
 - #30 stays open for the unrecorded cases (owner, 2026-12-01).
 - Not recorded, so not mapped: oauth2's JWT slot, the `*_enabled` auth-metadata helpers, `basicAuth`/`apiKeyAuth` disable entries.
+
+## D-027 — Skipped listeners unknown (2026-12-04, phase 13)
+**Context:** #35 (kgwctl, E16). kgwctl `bundle analyze` counts `listener-skipped` warnings as the number of skipped listeners. When a whole listener list can't be read, no warning counts its entries, and kgwctl could tell only by matching the `skipped ListenersConfigDump` warning text.
+**Decision:** (design r2; owner approval pending)
+1. `Coverage.SkippedListenersUnknown` is true when `dynamic_listeners` or `static_listeners` of the section at `Coverage.Listeners` is present but not a list. Omitted, `null` and empty lists stay empty and never set it.
+2. Single skipped entries, `null` entries included, leave it false: each has its own warning.
+3. It covers only the section the parser used (D-024). Whether that section is the right evidence (a later section with an unreadable `@type` may have been a newer one) stays the consumer's call from `Coverage.Sections`.
+
+**Alternatives:**
+- Set it also when no listener section was found and a section's `@type` is unreadable: rejected in the design review. It mixes skip counting with section choice, which kgwctl already handles.
+- Expose the internal `listenersLost`: rejected, it is also true for single skipped entries, which the warnings count exactly.
+
+**Consequences:**
+- Additive in JSON (`omitempty`); `schemaVersion` stays `v1alpha2`; no existing golden changes. Source-compatible in Go for keyed struct literals only: an unkeyed `model.Coverage` literal no longer compiles.
+- With the flag set, `listener-skipped` warnings are a lower bound, not the total.
+- kgwctl can drop its warning-text match.

@@ -153,6 +153,13 @@ One contract break, then core correctness (D-020).
 - The kgateway module links `compression`, `decompression`, `oidc`, `csrf`, `buffer`, `rbac`, `apiKeyAuth`, `basicAuth`, `faultInjection`, `jwt` and `httpACL` to their filters; the oauth2 slot names its GatewayExtension.
 - A record that matches several filters on one route (two-codec compression) stays unplaced; #34 tracks linking it.
 
+### Phase 13 — Skipped Listeners Unknown (#35, E16)
+**Status:** In progress (2026-12-04), design r2.
+**Docs:** `docs/phases/phase-13/`
+**Issue:** #35
+
+- `Coverage.SkippedListenersUnknown` says a listener list could not be read, so the number of skipped listeners is unknown. kgwctl `bundle analyze` then reports its skipped count as unknown without reading warning text.
+
 ### Standing — Support a new kgateway minor or Envoy release
 **Starts:** when the program or a consumer moves to a new kgateway minor or Envoy release (program P-012).
 

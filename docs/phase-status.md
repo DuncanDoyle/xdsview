@@ -1,36 +1,35 @@
 # Phase status
 
 ## Phase
-Phase: 12 — Remaining kgateway policy fields (#30)
-Base: ceaba59981acd6a56db6a161e2b4695cbb0f1dd8 (rebased onto `066266e`, `v0.8.1`)
+Phase: 13 — Skipped listeners unknown (#35, E16)
+Base: bcb32b75d981eae6a580cf6d5c758c67d895715c
 Author: anthropic (claude-opus-5-5)
 Advisory: none
-Docs: docs/phases/phase-12/
-Status: complete (2026-12-01). Release: owner said go; the coordinating session merges to `main` and tags `v0.9.0`.
+Docs: docs/phases/phase-13/
+Status: design r2 awaiting owner approval; branch `duncandoyle/listenersUncounted` (local)
 
 ### Queue
-- [x] Q0 Scenario 11: each unmapped TrafficPolicy field recorded on kgateway v2.5.2 in kind; decompressor added to the sides table
-- [x] Q1 Design + plan Codex review, triage — reviews/design-codex.md: 2 P1, 3 P2, 2 P3, all accepted; design r2 (multi-slot links deferred to #34)
-- [x] Q2 Owner approves design r2 (2026-12-01)
-- [x] Q3 Plan steps 1–5: nine fields by kind; `jwt` and `httpACL` name checks; oauth2 GatewayExtension; exclusion list removed; `PolicyTableVersion` v2.5.2; 17 goldens outside scenario 11 change in the version string only
-- [x] Q4 Codex phase review, triage — r1 `reviews/phase-codex.md`: 2 P1, 3 P2, 2 P3; r2 `reviews/phase-r2-codex.md`: 1 P1, 1 P2, 2 P3; r3 `reviews/phase-r3-codex.md`: 1 P1, 1 P2; all accepted and fixed. Rounds 2–3 drifted to helper shapes kgateway doesn't emit
-- [x] Q5 Codex round 4 on the r3 fix and the rebase — `reviews/phase-r4-codex.md`: 2 P2 (record consistency), both fixed; no code regression; round 5 `reviews/phase-r5-codex.md` on those doc fixes
+- [x] Q1 Design + plan Codex review, triage — reviews/design-codex.md: 3 P2, 1 P3, all accepted; design r2 (R4 scoped to the used section, renamed `SkippedListenersUnknown`)
+- [ ] Q2 Owner approves design r2 (owner away: implemented on the local branch meanwhile)
+- [x] Q3 Plan steps 1–3: tests (fail before the change, pass after), `Coverage.SkippedListenersUnknown`, fixture `listener-list-unreadable`, README, D-027; no existing golden changes
+- [x] Q4 Codex phase review, triage — reviews/phase-codex.md: 3 P2, 2 P3; r2 `reviews/phase-r2-codex.md`: 2 P2 (docs); all accepted and fixed
+- [ ] Q5 Close (after owner approves design r2); program: E16 edge status and the xdsview contract row, before the tag proposal; release `v0.10.0` through the release gate ← CURRENT
 
 ### Exit gates
-- [x] tests/vet pass (observed, 2026-12-01, after the rebase)
-- [x] all queue items done or deferred
+- [ ] tests/vet pass
+- [ ] all queue items done or deferred
 - [x] design+plan cross-model review + triage: reviews/design-codex.md
-- [x] phase cross-model review + triage: reviews/phase-codex.md, phase-r2 … phase-r5-codex.md
-- [x] decisions.md / design / plan in sync with code (D-026; design R2/R3 amended in the fix rounds)
-- [x] phase-12-complete.md written, roadmap updated, queue closed
+- [ ] phase cross-model review + triage
+- [ ] decisions.md / design / plan in sync with code
+- [ ] phase-13-complete.md written, roadmap updated, queue closed
 
 ## Sub-phase
 none
 
 ## Program
 Program file: https://github.com/DuncanDoyle/kgateway-tooling/blob/main/program.md
-Waiting on: nothing.
-Consumers: no edge changes; `v0.9.0` adds kgateway filter links (more `FilterLink` claims, link evidence names v2.5.2) for E15 consumers; `v0.8.1` is a parser and render bug fix (F1, F2) for every consumer. E16 (`v0.8.0`): kgwctl Phase 4c.3. E15 (`v0.7.3`): kgwctl `proxy routes`, kgwctl Phase 6 via E7, Snellius Phase 12. E6, E11, E13 available.
+Waiting on: nothing. Open `cross-repo` here: #35 (this phase), #34.
+Consumers: Phase 13 answers kgwctl's #35 (E16, additive); earlier: `v0.9.0` adds kgateway filter links (more `FilterLink` claims, link evidence names v2.5.2) for E15 consumers; `v0.8.1` is a parser and render bug fix (F1, F2) for every consumer. E16 (`v0.8.0`): kgwctl Phase 4c.3. E15 (`v0.7.3`): kgwctl `proxy routes`, kgwctl Phase 6 via E7, Snellius Phase 12. E6, E11, E13 available.
 
 ## Carry-over (for later phases)
 - A4 (cross-module filter links) and E4 (sealed assertion kinds): owner decides, tracked in the program.
@@ -40,6 +39,7 @@ Consumers: no edge changes; `v0.9.0` adds kgateway filter links (more `FilterLin
 - Phase 7 deferred (D-011): resumes only on a named convergence question from the program.
 
 ## Notes
+- 2026-12-04: Phase 13 implemented on `duncandoyle/listenersUncounted` (local) while the owner was away, before design approval. Codex: design review (3 P2, 1 P3) and three phase rounds (3 P2 + 2 P3, then 2 P2 and 2 P2 on doc wording), all accepted and fixed; the last two one-phrase fixes not reviewed again. Waiting on the owner: approve design r2; then close, the program E16 update, and `v0.10.0` through the release gate. README refresh on its own local branch `duncandoyle/readme` (Codex two rounds); older README text at the JSON table (`ambiguous` as a claim certainty) and the TUI section is left for a follow-up.
 - 2026-12-02: every tag now goes through the skill's release gate (AGENTS.md §23). `v0.8.1` and `v0.9.0` predate it and were tagged without CI or a pre-release check. Retroactive check on `v0.9.0`: `go get …@v0.9.0` and `go install …/cmd/krp@v0.9.0` from the module proxy build, and the README library example runs on scenario 11. It found the README stale (status line, "Planned" list, "not yet published"). `.github/workflows/ci.yml` adds gofmt, vet, tests and a hygiene check on pull requests, `main` and `v*` tags.
 - 2026-12-01: Phase 12 closed on `duncandoyle/policyFields`, local only. Codex round 4 confirmed the round 3 fix and the rebase, and found two record-consistency P2s, fixed; round 5 checked those fixes. Release step: owner said go; the coordinating session merges and tags `v0.9.0`, then the program file and notices to kgwctl and Snellius.
 - 2026-12-01: owner accepted the ECDS filter-chain drain gap (11.1 review #2b) as a documented limit: a chain draining after an in-place update isn't in the dump, so for one drain window its ECDS subscription can own the entry the section map attaches. Removed from the carry-over; D-025 says so.
