@@ -13,12 +13,12 @@ Kgateway translates Kubernetes [Gateway API](https://gateway-api.sigs.k8s.io/) r
 ## Features
 
 - Parse a live or file-based Envoy config dump: listeners, filter chains, the HTTP filter pipeline, virtual hosts, routes and the backend clusters they name
-- Each route's HTTP filter chain as Envoy runs it, in request order (a baseline when weighted backends override filters; response order through the Go API)
+- Each route's HTTP filter chain in request order, with whether each filter runs: yes, no, or unknown when the dump can't tell (ECDS without config, a per-route `FilterConfig` Envoy would reject). A filter in a matcher wrapper is marked conditional, and a chain whose weighted backends override filters is a baseline. Response order through the Go API
 - Label routes, filters and policies with the Gateway API objects that produced them, where the kgateway module can tell, and say how each label was derived
 - Show only the routes of one HTTPRoute (`--route` with `--route-ns`), or one rule of it (`--rule`)
-- Port-forward to a Gateway's proxy pod (`--gateway`), or to the first ready pod of a Deployment (`--deployment`)
-- Versioned JSON output (`-o json`), and an interactive view (`-i`) that expands the config of the HTTP connection manager filters on each route
-- Listener state and Envoy's listener update errors; what the parser skipped (warnings) and read, per section (JSON)
+- Port-forward to a Gateway's proxy pod (`--gateway`), or to the first ready pod matching a Deployment's selector (`--deployment`, which doesn't check that the pod belongs to the Deployment or serves the Envoy admin endpoint)
+- Versioned JSON output (`-o json`), and an interactive view (`-i`) that expands the config of the HTTP connection manager filters on each route, when the HCM's route config was found in the dump
+- Listener state and Envoy's listener update errors; per config dump section, whether the parser read it (`parsed`), skipped some entries (`partial`, with a warning per skip) or did not read it (`ignored`, no warning) (JSON `coverage`)
 
 ---
 
@@ -122,7 +122,7 @@ Each route lists the HCM filters that run for it, in request order, and one `not
 | true | `FilterConfig{config: …}` or a filter-specific config | yes | `enabled` |
 | any | `FilterConfig` with neither field (Envoy rejects it) | no | `unknown` |
 
-A weighted-cluster backend can override the route's entry when Envoy picks it. krp then prints the chain as the "baseline before backend selection" and names the backends that override. Response order is the reverse of the filters with a response side. Which filters have one comes from a table cited from the Envoy source (`pkg/envoy/chain/sides.go`). A filter type that isn't in the table is marked `?`. The TUI (`-i`) lists every HCM filter inline for each route whose route config is in the dump. Each of those filters can be selected and expanded to its deciding config, or `(no typed config)` when it has none. Router upstream filters stay one summary line that can't be selected.
+A weighted-cluster backend can override the route's entry when Envoy picks it. krp then prints the chain as the "baseline before backend selection" and names the backends that override. Response order is the reverse of the filters with a response side. Which filters have one comes from a table cited from the Envoy source (`pkg/envoy/chain/sides.go`). A filter type that isn't in the table is marked `?`. The TUI (`-i`) lists every HCM filter inline for each route whose route config joined its HCM (a route config that is missing, or whose name appears twice, joins none). Each of those filters can be selected and expanded to its deciding config, or `(no typed config)` when it has none. Router upstream filters stay one summary line that can't be selected.
 
 ### JSON output
 
