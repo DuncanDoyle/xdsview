@@ -102,7 +102,7 @@ A route name can be read several ways, because HTTPRoute names and namespaces ma
 
 A route settled by 1 or 2 is marked "(chosen from known HTTPRoutes)": a route Envoy still serves for a deleted HTTPRoute can resolve to a live one. With `--route`, krp shows such a route when the one reading left is the named HTTPRoute and rule; `-o json` marks it `"selected": true` under `selection.narrowed`.
 
-With `--file` and none of these, a route prints `ambiguous:` and its readings. `-o json` lists every reading as a `routeSource` claim, with a `certainty` of `exact`, `inferred` or `ambiguous`.
+With `--file` and none of these, a route prints `ambiguous:` and its readings. `-o json` lists every reading as a `routeSource` claim, with a `certainty` of `exact` or `inferred`. Ambiguous describes the route, not a claim: its readings tie at the highest certainty.
 
 Every label states how it was derived. `(inferred)` marks one read from a naming convention or the kgateway module's field-to-filter table; `exact` ones, read from metadata, print bare. `(partly from name)` marks a route whose identity came from metadata while at least one of its rule index, rule name or match index came from the Envoy route name. A policy is linked to a filter only when exactly one filter configured for the route matches its field; otherwise it shows under `policies:` only. Policies recorded at the virtual host, route config or listener show under `policies recorded above the route:`. These lines show where kgateway recorded a policy, not whether it applies to the route.
 
@@ -122,7 +122,7 @@ Each route lists the HCM filters that run for it, in request order, and one `not
 | true | `FilterConfig{config: …}` or a filter-specific config | yes | `enabled` |
 | any | `FilterConfig` with neither field (Envoy rejects it) | no | `unknown` |
 
-A weighted-cluster backend can override the route's entry when Envoy picks it. krp then prints the chain as the "baseline before backend selection" and names the backends that override. Response order is the reverse of the filters with a response side. Which filters have one comes from a table cited from the Envoy source (`pkg/envoy/chain/sides.go`). A filter type that isn't in the table is marked `?`. The TUI (`-i`) lists every filter inline, so each one can be selected and expanded.
+A weighted-cluster backend can override the route's entry when Envoy picks it. krp then prints the chain as the "baseline before backend selection" and names the backends that override. Response order is the reverse of the filters with a response side. Which filters have one comes from a table cited from the Envoy source (`pkg/envoy/chain/sides.go`). A filter type that isn't in the table is marked `?`. The TUI (`-i`) lists every HCM filter inline for each route whose route config is in the dump. Each of those filters can be selected and expanded to its deciding config, or `(no typed config)` when it has none. Router upstream filters stay one summary line that can't be selected.
 
 ### JSON output
 
