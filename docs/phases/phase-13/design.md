@@ -2,7 +2,7 @@
 
 Issue: [#35](https://github.com/DuncanDoyle/xdsview/issues/35) (from kgwctl, program edge E16). Base: `bcb32b7`.
 
-Status: r2, after the Codex design review (`reviews/design-codex.md`).
+Status: r2, after the Codex design review (`reviews/design-codex.md`). Owner approved 2026-12-20.
 
 ## 1. Goal
 

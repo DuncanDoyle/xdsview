@@ -6,22 +6,24 @@ Base: bcb32b75d981eae6a580cf6d5c758c67d895715c
 Author: anthropic (claude-opus-5-5)
 Advisory: none
 Docs: docs/phases/phase-13/
-Status: design r2 awaiting owner approval; branch `duncandoyle/listenersUncounted` (local)
+Status: complete (2026-12-20); branch `duncandoyle/listenersUncounted`, draft PR #38. Next: `v0.10.0` through the release gate
 
 ### Queue
 - [x] Q1 Design + plan Codex review, triage — reviews/design-codex.md: 3 P2, 1 P3, all accepted; design r2 (R4 scoped to the used section, renamed `SkippedListenersUnknown`)
-- [ ] Q2 Owner approves design r2 (owner away: implemented on the local branch meanwhile)
+- [x] Q2 Owner approved design r2 (2026-12-20)
 - [x] Q3 Plan steps 1–3: tests (fail before the change, pass after), `Coverage.SkippedListenersUnknown`, fixture `listener-list-unreadable`, README, D-027; no existing golden changes
-- [x] Q4 Codex phase review, triage — reviews/phase-codex.md: 3 P2, 2 P3; r2 `reviews/phase-r2-codex.md`: 2 P2 (docs); all accepted and fixed
-- [ ] Q5 Close (after owner approves design r2); program: E16 edge status and the xdsview contract row, before the tag proposal; release `v0.10.0` through the release gate ← CURRENT
+- [x] Q4 Codex phase review, triage — reviews/phase-codex.md: 3 P2, 2 P3; r2 `reviews/phase-r2-codex.md`: 2 P2 (docs); r3 `reviews/phase-r3-codex.md`: 2 P2 (docs wording); all accepted and fixed
+- [x] Q5 Close: `phase-13-complete.md`, roadmap
+- [ ] Q6 Program: E16 edge status and the xdsview contract row, before the tag proposal (program session)
+- [ ] Q7 Release `v0.10.0` through the release gate ← CURRENT
 
 ### Exit gates
-- [ ] tests/vet pass
-- [ ] all queue items done or deferred
+- [x] tests/vet pass (2026-12-20: gofmt, vet, go test, hygiene test)
+- [x] all queue items done or deferred (Q6, Q7 are release steps)
 - [x] design+plan cross-model review + triage: reviews/design-codex.md
-- [ ] phase cross-model review + triage
-- [ ] decisions.md / design / plan in sync with code
-- [ ] phase-13-complete.md written, roadmap updated, queue closed
+- [x] phase cross-model review + triage: reviews/phase-codex.md, phase-r2, phase-r3
+- [x] decisions.md / design / plan in sync with code
+- [x] phase-13-complete.md written, roadmap updated, queue closed
 
 ## Sub-phase
 none
@@ -39,6 +41,7 @@ Consumers: Phase 13 answers kgwctl's #35 (E16, additive); earlier: `v0.9.0` adds
 - Phase 7 deferred (D-011): resumes only on a named convergence question from the program.
 
 ## Notes
+- 2026-12-20: owner approved Phase 13 design r2 (D-027). Phase 13 closed: `phase-13-complete.md`. Draft PR #38 carries it; CI passed on `00cc212`. README fix on `duncandoyle/readme` reviewed by Codex rounds 3–7 (round 7: no P1 or P2), local. Release pack drafts in the session scratch folder.
 - 2026-12-04: Phase 13 implemented on `duncandoyle/listenersUncounted` (local) while the owner was away, before design approval. Codex: design review (3 P2, 1 P3) and three phase rounds (3 P2 + 2 P3, then 2 P2 and 2 P2 on doc wording), all accepted and fixed; the last two one-phrase fixes not reviewed again. Waiting on the owner: approve design r2; then close, the program E16 update, and `v0.10.0` through the release gate. README refresh on its own local branch `duncandoyle/readme` (Codex two rounds); older README text at the JSON table (`ambiguous` as a claim certainty) and the TUI section is left for a follow-up.
 - 2026-12-02: every tag now goes through the skill's release gate (AGENTS.md §23). `v0.8.1` and `v0.9.0` predate it and were tagged without CI or a pre-release check. Retroactive check on `v0.9.0`: `go get …@v0.9.0` and `go install …/cmd/krp@v0.9.0` from the module proxy build, and the README library example runs on scenario 11. It found the README stale (status line, "Planned" list, "not yet published"). `.github/workflows/ci.yml` adds gofmt, vet, tests and a hygiene check on pull requests, `main` and `v*` tags.
 - 2026-12-01: Phase 12 closed on `duncandoyle/policyFields`, local only. Codex round 4 confirmed the round 3 fix and the rebase, and found two record-consistency P2s, fixed; round 5 checked those fixes. Release step: owner said go; the coordinating session merges and tags `v0.9.0`, then the program file and notices to kgwctl and Snellius.

@@ -154,7 +154,7 @@ One contract break, then core correctness (D-020).
 - A record that matches several filters on one route (two-codec compression) stays unplaced; #34 tracks linking it.
 
 ### Phase 13 — Skipped Listeners Unknown (#35, E16)
-**Status:** In progress (2026-12-04), design r2.
+**Status:** Complete (2026-12-20); release `v0.10.0` through the release gate. Record: `docs/phases/phase-13/phase-13-complete.md`.
 **Docs:** `docs/phases/phase-13/`
 **Issue:** #35
 
