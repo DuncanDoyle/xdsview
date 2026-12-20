@@ -122,7 +122,7 @@ Each route lists the HCM filters that may run for it, in request order, and one 
 | true | `FilterConfig{config: …}` or a filter-specific config | yes | `enabled` |
 | any | `FilterConfig` with neither field (Envoy rejects it) | unknown | `unknown` |
 
-One exception overrides the table: an ECDS filter whose config isn't in the dump gets Runs unknown and state `unresolved` whenever the table would say yes.
+One exception overrides the table: an ECDS filter whose config isn't in the dump gets Runs unknown and state `unresolved` whenever the table would say yes or unknown.
 
 A weighted-cluster backend can override the route's entry when Envoy picks it. krp then prints the chain as the "baseline before backend selection" and names the backends that override. Response order is the reverse of the filters with a response side. Which filters have one comes from a table cited from the Envoy source (`pkg/envoy/chain/sides.go`). A filter type that isn't in the table is marked `?`. The TUI (`-i`) lists every HCM filter inline for each route whose route config joined its HCM. An inline route config joins when it can be read. An RDS name joins when exactly one readable dynamic route config in the dump has that name; unreadable ones are skipped with a warning. Each of those filters can be selected and expanded. Expanding shows the most specific non-null `typed_per_filter_config` entry (route, virtual host, route config), else the HCM filter's own config, else `(no typed config)`. It doesn't show weighted-backend overrides. Router upstream filters stay one summary line that can't be selected.
 
