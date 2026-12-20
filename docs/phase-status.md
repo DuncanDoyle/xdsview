@@ -14,7 +14,7 @@ Status: complete (2026-12-20); branch `duncandoyle/listenersUncounted`, draft PR
 - [x] Q3 Plan steps 1–3: tests (fail before the change, pass after), `Coverage.SkippedListenersUnknown`, fixture `listener-list-unreadable`, README, D-027; no existing golden changes
 - [x] Q4 Codex phase review, triage — reviews/phase-codex.md: 3 P2, 2 P3; r2 `reviews/phase-r2-codex.md`: 2 P2 (docs); r3 `reviews/phase-r3-codex.md`: 2 P2 (docs wording); all accepted and fixed
 - [x] Q5 Close: `phase-13-complete.md`, roadmap
-- [ ] Q6 Program: E16 edge status and the xdsview contract row, before the tag proposal (program session)
+- [x] Q6 Program: E16 edge status and the xdsview contract row record Phase 13 in the `v0.10.0` candidate (program session, 2026-12-20; after the tag, the session moves `v0.10.0` into the version list)
 - [ ] Q7 Release `v0.10.0` through the release gate ← CURRENT
 
 ### Exit gates
