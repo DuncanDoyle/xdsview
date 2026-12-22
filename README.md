@@ -6,35 +6,37 @@ The repo also ships `krp` (Kgateway Route Printer), a CLI built on the library. 
 
 Kgateway translates Kubernetes [Gateway API](https://gateway-api.sigs.k8s.io/) resources (Gateway, HTTPRoute, TrafficPolicy, etc.) into Envoy configuration. Understanding the exact filter chain that processes your traffic — including filter ordering, applied policies, and backend routing — is difficult without digging through raw JSON config dumps. `krp` makes this visible.
 
-> **Status:** Active development — Phases 1–6 complete. See [docs/roadmap.md](docs/roadmap.md).
+> **Status:** Active development, with tagged releases. Pre-1.0: a minor version can break the Go API. See [docs/roadmap.md](docs/roadmap.md) for the phases.
 
 ---
 
 ## Features
 
-**Phase 1 (complete) — Envoy Config Viewer**
-- Parse a live or file-based Envoy config dump
-- Visualize the complete configuration: listeners, filter chains, HTTP filter pipeline, virtual hosts, routes, and backend clusters
-- Auto port-forward to the gateway-proxy pod (no manual setup needed)
-
-**Phase 2 (complete) — HTTPRoute Selector**
-- Filter the rendered output to routes belonging to a specific HTTPRoute (`--route`, `--route-ns`)
-- Optionally narrow to a single rule within the HTTPRoute (`--rule`, by index or name)
-- Label routes, filters and policies with the Gateway API objects that produced them
-- Port-forward to any Deployment pod via `--deployment` (alternative to `--gateway`)
-
-**Planned**
-- Phase 3: Expand individual filters to see their typed configuration
-- Phase 4: Correlate Envoy filters back to the originating K8S Gateway API resources (Gateway, HTTPRoute, TrafficPolicy, EKTP)
-- Phase 5: Interactive detail view with side-by-side Envoy config + K8S manifest
+- Parse a live or file-based Envoy config dump: listeners, filter chains, the HTTP filter pipeline, virtual hosts, routes and the backend clusters they name
+- Each route's HTTP filter chain in request order, with whether each filter runs: yes, no, or unknown when the dump can't tell (ECDS without config, a per-route `FilterConfig` Envoy would reject). A filter in a matcher wrapper may be skipped at runtime; JSON marks it `conditional`, text output does not. And a chain whose weighted backends override filters is a baseline. Response order through the Go API
+- Label routes, filters and policies with the Gateway API objects that produced them, where the kgateway module can tell, and say how each label was derived
+- Show only the routes of one HTTPRoute (`--route` with `--route-ns`), or one rule of it (`--rule`)
+- Port-forward to the first ready pod with a Gateway's name label (`--gateway`) or matching a Deployment's selector (`--deployment`). Neither checks that the pod belongs to that object or serves the Envoy admin endpoint
+- Versioned JSON output (`-o json`), and an interactive view (`-i`) that expands the config of the HTTP connection manager filters on each route, when the HCM's route config joined (see [Effective filter chain](#effective-filter-chain))
+- Listener state and Envoy's listener update errors; per config dump section, whether the parser read it (`parsed`), skipped entries or a whole field (`partial`, with a warning per skip; with `--route`, JSON drops the warnings of pruned objects, and stderr still prints them) or did not read it (`ignored`; a warning only when the `@type` fails to decode) (JSON `coverage`)
 
 ---
 
 ## Installation
 
-> **Note:** The module is not yet published. Install by building from source.
+Needs Go 1.26 or later. The library:
 
-Build from source:
+```bash
+go get github.com/DuncanDoyle/xdsview@latest
+```
+
+The `krp` CLI:
+
+```bash
+go install github.com/DuncanDoyle/xdsview/cmd/krp@latest
+```
+
+Or build from source:
 
 ```bash
 git clone https://github.com/DuncanDoyle/xdsview.git
@@ -100,7 +102,7 @@ A route name can be read several ways, because HTTPRoute names and namespaces ma
 
 A route settled by 1 or 2 is marked "(chosen from known HTTPRoutes)": a route Envoy still serves for a deleted HTTPRoute can resolve to a live one. With `--route`, krp shows such a route when the one reading left is the named HTTPRoute and rule; `-o json` marks it `"selected": true` under `selection.narrowed`.
 
-With `--file` and none of these, a route prints `ambiguous:` and its readings. `-o json` lists every reading as a `routeSource` claim, with a `certainty` of `exact`, `inferred` or `ambiguous`.
+With `--file` and none of these, a route prints `ambiguous:` and its readings. `-o json` lists every reading as a `routeSource` claim, with a `certainty` of `exact` or `inferred`. Ambiguous describes the route, not a claim: its readings tie at the highest certainty.
 
 Every label states how it was derived. `(inferred)` marks one read from a naming convention or the kgateway module's field-to-filter table; `exact` ones, read from metadata, print bare. `(partly from name)` marks a route whose identity came from metadata while at least one of its rule index, rule name or match index came from the Envoy route name. A policy is linked to a filter only when exactly one filter configured for the route matches its field; otherwise it shows under `policies:` only. Policies recorded at the virtual host, route config or listener show under `policies recorded above the route:`. These lines show where kgateway recorded a policy, not whether it applies to the route.
 
@@ -108,7 +110,7 @@ With `--gateway`, listener lines end with `Gateway <ns>/<name> (from --gateway)`
 
 ### Effective filter chain
 
-Each route lists the HCM filters that run for it, in request order, and one `not run:` line for the rest. kgateway disables policy filters in the HCM and enables them per route, so the HCM list alone doesn't say what a route runs. For each filter, the most specific `typed_per_filter_config` entry decides: route, then virtual host, then route config.
+Each route lists the HCM filters that may run for it, in request order, and one `not run:` line for the rest. A filter whose run state is unknown stays in the list with a `?` on its number. kgateway disables policy filters in the HCM and enables them per route, so the HCM list alone doesn't say what a route runs. For each filter, the most specific `typed_per_filter_config` entry decides: route, then virtual host, then route config.
 
 | HCM `disabled` | Deciding entry | Runs | State |
 |---|---|---|---|
@@ -118,9 +120,11 @@ Each route lists the HCM filters that run for it, in request order, and one `not
 | true | none | no | `off` |
 | true | `FilterConfig{disabled: true}` | no | `off` |
 | true | `FilterConfig{config: …}` or a filter-specific config | yes | `enabled` |
-| any | `FilterConfig` with neither field (Envoy rejects it) | no | `unknown` |
+| any | `FilterConfig` with neither field (Envoy rejects it) | unknown | `unknown` |
 
-A weighted-cluster backend can override the route's entry when Envoy picks it. krp then prints the chain as the "baseline before backend selection" and names the backends that override. Response order is the reverse of the filters with a response side. Which filters have one comes from a table cited from the Envoy source (`pkg/envoy/chain/sides.go`). A filter type that isn't in the table is marked `?`. The TUI (`-i`) lists every filter inline, so each one can be selected and expanded.
+One exception overrides the table: an ECDS filter whose config isn't in the dump gets Runs unknown and state `unresolved` whenever the table would say yes or unknown.
+
+A weighted-cluster backend can override the route's entry when Envoy picks it. krp then prints the chain as the "baseline before backend selection" and names the backends that override. Response order is the reverse of the filters with a response side. Which filters have one comes from a table cited from the Envoy source (`pkg/envoy/chain/sides.go`). A filter type that isn't in the table is marked `?`. The TUI (`-i`) lists every HCM filter inline for each route whose route config joined its HCM. An inline route config joins when it can be read. An RDS name joins when exactly one readable dynamic route config in the dump has that name; unreadable ones are skipped with a warning. Each of those filters can be selected and expanded. Expanding shows the most specific non-null `typed_per_filter_config` entry (route, virtual host, route config), else the HCM filter's own config, else `(no typed config)`. It doesn't show weighted-backend overrides. Router upstream filters stay one summary line that can't be selected.
 
 ### JSON output
 
@@ -275,7 +279,7 @@ Each chain entry carries its slot ID; `Runs`, `Request` and `Response` are `yes`
 
 ## Testdata Scenarios
 
-`testdata/scenarios/` holds Kubernetes manifests and Envoy config dumps recorded on OSS kgateway v2.4.7 and v2.5.0 (`envoy/kgateway-<version>/`). `testdata/standalone/` holds dumps recorded from a stock Envoy with no control plane (`hack/record-envoy.sh`), for config no kgateway recording has, such as router upstream filters and ECDS. `testdata/fixtures/` holds hand-built dumps. `testdata/golden/` holds the expected CLI output for all of them. See the Test Scenarios table in [docs/roadmap.md](docs/roadmap.md).
+`testdata/scenarios/` holds Kubernetes manifests and Envoy config dumps recorded on OSS kgateway v2.4.7 to v2.5.2 (`envoy/kgateway-<version>/`, with a `-route-source` suffix when route-source metadata is on; most scenarios on v2.4.7 and v2.5.0). `testdata/standalone/` holds dumps recorded from a stock Envoy with no control plane (`hack/record-envoy.sh`), for config no kgateway recording has, such as router upstream filters and ECDS. `testdata/fixtures/` holds hand-built dumps. `testdata/golden/` holds the expected CLI output for all of them. See the Test Scenarios table in [docs/roadmap.md](docs/roadmap.md).
 
 Re-record the OSS corpus on a throwaway kind cluster (needs Docker, kind, Helm, kubectl, jq):
 
