@@ -1,0 +1,12 @@
+{
+ "configs": [
+  {
+   "@type": "type.googleapis.com/envoy.admin.v3.ListenersConfigDump",
+   "dynamic_listeners": 42,
+   "static_listeners": [
+    {"last_updated": "2026-12-04T09:00:00Z", "listener": {"name": "admin", "address": {"socket_address": {"address": "0.0.0.0", "port_value": 19000}}, "filter_chains": [{"filters": [{"name": "envoy.filters.network.tcp_proxy"}]}]}},
+    {"last_updated": "2026-12-04T09:00:00Z", "listener": "broken"}
+   ]
+  }
+ ]
+}

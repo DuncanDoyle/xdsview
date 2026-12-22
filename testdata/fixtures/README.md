@@ -8,5 +8,6 @@ These dumps hold input a stock Envoy can't produce, so they can't be recorded li
 | `matchers` | A custom matcher with an `example.*` type. |
 | `route-actions` | `filter_action`, which Envoy doesn't implement, with an `example.*` type. |
 | `coverage` | A route config Envoy would reject (`virtual_hosts: 1`). |
+| `listener-list-unreadable` | A `dynamic_listeners` that is not a list, beside a broken static entry (Envoy writes lists). |
 
 Config Envoy can produce belongs in `testdata/standalone/`.

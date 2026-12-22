@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "v1alpha2",
+  "snapshot": {
+    "capture": "unverified",
+    "listeners": [
+      {
+        "id": "L0",
+        "name": "admin",
+        "address": "0.0.0.0:19000",
+        "filterChains": [
+          {
+            "id": "L0/C0",
+            "name": "",
+            "networkFilters": [
+              {
+                "id": "L0/C0/N0",
+                "name": "envoy.filters.network.tcp_proxy"
+              }
+            ]
+          }
+        ],
+        "state": {
+          "status": "active",
+          "lastUpdated": "2026-12-04T09:00:00Z"
+        },
+        "static": true
+      }
+    ],
+    "coverage": {
+      "sections": [
+        {
+          "type": "type.googleapis.com/envoy.admin.v3.ListenersConfigDump",
+          "status": "partial"
+        }
+      ],
+      "listeners": 0,
+      "skippedListenersUnknown": true
+    }
+  },
+  "chains": {},
+  "claims": [],
+  "warnings": [
+    {
+      "code": "section-skipped",
+      "message": "skipped ListenersConfigDump: json: got a JSON number, want an array"
+    },
+    {
+      "code": "listener-skipped",
+      "message": "skipped static listener L1: json: got a JSON string, want an object"
+    }
+  ]
+}
