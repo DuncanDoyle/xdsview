@@ -161,7 +161,7 @@ kill %1
 ### Live cluster mode (`--gateway` / `--deployment`)
 
 - A running Kubernetes cluster with Kgateway installed
-- RBAC in the Gateway namespace: `list pods` and `create pods/portforward`, plus `get deployments.apps` for `--deployment`
+- RBAC in the namespace given by `-n` / `--namespace`: `list pods` and `create pods/portforward`, plus `get deployments.apps` for `--deployment`
 - Optional RBAC: `list httproutes.gateway.networking.k8s.io` in all namespaces, for route origins. Without it krp warns, and routes whose names read several ways print without their HTTPRoute.
 - Your kubeconfig context pointing at the target cluster
 
