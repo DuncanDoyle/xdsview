@@ -320,7 +320,7 @@ func findGatewayProxyPod(ctx context.Context, kc kubernetes.Interface, gatewayNa
 
 	return "", fmt.Errorf(
 		"no ready gateway-proxy pod found for Gateway %s/%s (selector: %s)\n"+
-			"Hint: ensure the gateway pod is running and you have RBAC permissions for 'get pods' and 'create pods/portforward' in namespace %s",
+			"Hint: ensure the gateway pod is running and you have RBAC permissions for 'list pods' and 'create pods/portforward' in namespace %s",
 		namespace, gatewayName, selector, namespace,
 	)
 }
@@ -348,7 +348,7 @@ func findDeploymentPod(ctx context.Context, kc kubernetes.Interface, deploymentN
 
 	return "", fmt.Errorf(
 		"no ready pod found for Deployment %s/%s\n"+
-			"Hint: ensure the deployment pods are running and you have RBAC permissions for 'get deployments', 'get pods' and 'create pods/portforward' in namespace %s",
+			"Hint: ensure the deployment pods are running and you have RBAC permissions for 'get deployments', 'list pods' and 'create pods/portforward' in namespace %s",
 		namespace, deploymentName, namespace,
 	)
 }
