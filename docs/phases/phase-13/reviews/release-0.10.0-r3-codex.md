@@ -4,7 +4,7 @@ Dimensions: correctness, architecture
 Diff: f13c9c7..efe2f96
 Timing: on time
 
-The text is verbatim; the Triage section is the author's.
+The text is verbatim except one local folder name, replaced with "a local copy of the program file"; the Triage section is the author's.
 
 ## Verdict: PASS
 
@@ -45,7 +45,7 @@ The Deployment hint's `get deployments` is conventional shorthand for `get deplo
 
 No findings against P-011 or P-012. The change introduces no logical identifiers, version changes, resource kinds or client behavior changes.
 
-**Verification limitations:** I reviewed the local `kgateway-tooling-claude/program.md` architecture guidelines because direct GitHub access failed and the escalation request was rejected. I could not independently verify parity with remote `main`. I relied on the author's reported test results as requested.
+**Verification limitations:** I reviewed the architecture guidelines in a local copy of the program file because direct GitHub access failed and the escalation request was rejected. I could not independently verify parity with remote `main`. I relied on the author's reported test results as requested.
 
 No files modified.
 ## Triage
