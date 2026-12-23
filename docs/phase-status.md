@@ -6,7 +6,7 @@ Base: bcb32b75d981eae6a580cf6d5c758c67d895715c
 Author: anthropic (claude-opus-5-5)
 Advisory: none
 Docs: docs/phases/phase-13/
-Status: complete (2026-12-20); branch `duncandoyle/listenersUncounted`, draft PR #38. Next: `v0.10.0` through the release gate
+Status: complete (2026-12-20); released as `v0.10.0` (2026-12-22). Next phase not started: Phase 14 (#34) waits on the owner (option 1 or 2)
 
 ### Queue
 - [x] Q1 Design + plan Codex review, triage — reviews/design-codex.md: 3 P2, 1 P3, all accepted; design r2 (R4 scoped to the used section, renamed `SkippedListenersUnknown`)
@@ -15,7 +15,7 @@ Status: complete (2026-12-20); branch `duncandoyle/listenersUncounted`, draft PR
 - [x] Q4 Codex phase review, triage — reviews/phase-codex.md: 3 P2, 2 P3; r2 `reviews/phase-r2-codex.md`: 2 P2 (docs); r3 `reviews/phase-r3-codex.md`: 2 P2 (docs wording); all accepted and fixed
 - [x] Q5 Close: `phase-13-complete.md`, roadmap
 - [x] Q6 Program: E16 edge status and the xdsview contract row record Phase 13 in the `v0.10.0` candidate (program session, 2026-12-20; after the tag, the session moves `v0.10.0` into the version list)
-- [ ] Q7 Release `v0.10.0` through the release gate ← CURRENT
+- [x] Q7 Release `v0.10.0` (2026-12-22) on `5560348`: Codex release review `reviews/release-0.10.0-codex.md` (1 P1 accepted, fixed in #41 after two Codex rounds, `release-0.10.0-r2-codex.md` and `-r3-codex.md`; 1 P4 deferred, the owner decides on an issue); consumer check passed; `ci` green on main and on the tag; owner approved the exact SHA
 
 ### Exit gates
 - [x] tests/vet pass (2026-12-20: gofmt, vet, go test, hygiene test)
@@ -30,8 +30,8 @@ none
 
 ## Program
 Program file: https://github.com/DuncanDoyle/kgateway-tooling/blob/main/program.md
-Waiting on: nothing. Open `cross-repo` here: #35 (this phase), #34.
-Consumers: Phase 13 answers kgwctl's #35 (E16, additive); earlier: `v0.9.0` adds kgateway filter links (more `FilterLink` claims, link evidence names v2.5.2) for E15 consumers; `v0.8.1` is a parser and render bug fix (F1, F2) for every consumer. E16 (`v0.8.0`): kgwctl Phase 4c.3. E15 (`v0.7.3`): kgwctl `proxy routes`, kgwctl Phase 6 via E7, Snellius Phase 12. E6, E11, E13 available.
+Waiting on: nothing. Open `cross-repo` here: #34. #35 closed with a root-cause comment.
+Consumers: `v0.10.0` adds `Coverage.SkippedListenersUnknown` for E16 (additive; notice kgwctl#27); earlier: `v0.9.0` adds kgateway filter links (more `FilterLink` claims, link evidence names v2.5.2) for E15 consumers; `v0.8.1` is a parser and render bug fix (F1, F2) for every consumer. E16 (`v0.8.0`): kgwctl Phase 4c.3. E15 (`v0.7.3`): kgwctl `proxy routes`, kgwctl Phase 6 via E7, Snellius Phase 12. E6, E11, E13 available.
 
 ## Carry-over (for later phases)
 - A4 (cross-module filter links) and E4 (sealed assertion kinds): owner decides, tracked in the program.
@@ -41,6 +41,7 @@ Consumers: Phase 13 answers kgwctl's #35 (E16, additive); earlier: `v0.9.0` adds
 - Phase 7 deferred (D-011): resumes only on a named convergence question from the program.
 
 ## Notes
+- 2026-12-22: released `v0.10.0` on `5560348` (main after #38, #40 and #41), approved by the owner on that exact SHA. Release review (Codex, `v0.9.0..f13c9c7`) found one P1: README and live-mode error hints named `get pods`, but krp lists pods and `--deployment` gets the Deployment. Fixed in #41 (two Codex rounds, the last with no findings). One P4 (the CI gofmt step splits file names on spaces) deferred to the owner. Consumer check: `go get` and `go install` at the candidate, and the whole README library example builds and runs. `ci` passed on main and on the tag (run 51058627973). Notice kgwctl#27; #35 closed with a root-cause comment; program session told.
 - 2026-12-20: owner approved Phase 13 design r2 (D-027). Phase 13 closed: `phase-13-complete.md`. Draft PR #38 carries it; CI passed on `00cc212`. README fix on `duncandoyle/readme` reviewed by Codex rounds 3–7 (round 7: no P1 or P2), local. Release pack drafts in the session scratch folder.
 - 2026-12-04: Phase 13 implemented on `duncandoyle/listenersUncounted` (local) while the owner was away, before design approval. Codex: design review (3 P2, 1 P3) and three phase rounds (3 P2 + 2 P3, then 2 P2 and 2 P2 on doc wording), all accepted and fixed; the last two one-phrase fixes not reviewed again. Waiting on the owner: approve design r2; then close, the program E16 update, and `v0.10.0` through the release gate. README refresh on its own local branch `duncandoyle/readme` (Codex two rounds); older README text at the JSON table (`ambiguous` as a claim certainty) and the TUI section is left for a follow-up.
 - 2026-12-02: every tag now goes through the skill's release gate (AGENTS.md §23). `v0.8.1` and `v0.9.0` predate it and were tagged without CI or a pre-release check. Retroactive check on `v0.9.0`: `go get …@v0.9.0` and `go install …/cmd/krp@v0.9.0` from the module proxy build, and the README library example runs on scenario 11. It found the README stale (status line, "Planned" list, "not yet published"). `.github/workflows/ci.yml` adds gofmt, vet, tests and a hygiene check on pull requests, `main` and `v*` tags.

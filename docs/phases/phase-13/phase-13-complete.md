@@ -1,6 +1,6 @@
 # Phase 13 — Skipped Listeners Unknown (Complete)
 
-**Completed:** 2026-12-20, branch `duncandoyle/listenersUncounted` (draft PR #38). Release: `v0.10.0` through the release gate.
+**Completed:** 2026-12-20, branch `duncandoyle/listenersUncounted` (PR #38, merged in `bdeb8b0`). Released as `v0.10.0` (2026-12-22).
 **Range:** bcb32b7..HEAD of `duncandoyle/listenersUncounted`
 
 ## Summary
@@ -31,5 +31,5 @@ none. The phase was implemented before the owner approved design r2, while the o
 - The flag covers only the section the parser used (D-024). Choosing between sections stays the consumer's call from `Coverage.Sections`.
 
 ## Deferred / open
-- Program update (E16 edge status and the xdsview contract row) goes to the program session before the tag proposal.
-- #35 closes with a comment naming the root cause and commit when PR #38 merges.
+- Done: program update (E16 edge status and the xdsview contract row) through the program session; after the tag it was told the release and notice kgwctl#27.
+- Done: #35 closed on merge, with a comment naming the root cause and commit.
